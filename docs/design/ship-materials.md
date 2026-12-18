@@ -13,7 +13,7 @@ Use these targets alongside the [anatomy](ship-anatomy.md) and [render findings]
 
 At 6× follow the material across a joint. At 10× compare matching faces with the marker hidden. Move the view if the saved marker falls on a shadow or fitting. Read the full assembly again to rule out light spill. A yellow highlight on iron alone cannot identify gold.
 
-Run `just ship-inspect` and open `.agent-tmp/ship-audit/skybattle-materials.html` to compare packed base tiles at 10×. For Leviathan use `just ship-inspect --scene super-cannon` and `super-cannon-materials.html` in the same folder. Each sheet shows the linked ship and terrain PNGs before emission, lighting and grading. Compare Recoil gold with Gantry brass and Breech gold with Gear brass. The honey color comes from a procedural field, so use L13–L16 in the paired viewer.
+Run `just ship-inspect` and open `.agent-tmp/ship-audit/skybattle-materials.html` to compare packed base tiles at 10×. For Leviathan use `just ship-inspect --scene super-cannon` and `super-cannon-materials.html` in the same folder. Each sheet shows the linked ship and terrain PNGs before emission, lighting and grading. Below the tiles, the final column groups the rendered colors by the ship material at each sampled point. Each RGB triplet is the rounded median per channel from the PNG at those grid centers. Fog, edges and occluding effects remain in the image. Use a matching scene and still. Compare Recoil gold with Gantry brass and Breech gold with Gear brass. The honey color comes from a procedural field, so use L13–L16 in the paired viewer.
 
 Below the tiles, the inspection table pairs the proposed material with the first ship polygon under each marker. The last column counts materials across a 9 × 9 patch centered there. Each ray passes through a pixel center on the 1344 × 756 comparison grid. This samples the saved flagship geometry, including glass. It omits fog, effects, other ships and light transport. An empty hit on a shield or exhaust marker is expected.
 
@@ -21,7 +21,9 @@ Below the tiles, the inspection table pairs the proposed material with the first
 
 Two tentative brass targets remain open. The small S14 rim uses darker cast bronze to keep the hole readable against the plate. S26 uses gold straps that stay visible as the mounts recede. Compare each with the brass casing tile under neutral light before adopting either substitute across the ship.
 
-**Leviathan examples.** L16 at (842,381) hit the new bronze shoe. Moving three pixels up and one right locates the gold retaining rail at (843,378). L35 and L38 are tentative brass interpretations. The model uses the brighter Recoil gold tile on both bodies, iron slings and bronze caps. Compare those bodies with the more muted Gantry brass cases on the L39 rack before deriving any inventory or recipe.
+**Leviathan glass and gold.** A solid raw gold block could explain the warm mottling in L13–L15. The narrower straight rims and the change from dark seal to bright pool favor a separate Neutron sight glass with a gold frame. The current model uses one procedural surface for both liquid and glass. A cutaway or second angle showing opaque plates would change the choice. After widening the joints the old far marker at (675,399) hit gold. At (680,399) the center and 71 of 81 local rays hit glass. For L46 the center hits the recessed pane while 46 of 81 rays hit iron. Compare its uncovered orange center to L48 before proposing a different lamp block.
+
+**Leviathan fittings.** L16 at (842,381) hit the new bronze shoe. Moving three pixels up and one right locates the gold retaining rail at (843,378). L35 and L38 are tentative brass interpretations. The model uses the brighter Recoil gold tile on both bodies, iron slings and bronze caps. Compare those bodies with the more muted Gantry brass cases on the L39 rack before deriving any inventory or recipe.
 
 ## Skybattle stern and deck
 

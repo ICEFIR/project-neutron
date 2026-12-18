@@ -20,7 +20,7 @@ Each point uses a 1344 × 756 grid from the upper left. Multiply the render coor
 | Shot | Close | Partial | Missing | Obscured | Reviewed |
 |---|---|---|---|---|---|
 | Skybattle | 57 | 3 | 0 | 0 | 60 |
-| Leviathan | 50 | 13 | 0 | 1 | 64 |
+| Leviathan | 54 | 9 | 0 | 1 | 64 |
 
 ## Check the hull first
 
@@ -188,7 +188,11 @@ A global saturation trial pushed the blue median of the distant ridge down to 26
 
 **Composition.** The muzzle frame centers project to (338,166), (272,217) and (220,257). The painted openings are near (325,154), (267,224) and (210,276). The far muzzle still sits high. Keep the common trunnion and parallel bores. The outer trolley projects to (1029,244) against (1024,263). The longer chains hold the load at (1039,349) against (1036,347).
 
-**Light and distance.** The ship uses matte 16×16 iron, andesite, copper, brass and gold tiles. The amber panels combine a snapped emissive pattern with a transmission weight of 0.27. A single surface stands in for glass and fluid. The muzzle flash and cyan trail use separate volumes. Three layers of deformed rings outline each pressure wave. The revised flash gives the middle jacket a hot strip and the cyan trails have broken edges. The painting retains more yellow in the flame, brighter cloud rims and stronger amber shafts. The forest reaches the lower frame but the river is barely discernible. Several low clouds read as thin bars. The terrain and sky need a separate lighting pass.
+**Light and distance.** Matte iron and andesite frame the brighter bronze belt. A separate volume carries each cyan trail beyond the yellow flash. The painting has more broken edges in the flame, stronger shafts of sunlight and a darker bank of storm clouds on the left. Three escorts now occupy the gaps above the snowline. The lower cloud shelves have stepped returns. Thin upper slabs, bare slopes and the pale river winding under the keel still need more depth. Check the bank silhouette through the camera before adding trees. The previous forest hid the water.
+
+**Recoil color.** The same procedural surface represents glass and liquid across all three jackets. Transmission fell from 0.27 to 0.11. The shared field still snaps to sixteenths. At 10×, increasing global saturation to 1.015 drove the blue median to zero at L13 and L15. The chosen 0.949 grade recovers the lighter amber. Compare the material sheet's glass samples at L13, L14 and L15 (199/123/50, 205/135/61 and 202/128/52) with the unmasked 8×8 reference patches (211/136/57, 206/128/46 and 178/106/44). The painting darkens toward the far jacket much more strongly. The sample areas differ, so use the crops to judge the edges.
+
+**Lamp and haze tests.** The upper pair uses a tinted variant of the bilge pattern and a separate diamond grille. At L46 the exposed pane measures 215/110/62 and the iron measures 62/44/45. The lower L48 glass measures 252/211/183. These are channel medians grouped by the first ship material in the 9×9 neighborhood. Smoke still affects that measurement. An earlier bridge haze pass turned the thin L41 stay almost the color of the sky (214/184/167). Lowering the haze leaves the same 15 iron rays at 148/108/85. Inspect the line itself before accepting a material hit.
 
 ### Perspective and apparent scale
 
@@ -229,21 +233,21 @@ The previous trial used the origins of `Muzzle frame` and `Glazing bar.025`. Mov
 | L10 | Cyan ring pair | 702,302 | 737,330 | Close | Two slim cyan lines wrap the chamfered corners around three dark raised ribs. The edges are cleaner and brighter than painted. | Preserve separate emissive paths and four flat clamp faces. |
 | L11 | Collar housing | 736,319 | 750,330 | Close | The middle brass housing has a narrow raised clamp. Three stops keep the two cyan pairs distinct. | Keep the housing independent of its neighboring coil and end seal. |
 | L12 | Lower collar row | 660,354 | 679,363 | Close | Two pairs of bands repeat on each lower tube. The overlap hides some of their top surfaces. | Retain equal coil pitch on all three runs and verify the far row after exposure changes. |
-| L13 | Near gold chamber | 814,342 | 838,359 | Partial | The near sight glass shows dark brown islands among pale amber patches. The painting has brighter yellow pools with less contrast. | Keep the dark metal seals distinct from the continuous amber fill across all seven sleeves. Honey is a proposed medium. |
-| L14 | Middle gold chamber | 750,373 | 770,388 | Partial | The middle panel stays visible below the near jacket. It loses the fine gold line along its lower return. | Keep the sleeve variation aligned with the ship and the guides attached to this receiver. |
-| L15 | Far gold chamber | 663,392 | 675,399 | Partial | The lower sleeve remains visible through the haze but the new deep brown shadows break up the pale orange band. | Check the last joint against its own receiver in the overhead view. |
-| L16 | Chamber edge | 826,364 | 843,378 | Partial | The gold rail separates from the new bronze shoe. The 9 × 9 patch contains 37 gold, 37 bronze and seven glass samples. The rail reads peach under the rim light. | Check the full slide path against both end glands before assigning a recoil distance. |
+| L13 | Near gold chamber | 814,342 | 838,359 | Close | Amber pools reach both long edges inside a distinct gold frame. The darker islands have squarer outlines than the painted mottling. | Keep the dark metal seals distinct from the continuous amber fill across all seven sleeves. Honey is a proposed medium. |
+| L14 | Middle gold chamber | 750,373 | 770,388 | Close | The middle panel has a continuous lower gold edge beneath warm patches. Its pale centers are brighter and less orange than painted. | Keep the sleeve variation aligned with the ship and the guides attached to this receiver. |
+| L15 | Far gold chamber | 663,392 | 680,399 | Partial | The lower run remains visible. It stays almost as bright as the near jacket and loses the painted depth cue. The old marker landed on a wider gold joint. | Check the last joint against its own receiver in the overhead view. |
+| L16 | Chamber edge | 826,364 | 843,378 | Partial | The gold rail is distinct from the bronze shoe. The patch contains 46 gold, 32 bronze and three glass samples. The lower edge still reads peach. | Check the full slide path against both end glands before assigning a recoil distance. |
 
 ### Receivers and mounting
 
 | ID | Part | Art | Render | Result | Comparison | Mechanical or visual follow-up |
 |---|---|---|---|---|---|---|
 | L17 | Receiver frame | 862,360 | 883,377 | Close | Nested gold and bronze steps narrow into the dark chest beside the wheel. The upper outside corner meets a tooth in projection. | Inspect the side gap with the gear isolated before increasing rim depth. |
-| L18 | Breech housing | 904,348 | 877,347 | Obscured | The dark upper housing shows above the collar. Even the new side ribs largely disappear behind the gear and socket. | Keep the rear face accessible. There is no working loading aperture in this study. |
+| L18 | Breech housing | 904,348 | 877,347 | Obscured | The gear and socket conceal most of the housing. An isolated rear view shows two strapped caps, side ribs and a single broad iron face with stretched texels. | Keep the rear face accessible. There is no working loading aperture in this study. |
 | L19 | Middle receiver | 791,399 | 801,397 | Close | The middle recess terminates in a stepped lip with a warm lower edge and a darker vertical border. | Keep this socket independent of the near guide in a rear section. |
 | L20 | Far receiver | 706,410 | 724,414 | Close | The last sleeve ends in a small dark framed projection beneath the middle run. | Check the underside attachment when changing the width of the cradle. |
 | L21 | Diagonal bed | 850,425 | 850,425 | Close | A continuous andesite knee now descends from a bronze shoe under the near sleeve. Vapor covers the foot. The beam is narrower than painted. | Trace the inner knee to the platform separately from the outboard A-frame. |
-| L22 | Vapor at the base | 789,450 | 853,471 | Partial | A single soft pink bank hides the lower support junction. The painting shows broken grey wisps and a darker channel between them. | Specify the vent source before tying this effect to a firing cycle. |
+| L22 | Vapor at the base | 789,450 | 789,443 | Partial | The steam rises in separate tufts around the furnace. The edges remain soft and the space under the middle receiver is darker than painted. | Specify the vent source before tying this effect to a firing cycle. |
 | L23 | Elevation wheel | 934,355 | 927,321 | Close | A toothed brass arc rises above the bearing. Its pale crown contrasts with the darker spokes. | Keep the gear center aligned with the common pivot. A mating drive remains unspecified. |
 | L24 | Spokes and web | 958,368 | 933,350 | Close | Thick spokes frame irregular triangular holes between the hub and toothed perimeter. Backlight shows through the upper gaps. | Confirm mesh engagement over a full cycle before connecting a drive. |
 | L25 | Bearing cap | 994,409 | 961,389 | Close | A square dark boss and small warm corner bolts close the apex of the outer frame. | Separate the stationary bearing from the rotating member in a rig. |
@@ -265,9 +269,9 @@ The previous trial used the origins of `Muzzle frame` and `Glazing bar.025`. Mov
 | L36 | Outer trolley | 1024,263 | 1029,244 | Close | A recessed hatch marks the outer trolley just beyond the gear, clear of the near post. | Keep the outer travel limit between the trolley and the upright. |
 | L37 | Twin chains | 1030,302 | 1029,302 | Close | Two dark runs with small alternating links descend to the spreader. The thin anti-sway members sit behind them. | Test the eyes and straps as a connected assembly in a side view before any lifting animation. |
 | L38 | Suspended load | 1036,347 | 1039,350 | Close | Both iron slings cross a stepped gold drum. The loaded profile overlaps the signal yard in projection. Its brighter orange flank stands out against the tower. | Both eyes sit directly over their respective bands. The transit locks describe the static pose only. |
-| L39 | Ready rack | 1079,489 | 1074,489 | Partial | Lowering the platform brings the three brass cases to the belt. The dark bands still merge and the gold tips read as short steps. | Use the shelf for the scale study. Define a separate receiving tray and pickup sequence before moving the rounds. |
+| L39 | Ready rack | 1079,489 | 1074,489 | Partial | Six smaller steps narrow each gold nose above a bronze collar and dark driving band. The near cases still merge in projection and their tips are too bright. | Use the shelf for the scale study. Define a separate receiving tray and pickup sequence before moving the rounds. |
 | L40 | Crane foot | 1134,510 | 1125,511 | Close | A dark boxed foot and diagonal brace meet the outer shelf at belt level. | Check both the sill and knee against the attachment plane after any adjustment to beam. |
-| L41 | Aft stays | 1181,381 | 1175,379 | Partial | The iron diagonal under the boom now reaches the painted line. It reads as a heavier strut than the fine painted cable. | Keep the mast stay and separate boom stay attached at both ends. |
+| L41 | Aft stays | 1181,381 | 1174,379 | Close | The finer iron diagonal below the boom follows the painted cable past the tower. The marker now sits a pixel left on the stay. | Keep the mast stay and separate boom stay attached at both ends. |
 
 ### Plating and services
 
@@ -277,13 +281,13 @@ The previous trial used the origins of `Muzzle frame` and `Glazing bar.025`. Mov
 | L43 | Guardrail | 573,457 | 574,466 | Close | Two continuous brown rails follow the changes in beam with posts rising at the turns. | Check the corner returns stay connected after altering the width profile. |
 | L44 | Bronze gunwale | 611,494 | 612,490 | Close | Each bronze tile has a diagonal light and dark split and a narrow border. The strokes remain more regular than painted. | Keep its finish distinct from the brighter honey behind the seals. |
 | L45 | Corner studs | 694,492 | 682,485 | Close | Small warm corner studs break the dark plate seams in pairs at the deck edge. | Keep the pin size below the width of a rail so it reads as hardware. |
-| L46 | Embedded lamp | 758,499 | 776,494 | Partial | The diamond outlines survive. The upper panes glow nearly white and compete with the lower pair instead of reading as dim orange glass. | Maintain both framed faces and room for access behind them. |
+| L46 | Embedded lamp | 758,499 | 776,494 | Close | Two warm diamonds sit behind an iron lattice in the bronze belt. The upper panes read dimmer than the bilge pair. Their centers are still flatter than painted. | Maintain both framed faces and room for access behind them. |
 | L47 | Forward pipe | 593,550 | 607,550 | Close | The short copper run turns into the hull behind two dark valve faces. Two brass rings catch the light near the aft elbow. The red is stronger than painted. | Verify the turn into the bow and preserve the forward inlet. |
 | L48 | Lower lamp pair | 664,612 | 688,627 | Close | The paired hot diamonds sit in one stepped recess. The lamp centers are paler and less yellow than the painting. | Keep the supporting seat continuous with the stepped plating. |
 | L49 | Vertical ribs | 732,566 | 729,522 | Close | Narrow dark ribs descend under the warm band with a lighter edge against the recessed armor. | Keep pipe crossings outside the supporting members. |
 | L50 | Service boxes | 851,513 | 851,513 | Close | Three framed wooden boxes with dark offset latches sit above the copper return. The fronts are lighter than the painted recesses. | Reserve outward clearance for each door beside the nearest riser. |
 | L51 | Main return line | 852,556 | 852,556 | Close | A second copper return crosses below the cupboards at the painted height and rises into the valve box. Its long red stretch lacks the small central pipe seams. | Trace each inlet into a future internal manifold before treating the system as functional. |
-| L52 | Deck flame | 880,492 | 830,466 | Partial | Two pale flames project above the rail through vapor, farther forward than the painted fire. | Treat these as furnace light in this shot. A damage event would need separate timing. |
+| L52 | Deck flame | 880,492 | 830,466 | Partial | Two pink tips rise above the railing in steam. The painted flame is yellower and sits 50 pixels farther aft in projection. | Treat these as furnace light in this shot. A damage event would need separate timing. |
 | L53 | Caged side lamp | 1015,575 | 1019,574 | Close | A diagonal metal cage encloses the small warm lamp on a dark bracket between ribs. | Keep the bracket independent of the passing return pipe. |
 | L54 | Aft line | 1145,584 | 1161,585 | Close | A red line continues aft past warm joints and climbs at the stern riser, losing contrast in haze. | Retain the vertical branch at the final inlet and check its path around the lamp bracket. |
 | L55 | Bilge steps | 858,657 | 858,650 | Close | Dark staggered courses and proud side plates pull inward to a deep lower hull. The shadow is strongest under the forward overhang. | Preserve the course depth when varying the faces and inspect from below. |
@@ -300,7 +304,7 @@ The previous trial used the origins of `Muzzle frame` and `Glazing bar.025`. Mov
 | L61 | Secondary gun | 1197,475 | 1197,474 | Close | Three stepped plinths lift the aft tubes above the gallery. The forward gun breaks the skyline near the intended station. The repeated tubes are more evenly spaced than painted. | Check all secondary arcs against the gallery and neighbors before assigning traverse. |
 | L62 | Stern projection | 1264,525 | 1269,528 | Close | A small lit pane sits beneath a projecting iron walk with a knee at the outer end. The lower ledge adds an extra horizontal line. | Keep the opening in the transom brace clear of the ledge knee. |
 | L63 | Stern taper | 1238,571 | 1238,593 | Partial | The extended hull steps up under the last gun platform. The final cutback is still more abrupt than the painted stern. | Retain the last supported gun platform when refining the tail. |
-| L64 | Dark exhaust | 1212,185 | 1212,198 | Partial | The two high trails reach the upper right corner. Their cores read as smooth brown streaks where the painting shows broken grey billows. | Tie the high plume to the bridge chimneys and the separate lower plumes to the stack mouths. |
+| L64 | Dark exhaust | 1212,185 | 1212,198 | Partial | The high plume has a broken grey fringe around a compact dark core. The smoke thins above the boom where the painting keeps a second darker plume. | Tie the high plume to the bridge chimneys and the separate lower plumes to the stack mouths. |
 
 ## Image identity
 
@@ -309,4 +313,4 @@ The viewer checks these SHA-256 digests before pairing crops. Reinspect changed 
 - `banner-skybattle.jpg` `41f1af29d37059a67d5eafbfb3ea273475de42b22940e94683fca8963b25f69a`
 - `render-blender-skybattle.png` `9f3a1c57f4b501fa83647d0edb689b8e195bd7174b2fb7ef51e4df316fbded95`
 - `concept-super-cannon.jpg` `6aa930ca0fe680e1d2c9ba2c488a8da56ccddfe5f5a63370b4b775900f7c8e1e`
-- `render-blender-super-cannon.png` `27c2becafdfaed13100c39608c3a2ecd869ba9845e822ba439ce67e8f64a03a7`
+- `render-blender-super-cannon.png` `ddf9f1aaf1bbe433ea3c4f84e983a6be57f61c374ba5375e5adb60f8df3046cc`

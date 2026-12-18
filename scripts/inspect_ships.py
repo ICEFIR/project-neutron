@@ -1,5 +1,7 @@
 """Reopen the published Blender sets without saving and project assembly origins for crop review."""
-from collections import Counter
+from array import array
+from collections import Counter, defaultdict
+from statistics import median
 import argparse
 from base64 import b64encode
 from html import escape
@@ -294,10 +296,33 @@ def check_sky_shadows(scene, parts):
         check_breech_steps(cover)
 
 
+def frame_sampler(path):
+    """Sample display bytes from the published PNG, bypassing Blender's linear conversion."""
+    frame = bpy.data.images.load(str(path), check_existing=False)
+    try:
+        frame.colorspace_settings.name = "Non-Color"
+        width, height = frame.size
+        if not width or not height or width * 9 != height * 16 or frame.channels != 4:
+            raise ValueError(f"Check published ship frame {path}")
+        pixels = array("f", [0]) * (width * height * 4)
+        frame.pixels.foreach_get(pixels)
+    finally:
+        bpy.data.images.remove(frame)
+
+    def rgb(x, y):
+        # Match the ray through each grid cell center. Blender stores rows bottom first.
+        col = int((x+.5)*width/1344)
+        row = height - 1 - int((y+.5)*height/756)
+        index = (row*width + col)*4
+        return tuple(round(channel*255) for channel in pixels[index:index+3])
+
+    return rgb
+
+
 def surface_table(scene, parts, prefix):
     """Trace the foremost ship polygon at and around each saved review marker."""
     from mathutils.bvhtree import BVHTree
-    from ship_audit import DESIGN, table, point
+    from ship_audit import ART, DESIGN, SHOTS, table, point
 
     report = table((DESIGN / "ship-comparison.md").read_text(encoding="utf-8"), 6, prefix)
     targets = table((DESIGN / "ship-materials.md").read_text(encoding="utf-8"), 3, prefix)
@@ -324,23 +349,42 @@ def surface_table(scene, parts, prefix):
         index = ship.ray_cast(origin, rotation @ local.normalized())[2]
         return labels[index] if index is not None else ("Outside ship", "No ship face")
 
+    still = ART / SHOTS[prefix][3]
+    rgb = frame_sampler(still)
     yield '<h2>First ship face at each marker</h2>'
     yield ('<p>Center pixel and 9 × 9 neighborhood on the 1344 × 756 grid. '
            'Only the main ship mesh is sampled. Glass counts as a surface. '
-           'Smoke, effects, scenery, secondary ships and lighting are excluded.</p>')
+           'Rays ignore smoke, effects, scenery and secondary ships. '
+           f'RGB values are rounded channel medians from {escape(still.name)} grouped by the first ship material. '
+           'They include lighting, fog, antialiasing and foreground effects. Small groups can mix edges. '
+           'Use the matching render and saved camera. Empty rays have no material color.</p>')
     yield ('<table><thead><tr><th>Part</th><th>Target, confidence and evidence</th><th>Grid</th><th>Center face</th>'
-           '<th>Assigned material</th><th>Materials across 81 rays</th></tr></thead><tbody>')
+           '<th>Assigned material</th><th>Materials across up to 81 rays</th><th>Rendered RGB by material</th></tr></thead><tbody>')
     # Thin features can be outnumbered by adjacent materials across the patch.
     expected = {"S29": "Gear brass", "S44": "Breech gold",
-                "S48": "Winding copper", "S49": "m_coolant"}
+                "S48": "Winding copper", "S49": "m_coolant",
+                "L13": "Amber sight glass", "L14": "Amber sight glass",
+                "L15": "Amber sight glass", "L16": "Recoil gold"}
     for key, (name, _, marker, *_) in report.items():
         x, y = point(marker)
         obj, material = sample(x, y)
         if key in expected and material != expected[key]:
             raise ValueError(f"Recheck {key} marker at {marker}: hit {material}, expected {expected[key]}")
-        counts = Counter(sample(x+i, y+j)[1] for i in range(-4, 5) for j in range(-4, 5))
+        colors = defaultdict(list)
+        counts = Counter()
+        for u in range(max(0, x-4), min(1344, x+5)):
+            for v in range(max(0, y-4), min(756, y+5)):
+                label = sample(u, v)[1]
+                counts[label] += 1
+                if label != "No ship face":
+                    colors[label].append(rgb(u, v))
         summary = ", ".join(f"{label} ({count})" for label, count in counts.most_common())
-        fields = (f"{key} · {name}", " · ".join(targets[key]), marker, obj, material, summary)
+        medians = []
+        for label, _ in counts.most_common():
+            if label in colors:
+                value = "/".join(str(round(median(ch))) for ch in zip(*colors[label]))
+                medians.append(f"{label} {value}")
+        fields = (f"{key} · {name}", " · ".join(targets[key]), marker, obj, material, summary, ", ".join(medians))
         yield "<tr>" + "".join(f"<td>{escape(field)}</td>" for field in fields) + "</tr>"
     yield "</tbody></table>"
 
