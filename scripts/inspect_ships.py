@@ -171,7 +171,7 @@ def check_cheek_plates(parts):
 
 def check_sky_mount(scene, parts):
     """Lock the three independent landmarks to the painted shot at the review pose."""
-    for name, x, y in (("End bell.003", 320, 402), ("Pin head", 475, 387), ("Terminal", 697, 295)):
+    for name, x, y in (("Rear pilot", 320, 402), ("Pin head", 475, 387), ("Terminal", 697, 295)):
         obj = bpy.data.objects[name]
         u, v, depth = world_to_camera_view(scene, scene.camera, obj.matrix_world.translation)
         point = round(1344*u), round(756*(1-v))
@@ -199,6 +199,30 @@ def check_sky_mount(scene, parts):
         raise ValueError("Keep square steps on the shield lattice")
 
 
+def check_sky_shadows(scene, parts):
+    """Guard the static setup. Judge shadow contrast from matched render passes."""
+    key = scene.objects["SunsetKeySun"]
+    toward = key.matrix_world.to_quaternion() @ Vector((0, 0, 1))
+    if (key.hide_render or not key.data.use_shadow or key.data.energy <= 0
+            or toward.x <= 0 or toward.y > -.2 or toward.z < .2):
+        raise ValueError("Check the sunset key and its angle across the visible hull")
+    for obj in parts:
+        if obj.type == "MESH" and not obj.visible_shadow:
+            raise ValueError(f"Missing shadow caster {obj.name}")
+    hull = scene.objects["Citadel"]
+    # Sample the flat flank at the belt, wooden course and lower iron plate.
+    for x in (-15.5, -12.5, -7.5, 10.5):
+        for z, expected in ((.5, -4), (-.5, -3), (-1.5, -2)):
+            hit, point, _, _ = hull.ray_cast(Vector((x, -10, z)), Vector((0, 1, 0)))
+            if not hit or abs(point.y-expected) > .01:
+                raise ValueError(f"Check the hull setback at X={x}, Z={z}")
+    covers = [p for p in parts if p.name.split(".")[0] == "Closure plate"]
+    if len(covers) != 3:
+        raise ValueError("Expected three dark closure plates behind the rear collar")
+    for cover in covers:
+        check_shoulders(cover, 10)
+
+
 def inspect_scene(name, camera):
     bpy.ops.wm.open_mainfile(filepath=str(ROOT / "studio" / f"{name}.blend"))
     bpy.context.view_layer.update()
@@ -223,6 +247,7 @@ def inspect_scene(name, camera):
     if sky:
         check_block_finish(parts)
         check_sky_mount(scene, parts)
+        check_sky_shadows(scene, parts)
         guns = [p for p in parts if p.name.split(".")[0] == "Chase gun"]
         if len(guns) != 8:
             raise ValueError("Expected eight chase guns")
