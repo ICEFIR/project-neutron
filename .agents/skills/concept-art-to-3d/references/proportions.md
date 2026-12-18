@@ -72,3 +72,11 @@ For an ambiguous silhouette, compare a stepped version and a solid wedge with th
 At 6× keep the adjacent part in frame. At 10× use nearest-neighbor sampling from the original file. Record the native crop bounds and scale. Look for matching changes along both edges of a band and repeated light and dark faces across its width. Compare a second instance under different lighting. A single jagged edge or stripe is weak evidence. Check the candidate in the same region and at delivery size. Keep the construction uncertain when enlargement only reveals compression or sampling.
 
 For Skybattle inspect S43–44 at (293,305)–(483,450), then (300,354)–(380,438) on the 1344 × 756 original. The outer silhouette reads as a diagonal at normal size. Across the gold shoulder, narrow bright shelves alternate with darker risers. The nested dark rims show square returns. Treat the number of subdivisions as a modeling choice. Check that the cyan rail disappears beneath the full width of each clamp. Classify the mount, rear bands and forward accelerator independently. Copying one section across the entire weapon lost these differences.
+
+## Compare the pose separately from the hull
+
+If the bow and stern drift in opposite vertical directions while a pivot already matches, test a small pitch around that pivot. Keep the camera fixed and aim the moving weapon back at the target in world space. Convert the direction into its parent frame. Recheck the stern post height, keel shadow and bow tip against the earlier shot. Compare the end fittings as well as the hull mesh.
+
+After moving a drive assembly, transform its braces into each rotor frame. Check the full blade thickness along the shaft in addition to the swept radius across the hull. A clear gear can coexist with a brace through the propeller. Move a brace into the disc in a disposable copy to test the check.
+
+For a volley, mark launch, mid-flight, head and contact separately. A path can match its endpoints and hide another projectile in the middle. Compare the trail thickness near the source and in the foreground. Verify each contact against the refitted field and inspect the beam crossing and lower edge at 10×.
