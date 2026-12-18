@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project Neutron · Ship comparison</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;padding:3vw;max-width:1500px;background:#10171e;color:#f1f3f3;font:17px/1.5 system-ui}
+header,nav{display:flex;align-items:center;flex-wrap:wrap;gap:.6em}
+header{justify-content:space-between;color:#a7bcc8;letter-spacing:.12em;font-size:.8em}
+nav{margin:1.5em 0}h1{font-size:clamp(22px,3vw,36px);margin:.2em 0}
+button,select{padding:.6em;background:#1b2b38;color:#effaff;border:1px solid #608097;border-radius:5px;font:inherit;max-width:100%}
+button{cursor:pointer}button:hover{background:#36566e}button:disabled{opacity:.4}
+section{display:grid;grid-template-columns:1fr 1fr;gap:1.4em}
+article{min-width:0}h2{font-size:1em;color:#ffd18a}article+article h2,#status{color:#91e6fa}
+canvas{width:100%;display:block;background:#0b1015}
+aside{border-top:1px solid #3a505d;color:#b7cdd7}aside b{color:#fff}
+@media(max-width:760px){section{grid-template-columns:1fr;gap:0}body{font-size:15px}}
+</style>
+<header><strong>PROJECT NEUTRON &nbsp; / &nbsp; SHIP STUDIES</strong><span id="counter"></span></header>
+<nav>
+<select id="filter" aria-label="Filter by result"><option>All</option><option>Close</option><option>Partial</option><option>Missing</option><option>Obscured</option></select>
+<button id="prev" aria-label="Previous part">←</button>
+<select id="part" aria-label="Component"></select>
+<button id="next" aria-label="Next part">→</button>
+<select id="zoom" aria-label="Field of view"><option value="224">Detail</option><option value="112">Fine detail</option><option value="504">Context</option><option value="1344">Full frame</option></select>
+<label><input id="mark" type="checkbox"> Locate</label>
+</nav>
+<h1 id="title"></h1><strong id="status"></strong>
+<section>
+<article><h2>Original painting &nbsp; <span id="left"></span></h2><canvas width="896" height="504"></canvas><p id="cue"></p></article>
+<article><h2>Cycles render &nbsp; <span id="right"></span></h2><canvas width="896" height="504"></canvas><p id="observed"></p></article>
+</section>
+<aside><p><b>Proposed role and construction</b><br><span id="role"></span></p>
+<p><b>Check or correction</b><br><span id="check"></span></p>
+<small>Points use a 1344 × 756 grid. For missing features the marker indicates the expected region. Results describe appearance only. Use ← and → to browse.</small></aside>
+<script>
+const data = /*AUDIT*/;
+const el = id => document.getElementById(id);
+const images = {};
+for (const [key, urls] of Object.entries(data.images)) {
+  images[key] = urls.map(url => {
+    const image = new Image();
+    image.onload = show;
+    image.src = url;
+    return image;
+  });
+}
+function crop(canvas, image, [x,y]) {
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0,0,896,504);
+  if (!image.naturalWidth) return;
+  const width = Number(el('zoom').value), height = width*9/16;
+  const u = Math.max(0,Math.min(1344-width,x-width/2));
+  const v = Math.max(0,Math.min(756-height,y-height/2));
+  const scale = image.naturalWidth/1344;
+  ctx.drawImage(image,u*scale,v*scale,width*scale,height*scale,0,0,896,504);
+  if (el('mark').checked) {
+    ctx.beginPath();
+    ctx.arc((x-u)*896/width,(y-v)*504/height,16,0,2*Math.PI);
+    ctx.strokeStyle='#000'; ctx.lineWidth=6; ctx.stroke();
+    ctx.strokeStyle='#ffff90'; ctx.lineWidth=3; ctx.stroke();
+  }
+}
+function show() {
+  const select = el('part');
+  const row = data.rows.find(r => r.id === select.value);
+  el('title').textContent = row.id+' · '+row.name;
+  el('status').textContent = row.result+'  /  '+row.kind;
+  el('counter').textContent = (row.id[0]==='S'?'SKYBATTLE':'LEVIATHAN')+'   '+(select.selectedIndex+1)+' / '+select.length;
+  for (const key of ['cue','observed','role','check']) el(key).textContent = row[key];
+  document.querySelectorAll('canvas').forEach((canvas,i) => {
+    el(i?'right':'left').textContent = row.points[i].join(', ');
+    crop(canvas,images[row.id[0]][i],row.points[i]);
+  });
+  el('prev').disabled = select.selectedIndex===0;
+  el('next').disabled = select.selectedIndex===select.length-1;
+  history.replaceState(null,'','#'+row.id);
+}
+function list() {
+  const filter = el('filter').value;
+  for (const option of el('filter').options) {
+    option.disabled = option.value!=='All' && !data.rows.some(r => r.result===option.value);
+  }
+  const rows = data.rows.filter(r => filter==='All'||r.result===filter);
+  el('part').replaceChildren(...rows.map(r => new Option(r.id+' · '+r.name,r.id)));
+  if (rows.some(r => r.id===location.hash.slice(1))) el('part').value=location.hash.slice(1);
+  show();
+}
+el('prev').onclick = () => { el('part').selectedIndex--; show(); };
+el('next').onclick = () => { el('part').selectedIndex++; show(); };
+el('filter').onchange = list;
+for (const key of ['part','zoom','mark']) el(key).onchange = show;
+document.onkeydown = e => {
+  if (e.target.tagName==='SELECT') return;
+  if (e.key==='ArrowLeft') el('prev').click();
+  if (e.key==='ArrowRight') el('next').click();
+};
+list();
+</script>
+</html>

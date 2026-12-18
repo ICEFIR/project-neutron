@@ -1,0 +1,37 @@
+"""Exercise report joins, classification counts, locations and image identity."""
+import importlib.util
+import unittest
+from pathlib import Path
+
+spec = importlib.util.spec_from_file_location("ship_audit", Path(__file__).parents[1] / "ship_audit.py")
+audit = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(audit)
+
+
+class ShipAuditTests(unittest.TestCase):
+    inventory = (audit.DESIGN / "ship-anatomy.md").read_text()
+    report = (audit.DESIGN / "ship-comparison.md").read_text()
+
+    def test_pairing(self):
+        pairs = audit.validate(self.inventory, self.report)
+        self.assertEqual(len(pairs), 124)
+        self.assertEqual(set(audit.images(self.report)), {"S", "L"})
+
+    def test_invalid_pairings(self):
+        row = next(line for line in self.report.splitlines() if line.startswith("| L01 |"))
+        fields = row.split("|")
+        for index, value in ((1, "L02"), (2, "Other"), (3, "0,0"), (4, "1344,0"),
+                             (5, "Unknown"), (6, ""), (7, "")):
+            with self.subTest(field=index), self.assertRaises(ValueError):
+                bad = fields.copy()
+                bad[index] = value
+                audit.validate(self.inventory, self.report.replace(row, "|".join(bad)))
+        for bad in ("", row + "\n" + row):
+            with self.assertRaises(ValueError):
+                audit.validate(self.inventory, self.report.replace(row, bad))
+
+    def test_changed_totals_and_image_record(self):
+        with self.assertRaisesRegex(ValueError, "totals"):
+            audit.validate(self.inventory, self.report.replace("| Skybattle |", "| Other |"))
+        with self.assertRaisesRegex(ValueError, "Reinspect"):
+            audit.images(self.report.replace("banner-skybattle.jpg`", "other.jpg`"))

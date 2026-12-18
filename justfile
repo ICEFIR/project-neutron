@@ -47,6 +47,10 @@ assets-check:
 
 # --- Real 3D Rendering (Blender Cycles OptiX & Rust wgpu live battle viewer, D-015) ---
 
+# Validate every numbered reference and build the offline paired crop viewer.
+ship-audit:
+    python3 scripts/ship_audit.py
+
 # Pair close-ups of the concept art and Cycles output for visual review (Pillow).
 compare-blender *args:
     python3 scripts/compare_blender.py {{args}}

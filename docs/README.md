@@ -35,3 +35,4 @@ Rules start at [`AGENTS.md`](../AGENTS.md); decisions live in [decisions](decisi
 |---|---|---|
 | [Assets, 3D Models & Visual Direction](design/assets-and-models.md) | design | `design/assets-and-models.md` |
 | [Ship anatomy and operating roles](design/ship-anatomy.md) | design | `design/ship-anatomy.md` |
+| [Ship comparison by component](design/ship-comparison.md) | reference | `design/ship-comparison.md` |

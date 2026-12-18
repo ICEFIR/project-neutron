@@ -7,6 +7,8 @@ last_verified: 2026-12-18
 
 # Ship anatomy and operating roles
 
+[Compare every numbered component with the Cycles stills](ship-comparison.md).
+
 Use the original [Skybattle](../assets/concept/banner-skybattle.jpg) and [Super Cannon](../assets/concept/concept-super-cannon.jpg) paintings as the shape references. The [machine sheet](../assets/concept/concept-blocks-sheet.jpg) clarifies the honey, pipe and coil materials. The [turret sheet](../assets/concept/concept-naval-turrets-sheet.jpg) shows how smaller guns use similar bearings, collars, feed rails and dark bores. Follow the [weapons design](vision.md), [fleet roles](world-and-gameloop.md) and [material palette](assets-and-models.md) for interpretation.
 
 [Skybattle](#skybattle) · [Leviathan siege ship](#leviathan-siege-ship) · [Mechanical audit](#mechanical-audit) · [Material interpretation](#material-interpretation) · [Review sequence](#review-sequence)
