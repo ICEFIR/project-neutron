@@ -170,6 +170,24 @@ For each saved set, render the same 1344 × 756 crop at 12 samples with the key 
 
 **Light and distance.** Warm reflected streaks under the dark tubes, two cyan pairs and amber pooling separate the stages. The painting has a denser plume, deeper shadow under the clouds and more distant terrain beneath the ship. Haze at the stern separates the secondary tubes from the tower, but reduces contrast on the aft pipes.
 
+### Perspective and apparent scale
+
+The hull widths differ by one pixel, yet the gap from the bow plating to the wheel is about 537 pixels in the painting and 463 in the still. The L58 window marker sits at 76% of the painted span and 65% of the rendered span. These are horizontal screen positions. They cannot determine block spacing. The gun can elevate independently, the gunwale changes direction and the cloud bank hides the distant ground. Leave the painted horizon unresolved. The source may combine local viewpoints.
+
+**Camera trial.** Hold the 81-block model and viewing direction fixed. Move the Siege camera along its sightline, starting at (−43, −41, −4) aimed at (−5.22, 0, 7.65). Project the corners of each one-block hull section's bounding box from the inspection CSV. Uniformly scale around frame center and shift horizontally to fit x = 423–1288, keeping y centered at 378. The lens equivalents assume a 36 mm sensor width. Rounding and bounding boxes make this an estimate. These are projections, not new renders.
+
+| View on 1344 × 756 grid | Near muzzle center | Bridge glazing | Lowest hull y |
+|---|---|---|---|
+| Painted targets L01 and L58 | 325,154 | 1083,422 | ~716 |
+| 12 blocks farther, 36.2 mm | 385,174 | 962,414 | 714 |
+| Original distance, reframed at 31.1 mm | 371,152 | 978,414 | 730 |
+| 12 blocks closer, 25.8 mm | 345,114 | 1001,413 | 753 |
+| 18 blocks closer, 23.0 mm | 319,82 | 1017,413 | 769 |
+
+Use the origins of `Muzzle frame` and `Glazing bar.025` as proxies. The latter projects to 971,414 before reframing, near the L58 sample at 974,414. Moving closer makes the foreground gun more imposing but pushes the keel out of frame in the closest trial. The bridge still falls well short horizontally. No tested distance resolves both axes.
+
+**Direction for the next blockout.** Preserve the dominant muzzle, a long exposed forecastle, the deep keel against a strip of landscape and a tiered bridge receding into haze behind the crane. Keep the window rows readable between the hoists. Test yaw and camera height next, then compare moving the wheel and bridge aft with extending the foredeck. Judge the crane silhouette and spacing of the three muzzles independently. Check that the arrangement still works in a side view before committing to a longer hull.
+
 ### Barrels
 
 | ID | Part | Art | Render | Result | Comparison | Mechanical or visual follow-up |
