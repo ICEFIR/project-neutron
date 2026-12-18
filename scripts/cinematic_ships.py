@@ -750,6 +750,37 @@ def build_cradle(ship):
             block("Guide", (-4 + dx, y * 1.3, 6), (.23, .24, 4.2), "brass")
 
 
+def build_crown(ship, receiver):
+    """S45. Both bends and all four saddles share the receiver's longitudinal scale."""
+    crown = group("Crown plumbing", receiver)
+    stations = (-2.32, -1.27, -.26, .74)
+    ship.box("Crown sill", (-.82, 0, 2.12), (3.86, 1.84, .32), "gunmetal", crown)
+    for side in (-1, 1):
+        y = side * .54
+        ship.box("Crown return", (-1.18, y, 2.95), (4.72, .143, .143), "red", crown)
+        for start, end in ((-3.52, -3.95), (1.16, 1.54)):
+            ship.spar("Crown bend", (start, y, 2.95), (end, y, 2.48), .145, "red", crown)
+            ship.box("Crown elbow", (end, y, 2.14), (.145, .145, .82), "red", crown)
+        ship.box("Crown ledge", (-.82, side*.91, 2.24), (3.9, .14, .11), "pewter", crown)
+        ship.box("Sight rail", (-.86, y, 2.795), (3.62, .26, .255), "bronze", crown)
+        for i, (a, b) in enumerate(zip(stations, stations[1:])):
+            ship.box("Sight inset", ((a+b)/2, side*.68, 2.856), (b-a-.32, .055, .094),
+                     "sight amber" if i == 1 else "sight glass", crown)
+        ship.box("Rail underlay", (-.8, y, 2.52), (3.35, .25, .17), "rim iron", crown)
+        for x in stations:
+            ship.box("Crown clamp", (x, side*.76, 2.69), (.238, .18, .86), "oxide", crown)
+            ship.box("Crown ferrule", (x+.064, side*.86, 2.74), (.083, .07, .67), "brass", crown)
+            ship.box("Clamp pin", (x-.043, side*.87, 2.42), (.091, .06, .091), "bronze", crown)
+        # Narrow shelves above the shoulder filament fill the recess below the sill.
+        for x, length in ((-3.47, 1.04), (-1.27, 1.64)):
+            ship.box("Shoulder plinth", (x, side*.87, 1.86), (length, .63, .31), "gunmetal", crown)
+            ship.box("Shoulder facing", (x, side*1.17, 1.77), (length, .11, .34), "rim iron", crown)
+            ship.box("Rail lip", (x, side*1.52, 1.18), (length, .14, .145), "gunmetal", crown)
+    for x in stations:
+        ship.box("Clamp bridge", (x, 0, 3.06), (.255, 1.68, .14), "oxide", crown)
+        ship.box("Crown seat", (x, 0, 2.45), (.25, 1.36, .47), "gunmetal", crown)
+
+
 def build_accelerator(ship):
     gun = group("Linear accelerator", ship.root, (MOUNT_X, 0, PIVOT_Z))
     for side in (-1, 1):
@@ -763,19 +794,6 @@ def build_accelerator(ship):
         for x in (-3.52, -1.26):
             ship.box("Receiver lip", (x, side*1.93, -.34), (1.32, .18, .15), "gunmetal", gun)
             ship.box("Receiver lip", (x, side*1.93, .8), (1.32, .18, .15), "gunmetal", gun)
-        y = side*.62
-        ship.box("Crown return", (-2.03, y, 2.55), (4.36, .13, .13), "red", gun)
-        for x, direction in ((-4.19, -1), (.13, 1)):
-            ship.spar("Crown bend", (x, y, 2.55), (x+direction*.38, y, 2.18), .135, "red", gun)
-            ship.box("Crown elbow", (x+direction*.38, y, 1.98), (.135, .135, .53), "red", gun)
-        ship.box("Bus bar", (-2, y, 1.82), (4.89, .24, .24), "copper", gun)
-    for i in range(4):
-        x = -3.48 + i*.99
-        ship.box("Junction", (x, 0, 2.23), (.58, 1.5, .85), "gunmetal", gun)
-        ship.box("Junction strap", (x, 0, 2.63), (.28, 1.66, .19), "gold", gun)
-        ship.box("Junction ferrule", (x, -.78, 2.42), (.28, .18, .49), "gold", gun)
-    ship.box("Crown sill", (-1.98, -.78, 2.1), (3.72, .3, .2), "gunmetal", gun)
-    ship.box("Brass bypass", (-1.98, -.8, 2.39), (3.61, .15, .17), "bronze", gun)
     for x in (-4.52, -2.52, .03):
         for side in (-1, 1):
             ship.box("Breech band", (x, side * 1.99, .2), (.52, .33, 1.07), "gunmetal", gun)
@@ -821,14 +839,15 @@ def build_accelerator(ship):
         ship.axle("Closure plate", x, 0, 0, radius, length, finish, gun, outline=BREECH)
     ship.axle("End bell", -5.37, 0, 0, .79, .14, "iron", gun)
     ship.axle("Pilot socket", -5.48, 0, 0, .41, .12, "gunmetal", gun)
-    ship.axle("Rear pilot", -5.56, 0, 0, .21, .09, "rear lamp", gun)
-    spill = art.add_point_light("Pilot spill", Vector((-6.85, 0, 0)), 74, (.14, .65, 1), .55)
+    ship.axle("Rear pilot", -5.56, 0, 0, .197, .09, "rear lamp", gun)
+    spill = art.add_point_light("Pilot spill", Vector((-6.85, 0, 0)), 89, (.074, .73, 1), .55)
     spill.parent = gun
     ship.axle("Terminal", 24.43, 0, 0, 1.8, .19, "gold", gun, outline=CHAMFERED)
     ship.axle("Terminal seal", 24.54, 0, 0, 1.54, .1, "coolant", gun, outline=CHAMFERED)
     # Lengthen the receiver behind the pivot and close up the twelve field bays.
     receiver = group("Receiver", gun)
     receiver.scale.x = 1.15
+    build_crown(ship, receiver)
     barrel = group("Field bays", gun)
     barrel.scale.x = FIELD_PITCH / 2
     for part in list(gun.children):
@@ -1987,8 +2006,20 @@ def render_ship(shot, args, output_dir):
         mats["wake"] = art.solid_material("Ash", (.368, .33, .31, .51), roughness=.97,
                                           emission=(.29, .233, .223), emission_strength=.32)
         mats["ash"] = art.solid_material("Sunlit ash", (.72, .64, .58, .42), roughness=.97)
-        mats["rear lamp"] = art.solid_material("Rear pilot light", (.02, .21, .27, 1),
-                                              emission=(.024, .58, .78), emission_strength=2.34)
+        mats["oxide"] = painted_plate("Oxidized clamp iron", (.29, .17, .086))
+        mats["sight glass"] = art.solid_material("Sea glass", (.17, .42, .32, 1),
+                                                emission=(.31, .51, .28), emission_strength=.29)
+        mats["sight amber"] = art.solid_material("Amber glass", (.65, .345, .045, 1),
+                                                emission=(1, .57, .064), emission_strength=.41)
+        # Faceted cyan window with a brighter vertical core, visible on the rear cap.
+        window = []
+        for y in range(16):
+            for x in range(16):
+                core = 7 <= x <= 9 and 1 <= y <= 14
+                shade = .72 if min(x, y, 15-x, 15-y) < 2 else 1
+                window.append((.03 if core else .012, shade*(1 if core else .72), shade*(1 if core else .8), 1))
+        mats["rear lamp"] = art.make_voxel_material("Rear pilot light", art.make_pixel_image("Pilot window", window),
+                                                    metallic=0, emission_strength=.43, bevel_radius=0, bump_strength=0)
         mats["rim iron"] = painted_plate("Raised closure lips", (.304, .296, .329), trim=True)
         mats["iron"] = painted_plate("Blackened hull iron", (.231, .212, .231))
         mats["coil copper"] = painted_plate("Winding copper", (.356, .128, .073), trim=True)

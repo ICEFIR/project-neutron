@@ -349,6 +349,18 @@ def surface_table(scene, parts, prefix):
         index = ship.ray_cast(origin, rotation @ local.normalized())[2]
         return labels[index] if index is not None else ("Outside ship", "No ship face")
 
+    if prefix == "S":
+        # S45. A single marker cannot distinguish a clamp from its adjacent opening.
+        crown = ((386, 335, "Oxidized clamp iron"), (397, 330, "Sea glass"),
+                 (407, 330, "Oxidized clamp iron"), (416, 325, "Amber glass"),
+                 (426, 326, "Oxidized clamp iron"), (435, 321, "Sea glass"),
+                 (444, 321, "Oxidized clamp iron"))
+        for x, y, finish in crown:
+            obj, material = sample(x, y)
+            if material != finish:
+                raise ValueError(f"S45 at {(x, y)} hit {obj} ({material}), expected {finish}")
+        print("S45 four iron clamps and three sight insets visible")
+
     still = ART / SHOTS[prefix][3]
     rgb = frame_sampler(still)
     yield '<h2>First ship face at each marker</h2>'

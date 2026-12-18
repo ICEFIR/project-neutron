@@ -76,9 +76,9 @@ Two tentative brass targets remain open. The small S14 rim uses darker cast bron
 | S40 | Andesite cheek with iron edge | Likely | A pale continuous incline borders a darker triangular inset. Check the edge without bloom. |
 | S41 | Gold pin in a bronze bearing | Tentative | Bright square boss enclosed by a recessed dark frame. A brass center would also fit. |
 | S42 | Tinted glass over cyan crystal gauges | Tentative | Narrow teal graduations in twin dark wells suggest a lit scale. Compare against a liquid column. |
-| S43 | Blackened iron rings and cyan crystal pilot | Likely | Nested square returns enclose a small luminous center. Keep the rim values distinct. |
+| S43 | Blackened iron rings and cyan crystal pilot | Likely | A pale vertical streak sits inside the cyan square. A 16 × 16 emissive tile suggests a crystal behind the face. Keep the rim values distinct. |
 | S44 | Minecraft gold facing and gold lugs over iron | Directed | Yellow shelves, ochre risers and pale edges wrap the charcoal breech. Keep these brighter and yellower than S29 brass. |
-| S45 | Copper feed with gold ferrules | Likely | Red parallel returns disappear beneath four short yellow straps. Preserve the dark spaces. |
+| S45 | Copper returns, oxidized iron clamps, brass trim and possible sight glass | Tentative | Dark arches have narrow ochre edges. Two green glints flank a warmer one. Compare a Neutron indicator behind glass with reflections on a bronze rail under a moving light. |
 | S46 | Iron channel and cyan crystal insert | Tentative | A fine cool line sits between dark lips. Test for emission with the key off. |
 | S47 | Gold accelerator bands | Likely | Repeated yellow faces turn across the broad diagonal shoulders. Compare sunlit and shaded stations. |
 | S48 | Neutron accelerator coil copper | Likely | Close red ribs repeat between yellow bands. Trace them over the diagonal. |
