@@ -191,6 +191,53 @@ class WorkflowToolingTests(unittest.TestCase):
         res = run_cmd([sys.executable, str(SCRIPTS_DIR / "generate_assets.py"), "--check"], ROOT_DIR)
         self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
 
+    def test_lfs_write_credentials_masks_secret_and_sets_0600(self) -> None:
+        import importlib.util
+        import stat
+
+        spec = importlib.util.spec_from_file_location(
+            "write_credentials", SCRIPTS_DIR / "lfs" / "write_credentials.py"
+        )
+        assert spec and spec.loader
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            creds = root / "aws" / "credentials"
+            b2_env = root / "b2.env"
+            secret_val = "SUPER_SECRET_B2_KEY_DO_NOT_LEAK"
+            msg = mod.apply_outputs(
+                {
+                    "lfsDevKeyId": "005abc1234567890",
+                    "lfsDevKeySecret": secret_val,
+                    "lfsBucketName": "project-neutron-lfs",
+                    "s3Endpoint": "https://s3.us-east-005.backblazeb2.com",
+                },
+                creds,
+                b2_env,
+            )
+            self.assertNotIn(secret_val, msg)
+            self.assertIn("...7890", msg)
+            self.assertEqual(stat.S_IMODE(creds.stat().st_mode), 0o600)
+            self.assertIn(secret_val, creds.read_text(encoding="utf-8"))
+            env_text = b2_env.read_text(encoding="utf-8")
+            self.assertNotIn(secret_val, env_text)
+            self.assertIn("S3_BUCKET=project-neutron-lfs", env_text)
+            self.assertIn("AWS_REGION=us-east-005", env_text)
+
+            with self.assertRaises(ValueError):
+                mod.apply_outputs(
+                    {
+                        "lfsDevKeyId": "id",
+                        "lfsDevKeySecret": "sec",
+                        "lfsBucketName": "b",
+                        "s3Endpoint": "https://evil.example.com",
+                    },
+                    creds,
+                    b2_env,
+                )
+
 
 if __name__ == "__main__":
     unittest.main()

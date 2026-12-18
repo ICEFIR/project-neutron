@@ -2,6 +2,9 @@ set shell := ["bash", "-euo", "pipefail", "-c"]
 
 # Helper: run Gradle with JDK 21 if available on multi-JDK Linux hosts, else inherit JAVA_HOME.
 _gradle := 'if [ -z "${JAVA_HOME:-}" ] && [ -d /usr/lib/jvm/java-21-openjdk ]; then export JAVA_HOME=/usr/lib/jvm/java-21-openjdk; fi; ./gradlew'
+pulumi_org := env_var_or_default("PULUMI_ORG", "icefir")
+infra_dir := env_var_or_default("PN_INFRA_DIR", "../project-neutron-infra")
+infra_stack := pulumi_org + "/project-neutron-infra/prod"
 
 # List available recipes
 default:
@@ -49,6 +52,14 @@ render-blender *args:
 
 render-sim *args:
     cargo run --release --manifest-path sim/Cargo.toml --bin neutron-render -- --out docs/assets/concept/render-wgpu-live-battle.png {{args}}
+
+# --- Selective Git LFS (Backblaze B2 managed by private Pulumi repo, D-017) ---
+
+lfs-credentials:
+    "{{infra_dir}}/pulumi.sh" stack output --stack "{{infra_stack}}" --json --show-secrets | python3 scripts/lfs/write_credentials.py
+
+lfs-setup:
+    scripts/lfs/setup.sh
 
 # --- Simulation (Rust, local-first) ---
 

@@ -116,6 +116,7 @@ Generated and validated deterministically via `just assets-gen` / `just assets-c
 sim/
   neutron-sim/          # Pure Rust SIMD simulation core (missiles, shields, fluids, cannons, voxel DDA, soak)
   neutron-ffi/          # Zero-copy batched ByteBuffer JNI cdylib with panic/NaN isolation
+  neutron-render/       # Standalone Rust wgpu live battle/debug GPU viewer (D-015)
 mod/                    # Minecraft 1.21.1 NeoForge + Create 6.0+ + Sable mod, resources & live JNI/netcode tests
 assets-src/blockbench/  # Editable Blockbench 4.10 `.bbmodel` mockups for all custom 3D machines
 docs/
@@ -125,7 +126,7 @@ docs/
   agents/               # Agent workflow, coordinator loop, doc format, handoffs & enforcement matrix
   plans/                # Active milestone plans (with expiry dates)
 .agents/skills/         # Loop & domain review skills (`neutron-loop`, sim, Sable compat, netcode)
-scripts/                # `docs-check.py`, `gates.py`, `verify-loop.py`, `generate_assets.py` + unit tests
+scripts/                # `docs-check.py`, `gates.py`, `verify-loop.py`, `generate_assets.py`, `render_blender.py`, `lfs/` + tests
 ```
 
 ---
