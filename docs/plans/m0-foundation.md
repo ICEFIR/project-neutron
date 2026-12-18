@@ -14,15 +14,14 @@ Stand up Project Neutron's verified Rust + NeoForge foundation (M0) and deliver 
 
 ## Scope and non-goals
 
-- **In scope (M0):** Workflow docs + `just docs-check`, Rust `neutron-sim` + `neutron-ffi` crates, live Java ↔ Rust `ByteBuffer` JNI round-trip, `SubLevelAdapter` & `NetworkBudgetManager` skeletons, soak & netcode unit tests, GitHub Actions CI.
+- **In scope (M0 — complete):** Workflow docs + `just docs-check`, parallel `just gates` + `just verify-patch`, Rust `neutron-sim` + `neutron-ffi` crates, live Java ↔ Rust `ByteBuffer` JNI round-trip, `SubLevelAdapter` & `NetworkBudgetManager` skeletons, concept renders + procedural 16×16 textures + 3D models + Blockbench `.bbmodel` mockups, soak & netcode unit tests, GitHub Actions CI.
 - **In scope (M1):** Create 6.0+ & Sable dependency wiring, server tick integration calling `NativeSimBridge`, Energy Shield block + shader + EMP launcher, multiplayer late-join snapshot sync, and `/neutron perf` command.
-- **Non-goals (deferred to M2–M4):** Full AC6 multi-lock HUD & split-missile VFX, multi-bounce optical beams, multi-block reactor meltdowns, exo-armor, and blueprints.
+- **Non-goals (deferred to M2–M4):** Full AC6 multi-lock HUD & split-missile VFX, customizable kinetic guns (modular railguns, rotary multi-barrel autocannons, carriable ammo crates, on-the-fly munitions workshops, and brass ammo-loading rails), multi-bounce optical beams, multi-block reactor meltdowns, exo-armor, and blueprints.
 
 ## Steps
 
 | Step | Area | Done when |
 |---|---|---|
-| M0 Foundation & CI | `platform` | `just docs-check`, `just sim-test`, `just sim-soak`, `just sim-build`, and `just mod-build` are green locally and on GitHub Actions |
 | M1.1 Create & Sable Maven wiring | `mod` | Create 6.0+ and `SableCompanion` compile against `SubLevelAdapter` with a passing GameTest on a moving sub-level |
 | M1.2 Native binary staging | `sim` | Release workflow bundles `linux-x86_64`, `linux-aarch64`, `windows-x86_64`, and `macos-aarch64` libs under `META-INF/natives/` |
 | M1.3 Energy Shield + EMP slice | `gameplay` | Bubble shield absorbs projectiles/drains flux, EMP overloads shield into cooldown, and both stay hull-locked on a flying Aeronautics ship in multiplayer |
