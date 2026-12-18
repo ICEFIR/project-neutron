@@ -206,7 +206,7 @@ class Ship:
 
     def hull(self, siege):
         grid = art.VoxelGrid()
-        end = 74 if siege else 28
+        end = 74 if siege else 27
         start = -21 if siege else -20
         for x in range(start, end + 1):
             # The siege vessel faces -X. Its forecastle overhangs a stepped, deep keel.
@@ -217,6 +217,8 @@ class Ship:
                 # Broad transom shoulders over a recessed timber course and a narrow keel.
                 width = min(4, 1 + (x-start), 1 + (end-x)//2)
                 depth = min(7, 3 + (x-start)//2, 2 + (end-x)//2)
+                if x >= 16:
+                    depth = min(depth, 2 + (end-x)//3)
                 if x < -8 or x >= 13:
                     depth = min(depth, 6)
                 if -18 <= x <= -10:
@@ -243,7 +245,7 @@ class Ship:
                         finish = "andesite"
                     if not siege and layer == 3:
                         finish = "spruce"
-                    if not siege and layer == (1 if x >= 22 else 2):
+                    if not siege and layer == (1 if x >= 25 else 2):
                         finish = "belt"
                     if layer == 4 and abs(y) == beam and siege and x in (2, 3, 12, 13):
                         finish = "lantern"
@@ -271,9 +273,21 @@ class Ship:
                         ledge = .38 if raised else 0
                         self.box("Armor lip", (x+.5, edge+side*ledge, 2.96),
                                  (.98, .09, .08), "pewter")
-                    self.box("Belt shelf", (x+.5, edge-side*.56, -.16),
-                             (.995, .99, .32), "spruce")
+                    # Short projecting knees interrupt the inset timber under the belt.
+                    shelf = .61 if x % 4 in (1, 2) else .31
+                    self.box("Belt shelf", (x+.5, edge-side*(1-shelf/2), -.21),
+                             (.995, shelf, .42), "spruce")
+                    if -17 <= x < -8 and x % 4 == 0:
+                        self.box("Chine knee", (x+.5, edge-side*1.16, -.81),
+                                 (.94, .68, 1.62), "iron")
                 if not siege and x < 0:
+                    continue
+                if not siege and 4 <= x < 20:
+                    # The raised timber bulwark replaces the open rail beside the battery.
+                    for tier in range(3):
+                        self.box("Bow plank", (x+.5, edge-side*.25, 3.14+tier*.24),
+                                 (1, .52, .23), "plank")
+                    self.box("Cap rail", (x+.5, edge-side*.25, 3.78), (1, .58, .12), "oak cap")
                     continue
                 if x % 2 == 0 or width < 6:
                     self.box("Bulwark", (x + .5, edge - side * .23, 3.41), (.15, .18, .88), "spruce")
@@ -346,7 +360,7 @@ def engine_room(ship):
                 ship.box("Regulator", (x, y+side*.99, 3.59), (.65, .25, .41), "gold")
                 for dx in (-.2, .2):
                     ship.box("Regulator stud", (x+dx, y+side*1.15, 3.59), (.13, .11, .16), "bronze")
-        for i, top in enumerate((5.45, 6.18) if side < 0 else (5.73, 6.65)):
+        for i, top in enumerate((5.45, 6.05) if side < 0 else (5.63, 6.14)):
             x = -12.99 + i*1.86 - (.24 if side > 0 else 0)
             ship.box("Flue seat", (x, y, 5.02), (1.35, 1.23, .3), "andesite")
             ship.box("Flue step", (x, y, 5.27), (1.07, 1, .22), "pewter")
@@ -363,12 +377,12 @@ def engine_room(ship):
                 continue
             wind = random.Random(812 + side)
             for j in range(14):
-                drift = .009*j*j + .18*math.sin(j*1.7+side)
+                drift = .005*j*j + .18*math.sin(j*1.7+side)
                 for sign in (-1, 1):
-                    size = (.25 + j*.028)*wind.uniform(.63, 1.23)
+                    size = (.335 + j*.029)*wind.uniform(.68, 1.26)
                     local = Vector((x-drift+wind.uniform(-.22, .22), y+sign*size*.55,
-                                    top+.12+j*.246+wind.uniform(-.11, .11)))
-                    puff("Steam", ship.root.matrix_world @ local, (size, size, size*1.44), ship.mats["steam"])
+                                    top+.12+j*.202+wind.uniform(-.11, .11)))
+                    puff("Steam", ship.root.matrix_world @ local, (size, size, size*1.37), ship.mats["stack vapor"])
         for i in range(3):
             edge = .5+side*(4.36+.075*i)
             ship.box("Boiler sill", (-11.38, edge, 2.59+i*.21),
@@ -403,8 +417,8 @@ def build_skyship(ship):
     ship.box("Locker", (-14.26, -.6, 4.32), (1.14, 1.11, 1.06), "bronze")
     ship.box("Locker lid", (-14.26, -.6, 4.92), (1.22, 1.2, .23), "gold")
     ship.box("Locker clasp", (-14.26, -1.25, 4.67), (.22, .16, .44), "iron")
-    ship.box("Red case", (-14.35, -1.92, 3.7), (1, 1, 1.4), "red")
-    ship.box("Case lip", (-14.35, -1.92, 4.42), (1.06, 1.06, .13), "wire")
+    ship.box("Red case", (-14.35, -1.92, 3.52), (1, 1, 1.04), "red")
+    ship.box("Case lip", (-14.35, -1.92, 4.06), (1.06, 1.06, .13), "wire")
     for x in (-16.82, -16.08):
         ship.box("Cargo strap", (x, .1, 4.94), (.11, 1.02, .94), "bronze")
     ship.box("Cargo upper", (-16.45, .1, 4.94), (.97, .98, .89), "spruce")
@@ -414,7 +428,10 @@ def build_skyship(ship):
         ship.box("Bow shoe", (20, y, -.53), (1.28, 1.33, 1.71), "andesite")
         ship.spar("Bow knee", (20, y, -1), (22, y, -3.24), .6, "bronze")
         ship.box("Bow bracket", (21.45, y, -3.24), (4.94, 1.18, .67), "iron")
+        ship.box("Jaw plate", (23.88, y, -3.24), (1.32, 1.54, .36), "bronze")
         ship.box("Bow end", (23.88, y, -3.24), (1.1, 1.46, .84), "gold")
+        ship.box("Bow port", (19.5, .5+side*4.54, 1.99), (.54, .14, .54), "gold")
+        ship.box("Bow plug", (19.5, .5+side*4.63, 1.99), (.29, .085, .29), "iron")
     for x in range(7, 21, 3):
         for side in (-1, 1):
             y = .5 + side * 4.8
@@ -428,8 +445,8 @@ def build_skyship(ship):
     for tier in range(3):
         ship.box("Stern fascia", (-17.22, -2.41+tier*.28, 3.16+tier*.26),
                  (3.71-tier*.39, .78, .28), "spruce")
-    ship.box("Stern post", (-19.84, .5, 4.03), (.32, .31, 2.02), "copper")
-    ship.box("Cleat", (-19.84, .5, 5.03), (1.15, .41, .38), "brass")
+    ship.box("Stern post", (-19.84, .5, 3.76), (.42, .41, 1.54), "copper")
+    ship.box("Cleat", (-19.84, .5, 4.48), (1.33, .45, .38), "brass")
     for side in (-1, 1):
         for x in (-17, -15.9):
             ship.box("Stowage", (x, .5 + side * 2.15, 3.86), (1, 1, .95), "crate")
@@ -437,27 +454,32 @@ def build_skyship(ship):
         ship.box("Winch cap", (-17.8, .5 + side * 1.18, 4.72), (.4, .45, .32), "brass")
     ship.box("Winch drum", (-17.8, .5, 4.44), (.58, 2.16, .58), "spruce")
     for side in (-1, 1):
-        ship.box("Bow horn", (27.66, .5+side*1.09, 3.6), (.28, .29, 1.2), "bronze")
-        ship.box("Horn cleat", (27.66, .5+side*1.09, 4.28), (.84, .34, .25), "gold")
+        ship.box("Bow horn", (26.56, .5+side*1.09, 3.6), (.36, .37, 1.2), "iron")
+        ship.box("Horn band", (26.56, .5+side*1.09, 3.91), (.42, .44, .21), "bronze")
+        ship.box("Horn cleat", (26.56, .5+side*1.09, 4.28), (.97, .45, .29), "gold")
         ship.box("Drum hanger", (-6.7, .5+side*2.1, -3.49), (.66, 1.54, 1.44), "bronze")
     ship.box("Rudder stock", (-16, 0, -3.19), (.37, .57, 5.55), "bronze")
     for z in (-3.15, -5.44):
         ship.box("Hinge", (-17, 0, z), (2.96, .63, .21), "iron")
-    ship.box("Rudder", (-17, 0, -4.25), (2.8, .48, 4.1), "spruce")
+    ship.box("Rudder", (-17, 0, -4.25), (2.8, .48, 4.1), "plank")
+    for x in (-18.31, -17.68, -17, -16.32, -15.69):
+        ship.box("Rudder stile", (x, 0, -4.25), (.091, .52, 4.1), "gunmetal")
     for side in (-1, 1):
         face = .5 + side * 5.26
-        ship.box("Inspection rim", (-16.42, face-side*.35, 1.73), (.42, .19, .42), "gold")
-        ship.box("Inspection plug", (-16.42, face-side*.21, 1.73), (.22, .16, .22), "iron")
+        ship.box("Inspection rim", (-16.42, face-side*.35, 1.73), (.31, .19, .31), "bronze")
+        ship.box("Inspection plug", (-16.42, face-side*.21, 1.73), (.17, .16, .17), "iron")
         # Set the aft service bank into the second iron course below the three deck boards.
-        for start, drop in ((-10.96, 1.35), (7, .36), (16, .42), (19.8, .42)):
-            ship.box("Port return", (start+1, face, .91-drop), (2.24, .28, .28), "red")
+        for start, drop in ((-10.96, 1.19), (7, .5), (14.7, .67)):
+            ship.box("Port return", (start+1, face, .91-drop), (2.24, .22, .23), "red")
+            for dx in (.27, .45, 1.54, 1.72):
+                ship.box("Return ferrule", (start+dx, face, .91-drop), (.09, .31, .32), "copper")
             for x in (start, start+2):
                 ship.box("Drop", (x, face, 1.42-drop), (.24, .24, 1.14), "red")
                 ship.box("Union", (x, face, .91-drop), (.38, .39, .38), "bronze")
                 y = .5 + side * 4.7
                 ship.box("Gallery", (x, y, 2.5-drop), (1.36, .73, 1.16), "andesite")
-                ship.box("Port", (x, y + side * .42, 2.56-drop), (.99, .18, .87), "brass")
-                ship.box("Port inset", (x, y + side * .56, 2.56-drop), (.56, .18, .51), "gunmetal")
+                ship.box("Port", (x, y + side * .42, 2.56-drop), (.88, .18, .78), "bronze")
+                ship.box("Port inset", (x, y + side * .56, 2.56-drop), (.64, .18, .57), "gunmetal")
                 ship.box("Valve pin", (x, y + side * .69, 2.56-drop), (.17, .14, .17), "bronze")
         for i in range(5):
             ship.box("Trim nozzle", (-11.78-i*.29, .5+side*2.14, -3.69-i*.54),
@@ -487,8 +509,9 @@ def build_skyship(ship):
         pod = Ship("Drive pod", ship.mats)
         pod.root.parent = ship.root
         pod.root.location = (-1, 0, -1.66)
+        pod.root.rotation_euler.y = -.067
         for x, radius, length, finish in ((0, 1.48, 5, "copper"), (0, 1.62, 1.6, "saddle"),
-                                          (-2.55, 1.18, 1, "iron"), (-3.35, .58, 1.4, "brass")):
+                                          (-2.55, 1.18, 1, "iron"), (-4.78, .66, 3.58, "iron")):
             pod.axle("Turbine", x, y, 0, radius, length, finish)
         for i in range(12):
             angle = i * math.tau / 12
@@ -507,8 +530,14 @@ def build_skyship(ship):
         pod.box("Saddle crown", (0, y, 1.82), (1.36, 1.52, .29), "saddle")
         for k in range(5):
             pod.box("Crown seam", (0, y+(k-2)*.27, 1.98), (1.3, .07, .05), "gold")
-        pod.axle("Rotor boss", -3.85, y, 0, .73, .8, "iron")
-        pod.axle("Shaft key", -4.31, y, 0, .34, .28, "brass")
+        # Deep, stepped intake leads into the longer aft shaft.
+        for station, radius, finish in ((-3.14, 1.46, "iron"), (-3.71, 1.31, "andesite"),
+                                        (-4.29, 1.19, "iron"), (-4.86, .98, "gunmetal"),
+                                        (-5.44, .84, "bronze")):
+            pod.axle("Bearing drum", station, y, 0, radius, .61, finish)
+            pod.axle("Bearing lip", station-.26, y, 0, radius+.055, .12, "iron")
+        pod.axle("Rotor boss", -6.48, y, 0, .73, .94, "iron")
+        pod.axle("Shaft key", -7.02, y, 0, .34, .28, "brass")
         for dx in (-2.9, -2.54, -2.17):
             pod.axle("Inlet collar", dx, y, 0, 1.36 if dx < -2.5 else 1.65, .18, "andesite")
         for dx in (-1.56, 1.56):
@@ -517,29 +546,43 @@ def build_skyship(ship):
                 for edge in (-.4, .4):
                     pod.box("Lock bolt", (dx+edge, y+side*1.7, dz), (.13, .12, .13), "brass")
             pod.box("Hatch lock", (dx, y + side * 1.71, 0), (.53, .21, .53), "bronze")
-        pod.axle("Forward shaft", 3.04, y, 0, .57, 1.16, "iron")
-        pod.axle("Forward boss", 3.69, y, 0, .69, .73, "brass")
-        for rotor_x, phase in ((-3.96, .62), (3.69, .39)):
+        pod.axle("Forward shaft", 3.78, y, 0, .57, 2.6, "iron")
+        for dx in (2.81, 3.52, 4.23):
+            pod.axle("Forward bearing", dx, y, 0, 1.31-(dx-2.81)*.31, .73, "copper")
+            pod.axle("Forward strap", dx+.25, y, 0, 1.35-(dx-2.81)*.31, .17, "bronze")
+        pod.axle("Forward boss", 5.31, y, 0, .69, .73, "brass")
+        for rotor_x, phase in ((-6.59, .48), (5.31, .27)):
             rotor = group("Propeller", pod.root, (rotor_x, y, 0))
             for i in range(4):
                 a = i * math.pi / 2 + phase
-                for distance, length, width in ((1.02, 1.46, .45), (2.33, 1.21, .89), (3.36, .94, .66)):
+                for distance, length, width in ((1.02, 1.46, .38), (2.33, 1.21, .73), (3.36, .94, .54)):
                     pod.box("Blade", (0, distance * math.cos(a), distance * math.sin(a)), (.34, length, width),
                              "andesite", rotor, Euler((a, 0, .09)))
-        for x in (7, 12, 17, 22):
-            rise = (24-x)*.065
-            ship.box("Pedestal", (x, side*1.7, 3.07+rise/2), (2.57, 2, .18+rise), "spruce")
-            for dx in (-.6, .6):
-                ship.box("Gun strap", (x + dx, side * 1.7, 3.64+rise), (.16, 1.49, 1.3), "brass")
-            ship.box("Deck gun", (x, side * 1.7, 3.6+rise), (1.7, 1.4, 1.2), "iron")
-            ship.box("Gun plinth", (x, side * 1.7, 3.23+rise), (2.29, 1.88, .44), "copper")
-            ship.box("Sighting hood", (x - .28, side * 1.7, 4.36+rise), (.94, .82, .36), "andesite")
-            tube = ship.box("Chase gun", (x + 1.6, side * 1.7, 4.23+rise), (.38, .38, 2.9), "andesite")
+        for station, x in enumerate((5.65, 10.65, 15.65, 20.65)):
+            # The decreasing carriage size exposes deck between the forward pairs.
+            scale = 1 - station*.136
+            y = .5+side*1.54
+            base = 3.08 + (3-station)**2*.104
+            ship.box("Pedestal", (x, y, (base+2.98)/2), (2.76*scale, 2.17*scale, base-2.98), "plank")
+            ship.box("Gun plinth", (x, y, base+.12), (2.88*scale, 2.28*scale, .26), "gunmetal")
+            for dx in (-1.19, 1.19):
+                ship.box("Foot band", (x+dx*scale, y, (base+3)/2),
+                         (.12, 2.23*scale, base-2.94), "bronze")
+            ship.box("Deck gun", (x, y, base+.24+.55*scale), (1.73*scale, 1.47*scale, 1.11*scale), "iron")
+            for dx in (-.68, .34):
+                ship.box("Gun strap", (x+dx*scale, y, base+.24+.56*scale),
+                         (.22*scale, 1.56*scale, 1.16*scale), "gold")
+            ship.box("Trunnion nut", (x-.12*scale, y+side*.77*scale, base+.21+.57*scale),
+                     (.31*scale, .19, .35*scale), "brass")
+            ship.box("Sighting hood", (x-.28*scale, y, base+.24+1.16*scale),
+                     (.86*scale, .93*scale, .16*scale), "andesite")
+            tube = ship.box("Chase gun", (x+1.81*scale, y, base+.24+.93*scale),
+                            (.26*scale, .26*scale, 3.23*scale), "andesite")
             tube.rotation_euler = Vector((1, 0, .078)).to_track_quat("Z", "Y").to_euler()
-    for x in (8, 13, 18):
-        ship.box("Magazine hatch", (x, .42, 3.25), (2.73, 1.11, .46), "crate")
-    for x in range(-6, 22, 3):
-        ship.box("Deck fascia", (x, -4.08, 3.04), (2.96, .3, .32), "spruce")
+    for x in (7, 12, 17):
+        ship.box("Magazine hatch", (x, .5, 3.25), (2.73, .85, .46), "plank")
+    for x in range(-6, 20, 3):
+        ship.box("Deck fascia", (x, -4.08, 3.04), (2.96, .3, .32), "plank")
         ship.box("Deck beading", (x, -4.18, 3.23), (2.96, .15, .11), "brass")
     # S22. The two feed necks pass above the gears before dropping outboard of the teeth.
     for x in (-2.62, .7):
@@ -720,15 +763,15 @@ def build_accelerator(ship):
     for x in (-4.5, -2.5, 0, *range(2, ACCELERATOR_LENGTH + 1, 2)):
         radius = 2.03 if x <= 0 else 1.87
         profile = BREECH if x <= 0 else CHAMFERED
-        ship.axle("Field winding", x, 0, 0, radius, .81, "breech gold" if x <= 0 else "gold", gun, outline=profile)
+        ship.axle("Field winding", x, 0, 0, radius, .81 if x <= 0 else .69, "breech gold" if x <= 0 else "gold", gun, outline=profile)
         for i in range(4):
             a = i * math.pi / 2
             ship.box("Lug", (x, radius * math.cos(a), radius * math.sin(a)), (.45, .21, .34),
                      "breech gold" if x <= 0 else "brass", gun, Euler((a, 0, 0)))
-        ship.axle("Insulator", x + .41, 0, 0, radius * .96, .19, "copper", gun, outline=profile)
+        ship.axle("Insulator", x + (.41 if x <= 0 else .36), 0, 0, radius * .96, .19, "copper", gun, outline=profile)
     for x in range(1, ACCELERATOR_LENGTH, 2):
         for dx in (-.34, 0, .34):
-            ship.axle("Copper winding", x+dx, 0, 0, 1.69, .18, "red", gun, outline=CHAMFERED)
+            ship.axle("Copper winding", x+dx, 0, 0, 1.69, .16, "coil copper", gun, outline=CHAMFERED)
         for side in (-1, 1):
             ship.box("Rail shoe", (x, side * 1.39, 0), (1.18, .14, .62), "iron", gun)
             for dx in (-.39, .39):
@@ -1309,28 +1352,28 @@ def sky_fire(gun, mats):
     for i in (-1, 1):
         offset = Vector((0, .28*i, .69*i))
         art.add_beam_cylinder("Filament", muzzle+offset, target+offset, .047, mats["plasma"])
-    for dist, radius in ((12, 5.3), (31, 3.2), (53, 2.55)):
+    for dist, radius in ((13, 6.42), (31, 3.64), (53, 2.55)):
         point = muzzle + axis*dist
         art.add_mach_shock_ring("Wave", point, axis, radius - 1.3, radius, mats["shock"])
         pixel_ring("Wavelet", point, axis, radius, .25, mats["pilot"])
-    center = Vector((2.87, 8.08, -13.35))
+    center = Vector((2.81, 7.79, -12.51))
     # Fit the full vessel after the accelerator is aimed, including the fittings.
     hull_radius = max(((part.matrix_world @ vertex.co) - center).length
                       for part in gun.parent.children_recursive if part.type == "MESH"
                       for vertex in part.data.vertices)
     radius = hull_radius + .45
-    field = art.make_translucent_energy_material("Dome", (.16, .78, 1), 3.0, .007, .59)
+    field = art.make_translucent_energy_material("Dome", (.072, .72, 1), 3.76, .007, .62)
     # Restrict radiance to grazing angles so the deck stays legible through the field.
     tree = field.node_tree
     falloff = next(node for node in tree.nodes if node.type == "MAP_RANGE")
-    falloff.inputs["From Min"].default_value = .66
+    falloff.inputs["From Min"].default_value = .67
     bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=5, radius=radius, location=center)
     dome = bpy.context.active_object
     dome.name = "Containment"
     dome.data.materials.append(field)
     for polygon in dome.data.polygons:
         polygon.use_smooth = True
-    grid = art.make_translucent_energy_material("Grid", (.2, .9, 1), 2.6, .001, .26)
+    grid = art.make_translucent_energy_material("Grid", (.14, .85, 1), 2.82, .001, .24)
     # Use the sphere normal on all six voxel faces.
     tree = grid.node_tree
     geometry = tree.nodes.new("ShaderNodeNewGeometry")
@@ -1346,7 +1389,7 @@ def sky_fire(gun, mats):
     tree.links.new(normal.outputs[0], facing.inputs[0])
     tree.links.new(geometry.outputs["Incoming"], facing.inputs[1])
     falloff = next(node for node in tree.nodes if node.type == "MAP_RANGE")
-    falloff.inputs["From Min"].default_value = .74
+    falloff.inputs["From Min"].default_value = .69
     falloff.inputs["From Max"].default_value = .05
     # Suppress the second lattice seen through the rear hemisphere.
     tree.links.new(facing.outputs["Value"], falloff.inputs["Value"])
@@ -1361,11 +1404,14 @@ def sky_fire(gun, mats):
     tree.links.new(fade.outputs[0], falloff.inputs["To Max"])
     stepped_field(center, radius, grid)
     randomizer = random.Random(199)
-    for i in range(246):
+    for i in range(273):
         direction = Vector((randomizer.uniform(-1, 1), randomizer.uniform(-1, 1), randomizer.uniform(-1, 1))).normalized()
-        pos = muzzle + direction * randomizer.uniform(.4, 5.15)
+        pos = muzzle + direction * randomizer.uniform(.4, 6.13)
         art.add_box("Flux scatter", pos, Vector((randomizer.uniform(.065, .31),) * 3), mats["plasma"])
     puff("Muzzle flash", muzzle, (2.1, 1.56, 1.56), mats["plasma_core"])
+    vapor = art.make_volumetric_smoke_material("Ion mist", (.21, .85, 1), .31, 3.8)
+    puff("Arc haze", muzzle, (4.35, 3.2, 3.11), vapor)
+    puff("Strike haze", target, (6.4, 4.1, 4.1), vapor)
     puff("Ion impact", target, (1.7, 1.7, 1.7), mats["plasma"])
     for r in (2.4, 3.1):
         pixel_ring("Impact halo", target-axis*1.8, axis, r, .31, mats["pilot"])
@@ -1376,32 +1422,33 @@ def sky_fire(gun, mats):
         for i in range(34):
             end = x + Vector((randomizer.gauss(0, 2), randomizer.gauss(0, 2), randomizer.gauss(0, 2)))
             art.add_beam_cylinder("Arc spark", x, end, .043, mats["plasma"], vertices=5, taper_end=.005)
-    art.add_point_light("Plasma bounce", muzzle, 6600, (.12, .78, 1), 2)
+    art.add_point_light("Strike corona", target, 14200, (.12, .86, 1), 2)
+    art.add_point_light("Plasma bounce", muzzle, 11900, (.12, .78, 1), 2)
     rng = random.Random(61)
     flecks = random.Random(982)
     # Stagger the salvo. Only missiles that reach the dome produce a ripple.
-    echo = Vector((.017, -.878, .479)).normalized()
+    echo = Vector((.0368, -.8869, .4605)).normalized()
     for r in (1.04, 1.56):
         pixel_ring("Fading echo", center+echo*radius, echo, r, .14, mats["coolant"])
     # End sample, launch offset, shield normal and quadratic control offset.
     # Each fan is fitted at launch, mid-flight and head in the review camera.
     flights = (
-        (97, (1.0, 6.02, 2.45), (-0.1377, -0.3916, 0.9098), (-19, 17, 16.45)),
-        (96, (2.2, 4.3, 3.18), (0.0659, -0.4009, 0.9137), (-17, 22, 16.25)),
-        (106, (3.4, 2.58, 3.91), (0.3085, -0.3164, 0.8971), (-18, 16, 12.75)),
-        (93, (1.0, 0.86, 2.45), (0.0199, -0.4868, 0.8733), (-24.81, 13.51, 11.43)),
-        (89, (2.2, -0.86, 3.18), (0.3523, -0.4775, 0.8049), (9.12, 35.89, 13.12)),
-        (82, (3.4, -2.58, 3.91), (0.4551, -0.5813, 0.6745), (-8.83, 28.35, 19.79)),
-        (81, (1.0, -4.3, 2.45), (0.4126, -0.5976, 0.6875), (27.34, 44.88, 13.61)),
-        (69, (2.2, -6.02, 3.18), (0.5082, -0.7223, 0.4691), (10.82, 35.29, 18.63)),
-        (106, (3.4, 6.02, -5.16), (0.2128, -0.7958, 0.567), (2.27, -21.83, -3.29)),
-        (96, (1.0, 4.3, -4.0), (0.235, -0.7077, 0.6663), (2.44, -20.75, -0.78)),
-        (95, (2.2, 2.58, -4.58), (0.4283, -0.7199, 0.5462), (33.35, -19.71, -2.2)),
-        (88, (3.4, 0.86, -5.16), (-0.034, -0.7792, 0.6258), (-3.31, -30.15, -4.83)),
-        (82, (1.0, -0.86, -4.0), (0.0349, -0.7756, 0.6303), (-1.3, -34.82, -5.25)),
-        (87, (2.2, -2.58, -4.58), (0.1024, -0.8728, 0.4773), (-0.57, -19.91, -3.68)),
-        (106, (3.4, -4.3, -5.16), (0.2063, -0.9234, 0.3236), (.48, -28.5, -5.9)),
-        (106, (1.0, -6.02, -4.0), (-0.2229, -0.8866, 0.4054), (-5.28, -36.15, -24.24)),
+        (97, (1.0, 6.02, 2.45), (-0.1336, -0.3872, 0.9123), (-20.4, 18.91, 18.21)),
+        (96, (2.2, 4.3, 3.18), (0.0811, -0.3928, 0.9161), (-18.13, 25.3, 14.76)),
+        (106, (3.4, 2.58, 3.91), (0.316, -0.3175, 0.8941), (-16.91, 18.45, 15.77)),
+        (93, (1.0, 0.86, 2.45), (0.0253, -0.4862, 0.8735), (-23.33, 14.2, 11.55)),
+        (89, (2.2, -0.86, 3.18), (0.3604, -0.4796, 0.8), (11.92, 37.16, 13.4)),
+        (82, (3.4, -2.58, 3.91), (0.4554, -0.5913, 0.6656), (-8.44, 28.11, 19.97)),
+        (81, (1.0, -4.3, 2.45), (0.4241, -0.6016, 0.6769), (27.77, 44.75, 13.87)),
+        (69, (2.2, -6.02, 3.18), (0.5135, -0.7262, 0.4571), (9.24, 33.94, 18.63)),
+        (106, (3.4, 6.02, -5.16), (0.2491, -0.7969, 0.5503), (2.35, -22.06, -3.16)),
+        (96, (1.0, 4.3, -4.0), (0.2721, -0.7053, 0.6546), (3.52, -20.69, -0.76)),
+        (95, (2.2, 2.58, -4.58), (0.444, -0.7246, 0.5271), (10.87, -25.7, 0.82)),
+        (88, (3.4, 0.86, -5.16), (-0.0179, -0.7885, 0.6148), (-3.23, -32.22, -4.9)),
+        (82, (1.0, -0.86, -4.0), (0.057, -0.7841, 0.6181), (-0.88, -34.85, -5.2)),
+        (87, (2.2, -2.58, -4.58), (0.134, -0.8801, 0.4554), (0.14, -19.91, -3.58)),
+        (106, (3.4, -4.3, -5.16), (0.2615, -0.922, 0.2854), (0.61, -30.04, -5.53)),
+        (106, (1.0, -6.02, -4.0), (-0.2162, -0.8975, 0.3844), (-4.92, -28.61, -24.99)),
     )
     for i, (last, launch, radial, arch) in enumerate(flights):
         direction = Vector(radial).normalized()
@@ -1412,6 +1459,9 @@ def sky_fire(gun, mats):
         control += direction * max(0, 5 - direction.dot(control - contact))
         previous = start
         dust = random.Random(300 + i)
+        # Vary the luminous fraction and density independently of the path.
+        burn = dust.randint(8, 16)
+        tint = "pink" if i in (0, 4, 6, 7, 9, 11, 15) else "flare"
         for j in range(last + 1):
             t = j / 106
             pos = start * (1 - t)**2 + 2 * (1 - t) * t * control + t*t * contact
@@ -1420,22 +1470,23 @@ def sky_fire(gun, mats):
             segment = pos - previous
             # Fill fast foreground runs with small, irregular voxel fragments.
             if j and j < last - 1:
-                hot = j >= last - 13
+                hot = j >= last - burn
                 pieces = math.ceil(segment.length / (.15 if hot else .33))
                 for k in range(1, pieces):
-                    step = k / pieces
+                    step = (k + dust.uniform(-.32, .32)) / pieces
                     offset = Vector([dust.uniform(-.11, .11) for _ in range(3)])
-                    size = dust.uniform(.07, .15) if hot else dust.uniform(.21, .39)
+                    size = dust.uniform(.046, .136) if hot else dust.uniform(.15, .33)
                     art.add_box("Trail fleck", previous + segment*step + offset,
-                                Vector((size,)*3), mats["wick" if hot else "wake"])
+                                Vector((size,)*3), mats[tint if hot else "wake"])
             previous = pos
             if j == last:
                 # Reverse tangent at the current head of the quadratic trail.
                 tail = ((start - control) * (1 - t) + (control - contact) * t).normalized()
                 art.add_box("Missile", pos+tail*.6, Vector((.47, .47, 1.2)), mats["pewter"],
                             tail.to_track_quat("Z", "Y").to_euler())
-                art.add_box("Nose cap", pos+tail*.14, Vector((.5, .5, .29)), mats["iron"],
-                            tail.to_track_quat("Z", "Y").to_euler())
+                art.add_beam_cylinder("Nose cap", pos, pos+tail*.3, .32, mats["iron"], vertices=8)
+                if last < 106:
+                    art.add_beam_cylinder("Seeker", pos-tail*.045, pos, .135, mats["gunmetal"], vertices=8)
                 art.add_box("Motor band", pos+tail*.76, Vector((.51, .51, .13)), mats["brass"],
                             tail.to_track_quat("Z", "Y").to_euler())
                 for k in range(4):
@@ -1443,20 +1494,20 @@ def sky_fire(gun, mats):
                     normal.rotate(Matrix.Rotation(k * math.pi/2, 3, tail))
                     fin = pos + tail*.93 + normal*.31
                     art.add_beam_cylinder("Fin", fin, fin+tail*.35, .103, mats["andesite"], vertices=4)
-            elif j < last - 13:
-                spread = rng.uniform(.21, .49) * (1.24 - .1*t)
-                jitter = Vector([dust.uniform(-.15, .15) for _ in range(3)])
+            elif j < last - burn:
+                spread = rng.uniform(.13, .55) * (.63 + .72*math.sin(t*math.pi))
+                jitter = Vector([dust.uniform(-.21, .21) for _ in range(3)])
                 wake_cluster(pos + jitter, spread * 1.52, (i+j) % 6, mats)
                 offset = Vector((rng.uniform(-.28, .28), 0, rng.uniform(-.23, .23)))
                 art.add_box("Cinder", pos + offset, Vector((spread * .65,) * 3), mats["wake"])
             else:
-                spread = rng.uniform(.18, .30)
+                spread = rng.uniform(.096, .219)
                 if j < last-2:
                     art.add_box("Incandescent fleck", pos+Vector((0, .14*math.sin(j), .19*math.cos(j))),
                                 Vector((.11,)*3), mats["wick"])
                 jitter = Vector([flecks.uniform(-.115, .115) for _ in range(3)])
                 art.add_box("Rocket exhaust", pos+jitter, Vector((spread*1.34, spread, spread)),
-                            mats["pink" if i in (0, 4, 6, 7, 9, 11, 15) else "flare"])
+                            mats[tint])
                 for _ in range(2):
                     offset = Vector([flecks.uniform(-.26, .26) for _ in range(3)])
                     art.add_box("Exhaust shard", pos+offset, Vector((spread*.54,)*3), mats["wick"])
@@ -1464,7 +1515,7 @@ def sky_fire(gun, mats):
             continue
         art.add_box("Hot contact", contact, Vector((.67,)*3), mats["tracer"])
         for r in (1.29, 2.17):
-            pixel_ring("Ripple", contact, direction, r, .21, mats["pilot"])
+            pixel_ring("Ripple", contact, direction, r, .164, mats["pilot"])
         for j in range(40):
             spark = Vector((rng.gauss(0, 1), rng.gauss(0, 1), rng.gauss(0, 1))).normalized()
             pos = contact + spark * rng.uniform(.2, 1.9)
@@ -1473,18 +1524,23 @@ def sky_fire(gun, mats):
         art.add_point_light("Strike", contact, 1300, (1, .52, .14), .7)
 
 
-def valley_materials(mats):
+def valley_materials(mats, sky):
     """Original 16px tiles. Cluster neighboring texels into strata, tufts and ripples."""
     rng = random.Random(814)
+    water_tiles = (("stream", (.071, .266, .397), .31), ("run", (.089, .298, .402), .33),
+                   ("shallows", (.106, .329, .409), .34), ("shoal", (.118, .36, .42), .36)) if sky else (
+                       ("stream", (.075, .30, .44), .2), ("shoal", (.14, .43, .47), .27))
     for key, color, roughness in (
         ("turf", (.205, .32, .12), .84), ("bank", (.39, .26, .16), .88),
         ("shingle", (.56, .5, .39), .89), ("bark", (.22, .13, .08), .88),
         ("needles", (.086, .23, .14), .82), ("fir", (.16, .31, .13), .82),
         ("oak", (.23, .36, .115), .82), ("moss", (.17, .265, .1), .89),
         ("slate", (.35, .34, .37), .84), ("ice", (.82, .88, .96), .68),
-        ("stream", (.075, .30, .44), .2), ("shoal", (.14, .43, .47), .27),
+        *water_tiles,
     ):
-        water = key in ("stream", "shoal")
+        water = key in ("stream", "run", "shallows", "shoal")
+        if sky and key == "shingle":
+            color = (.4, .36, .29)
         shades = [1.] * 256
         for _ in range(30 if water else 62):
             x, y = rng.randrange(16), rng.randrange(16)
@@ -1549,7 +1605,7 @@ def mountains(mats, sky):
     # Work in the camera's horizontal basis. Continue the range past the fog line.
     rng = random.Random(103)
     grid = art.VoxelGrid()
-    peaks = (((-48, 71, 24), (61, 52, 26), (66, 58, 25), (53, 49, 21),
+    peaks = (((-48, 71, 20), (61, 52, 26), (66, 58, 25), (53, 49, 21),
               (72, 68, 19), (-21, 113, 21), (8, 183, 23)) if sky else
              ((-79, 106, 21), (53, 52, 19), (67, 78, 18), (-26, 115, 22), (8, 183, 18)))
     heights = {}
@@ -1562,23 +1618,31 @@ def mountains(mats, sky):
             u, v = x/scale, y/scale
             channel = 14 * math.cos(v * .074)
             if sky:
-                channel += 9 * math.sin(v * .108 + .37) - 10
+                # Keep the river bend in view between the rudder and lower impact.
+                channel = 13*math.sin((v-69)*.088) - 2.4 + 2.8*math.sin(v*.25)
             river = abs(u - channel)
             ridge = max(h - math.hypot(u - px, v - py) * .87 for px, py, h in peaks)
             rock = math.sin(u * .45) + math.cos(v * .35) + rng.uniform(-.45, .45)
             height = max(1, round(scale * (max(ridge, min(9, river * .23)) + rock)))
-            heights[x, y] = 0 if river < 4.8 else height
+            if sky and river < 9:
+                height = min(height, max(1, round((river-3)*1.3)))
+            heights[x, y] = 0 if river < (3.5 if sky else 4.8) else height
             if not heights[x, y]:
                 banks[x, y] = river
-    valley_materials(mats)
+    valley_materials(mats, sky)
     for (x, y), h in heights.items():
         base = min(heights.get(k, h) for k in ((x-1, y), (x+1, y), (x, y-1), (x, y+1)))
         if not h:
-            grid.set(x, y, 0, "shoal" if banks[x, y] > 3.7 + rng.uniform(-.35,.35) else "stream")
+            edge = banks[x, y] - rng.uniform(-.35, .35)
+            if sky:
+                water = ("stream", "run", "shallows", "shoal")[sum(edge > t for t in (1.15, 2.1, 2.91))]
+            else:
+                water = "shoal" if edge > 3.7 else "stream"
+            grid.set(x, y, 0, water)
             continue
         stone = "slate" if (h//3 + x//9) % 3 else "mtn_stone"
         grid.fill(x, x, y, y, base+1, h-1, stone if h > 14*scale else "bank")
-        if h > scale*(23 if sky else 18) + rng.randint(-2, 2):
+        if h > scale*(21 if sky else 18) + rng.randint(-2, 2):
             cap = "ice"
         elif h > (16 if sky else 19)*scale or h-base > 3:
             cap = stone
@@ -1588,23 +1652,39 @@ def mountains(mats, sky):
     # Plant after surfacing. Avoid burying branches in cliffs or growing through neighbors.
     occupied = set()
     for (x, y), h in heights.items():
-        summit = sky and grid.cells[x, y, h] == "ice" and x > 0 and rng.random() < .065
+        summit = sky and grid.cells[x, y, h] == "ice" and x > 0 and rng.random() < .023
         if (not summit and grid.cells[x, y, h] != "turf") or y > 218 or (x, y) in occupied:
             continue
+        if sky and (h < 3 or (y < 105 and abs(x) < 34 and rng.random() < .54)):
+            continue
         forest = math.sin(x*.22) + math.cos(y*.17) + math.sin((x+y)*.12)
-        density = (.11 if forest > 0 else .025) if sky else (.066 if forest > 0 else .018)
+        density = (.076 if forest > 0 else .018) if sky else (.066 if forest > 0 else .018)
         if not summit and rng.random() > density:
             continue
         if any(abs(heights.get((x+i,y+j), 0)-h) > (2 if summit else 1) for i,j in ((0,1),(1,0),(-1,0),(0,-1))):
             continue
         tree_crown(grid, rng, x, y, h, h > 13 or rng.random() < .55)
-        for i in range(-2,3):
-            for j in range(-2,3):
+        space = 3 if sky else 2
+        for i in range(-space, space+1):
+            for j in range(-space, space+1):
                 occupied.add((x+i,y+j))
                 if grid.cells.get((x+i,y+j,h)) == "turf" and rng.random() < .6:
                     grid.set(x+i,y+j,h,"moss")
     matrix = Matrix.Translation(Vector((0, 0, -76 if sky else -47))) @ Matrix.Rotation(-.8, 4, "Z")
-    grid.build_object("Alpine river", mats, world_matrix=matrix, voxel_size=1.75/scale, side_materials={"turf": "sod", "moss": "sod"})
+    terrain = grid.build_object("Alpine river", mats, world_matrix=matrix, voxel_size=1.75/scale,
+                                side_materials={"turf": "sod", "moss": "sod"})
+    if sky:
+        # Whole-texel offsets break the tiled ripple pattern without changing texel size or direction.
+        water = {mats[key] for key in ("stream", "run", "shallows", "shoal")}
+        mesh = terrain.data
+        indices = {i for i, mat in enumerate(mesh.materials) if mat in water}
+        uv = mesh.uv_layers.active.data
+        phases = random.Random(701)
+        for face in mesh.polygons:
+            if face.material_index in indices and face.normal.z > .99:
+                offset = Vector((phases.randrange(16)/16, phases.randrange(16)/16))
+                for loop in face.loop_indices:
+                    uv[loop].uv += offset
 
 
 def honey_glass(root):
@@ -1656,9 +1736,9 @@ def painted_plate(name, color, *, trim=False, diagonal=False):
             elif y == 15 or x == 0:
                 shade *= 1.19
             elif diagonal and y-x in (0, 1):
-                shade *= 1.29
+                shade *= 1.105 if trim else 1.29
             elif diagonal and y == x-1:
-                shade *= .72
+                shade *= .92 if trim else .72
             elif trim and y in (2, 13):
                 shade *= .77 if y == 2 else 1.16
             elif not trim and x in (2, 13) and y in (2, 13):
@@ -1685,7 +1765,7 @@ def apply_block_finish(root):
 
 def render_ship(shot, args, output_dir):
     sky = shot == "skybattle"
-    sun = (1, .097, -.021) if sky else (1, .53, .039)
+    sun = (1, .102, -.005) if sky else (1, .53, .039)
     mats = art.prepare_cinematic_scene(args.samples, args.width, args.height, sun_direction=sun, sunset=True)
     scene = bpy.context.scene
     scene.view_settings.look = "AgX - Medium High Contrast"
@@ -1709,10 +1789,23 @@ def render_ship(shot, args, output_dir):
         world = scene.world.node_tree
         # Keep the solar core compact so the distant fleet reads against amber sky.
         halo = next(n for n in world.nodes if n.type == "MATH" and n.operation == "POWER")
-        halo.inputs[1].default_value = 4
+        halo.inputs[1].default_value = 12
+        # Place the gold band behind the target fleet and cool the sky at frame left.
+        for node in world.nodes:
+            if node.type == "MAP_RANGE" and node.inputs["Value"].links[0].from_socket.name == "X":
+                node.inputs["From Min"].default_value = .34
+                node.inputs["From Max"].default_value = .99
+        gradient = next(n for n in world.nodes if n.type == "MIX" and n.blend_type == "MIX"
+                        and n.inputs["Factor"].is_linked)
+        for slot, colors in (("A", ((.086, .084, .112), (.051, .06, .125), (.032, .044, .101))),
+                             ("B", ((.64, .24, .076), (2.36, 1.076, .141), (.22, .155, .165)))):
+            palette = gradient.inputs[slot].links[0].from_node.color_ramp
+            for stop, color in zip(palette.elements, colors):
+                stop.color = (*color, 1)
+        gradient.outputs["Result"].links[0].to_node.inputs["Factor"].default_value = .46
         sunset = next(n for n in world.nodes if n.type == "MIX" and n.blend_type == "ADD")
-        sunset.inputs["B"].default_value = (20, 9.3, .002, 1)
-        mats["cloud_low"] = art.solid_material("Cloud shelf", (.535, .398, .32, 1), roughness=.95,
+        sunset.inputs["B"].default_value = (28, 14, .006, 1)
+        mats["cloud_low"] = art.solid_material("Cloud shelf", (.46, .381, .33, 1), roughness=.95,
                                                emission=(.25, .145, .095), emission_strength=.46)
         cloud = next(node for node in world.nodes if node.type == "TEX_NOISE")
         ramp = cloud.outputs["Fac"].links[0].to_node.color_ramp
@@ -1756,7 +1849,7 @@ def render_ship(shot, args, output_dir):
     mats["steam"] = art.make_volumetric_smoke_material(
         "Steam", (.86, .85, .84) if sky else (.59, .54, .51), .54 if sky else .57, 5.7 if sky else 3.8)
     mats["vapor"] = art.make_translucent_energy_material("Pressure", (1, .87, .73), 1.2, .012, .103)
-    mats["pink"] = art.solid_material("Strontium", (1, .02, .45, 1), emission=(1, .02, .47), emission_strength=12 if sky else 22)
+    mats["pink"] = art.solid_material("Strontium", (1, .02, .45, 1), emission=(1, .02, .47), emission_strength=8 if sky else 22)
     # Tame the brightest cyan and orange highlights after bloom.
     if hasattr(bpy.context.scene, "compositing_node_group"):
         tree = bpy.context.scene.compositing_node_group
@@ -1773,19 +1866,21 @@ def render_ship(shot, args, output_dir):
                                       emission=(1, .143, .003), emission_strength=4.8)
     ship = Ship(shot, mats)
     if sky:
+        mats["stack vapor"] = art.make_volumetric_smoke_material("Boiler steam", (.94, .95, 1), 1.12, 5.7)
         mats["flare"] = art.solid_material("Amber exhaust", (1, .37, .02, 1),
-                                           emission=(1, .31, .016), emission_strength=13)
-        mats["wake"] = art.solid_material("Ash", (.40, .369, .365, .49), roughness=.97,
+                                           emission=(1, .34, .016), emission_strength=9)
+        mats["wake"] = art.solid_material("Ash", (.405, .369, .36, .51), roughness=.97,
                                           emission=(.29, .233, .223), emission_strength=.32)
-        mats["ash"] = art.solid_material("Sunlit ash", (.64, .55, .53, .42), roughness=.97)
+        mats["ash"] = art.solid_material("Sunlit ash", (.81, .72, .68, .42), roughness=.97)
         mats["rear lamp"] = art.solid_material("Rear pilot light", (.02, .21, .27, 1),
                                               emission=(.038, .61, .79), emission_strength=3.2)
         mats["rim iron"] = painted_plate("Raised closure lips", (.304, .296, .329), trim=True)
-        mats["iron"] = painted_plate("Blackened hull iron", (.215, .198, .212))
+        mats["iron"] = painted_plate("Blackened hull iron", (.231, .212, .231))
+        mats["coil copper"] = painted_plate("Winding copper", (.356, .128, .073), trim=True)
         mats["saddle"] = painted_plate("Turbine brass", (.70, .525, .205), trim=True)
         mats["copper"] = painted_plate("Hammered copper", (.50, .25, .16), trim=True)
-        mats["breech gold"] = painted_plate("Breech gold", (.642, .472, .046), trim=True)
-        mats["gold"] = painted_plate("Collar gold", (.72, .574, .098), trim=True)
+        mats["breech gold"] = painted_plate("Breech gold", (.61, .435, .032), trim=True)
+        mats["gold"] = painted_plate("Collar gold", (.68, .526, .074), trim=True)
         mats["bronze"] = painted_plate("Cast bronze", (.50, .34, .175))
         mats["red"] = painted_plate("Annealed copper", (.485, .20, .129), trim=True)
         mats["grate"] = art.solid_material("Vent shadow", (.003, .004, .007, 1))
@@ -1800,7 +1895,8 @@ def render_ship(shot, args, output_dir):
             grain.append((.29*shade, .17*shade, .094*shade, 1))
         mats["plank"] = art.make_voxel_material("Quarterdeck oak", art.make_pixel_image("Quarterdeck grain", grain),
                                                 metallic=0, roughness=.84, bevel_radius=.012)
-        mats["belt"] = painted_plate("Belt brass", (.61, .475, .175), trim=True, diagonal=True)
+        mats["oak cap"] = painted_plate("Oak rail cap", (.6, .407, .251), trim=True)
+        mats["belt"] = painted_plate("Belt brass", (.575, .423, .155), trim=True, diagonal=True)
         gun = build_skyship(ship)
         apply_block_finish(ship.root)
         sky_fire(gun, mats)
@@ -1854,7 +1950,8 @@ def render_ship(shot, args, output_dir):
         lamp.rotation_euler = (Vector(aim) - lamp.location).to_track_quat("-Z", "Y").to_euler()
     if sky:
         art.add_point_light("Collar reflection", Vector((8, -10, 11)), 2400, (1, .86, .6), 6)
-        art.add_point_light("Bow reflection", Vector((24, -7, .5)), 1400, (1, .81, .61), 4)
+        art.add_point_light("Bow reflection", Vector((20, -9, 4)), 3350, (1, .84, .66), 5)
+        art.add_point_light("Chase glint", Vector((9, -4, 7.4)), 1540, (1, .79, .44), 2.4)
     else:
         # Staggered warm haze behind the gantry separates the tower and the distant ridge.
         haze = art.make_volumetric_smoke_material("Sunlit haze", (.76, .56, .45), .27, 2.7)
@@ -1875,9 +1972,9 @@ def render_ship(shot, args, output_dir):
     tree = art.ensure_nodes(mist)
     tree.nodes.clear()
     scatter = tree.nodes.new("ShaderNodeVolumeScatter")
-    scatter.inputs["Density"].default_value = .00108 if sky else .00112
+    scatter.inputs["Density"].default_value = .00085 if sky else .00112
     scatter.inputs["Anisotropy"].default_value = .48 if sky else .32
-    scatter.inputs["Color"].default_value = (.99, .71, .46, 1) if sky else (.89, .63, .48, 1)
+    scatter.inputs["Color"].default_value = (.99, .66, .366, 1) if sky else (.89, .63, .48, 1)
     tree.links.new(scatter.outputs[0], tree.nodes.new("ShaderNodeOutputMaterial").inputs["Volume"])
     if sky:
         # Sunlit valley air starts behind the fighting deck.
@@ -1885,28 +1982,31 @@ def render_ship(shot, args, output_dir):
         haze_nodes = art.ensure_nodes(veil)
         haze_nodes.nodes.clear()
         fog = haze_nodes.nodes.new("ShaderNodeVolumePrincipled")
-        fog.inputs["Color"].default_value = (.98, .705, .51, 1)
-        fog.inputs["Density"].default_value = .0044
+        fog.inputs["Color"].default_value = (.98, .672, .476, 1)
+        fog.inputs["Density"].default_value = .0037
         fog.inputs["Anisotropy"].default_value = .42
-        fog.inputs["Emission Strength"].default_value = .00077
+        fog.inputs["Emission Strength"].default_value = .00057
         position = haze_nodes.nodes.new("ShaderNodeTexCoord")
         separate = haze_nodes.nodes.new("ShaderNodeSeparateXYZ")
         haze_nodes.links.new(position.outputs["Generated"], separate.inputs[0])
         palette = haze_nodes.nodes.new("ShaderNodeValToRGB")
         dusk, dawn = palette.color_ramp.elements
-        dusk.position, dusk.color = .36, (.24, .37, .56, 1)
-        dawn.position, dawn.color = .614, (1, .475, .172, 1)
+        dusk.position, dusk.color = .42, (.2, .34, .66, 1)
+        dawn.position, dawn.color = .614, (1, .515, .16, 1)
         haze_nodes.links.new(separate.outputs["X"], palette.inputs[0])
         haze_nodes.links.new(palette.outputs["Color"], fog.inputs["Emission Color"])
         haze_nodes.links.new(fog.outputs[0], haze_nodes.nodes.new("ShaderNodeOutputMaterial").inputs["Volume"])
         art.add_box("Valley atmosphere", Vector((146, 142, -46)), Vector((620, 318, 160)), veil,
                     Euler((0, 0, -.8)))
-        art.add_point_light("Riverbank sun", Vector((57, 81, -38)), 12600, (.61, .8, 1), 13)
+        art.add_point_light("Bank light", Vector((86, 114, -57)), 22500, (1, .72, .41), 14)
+        art.add_point_light("Snow light", Vector((147, -16, -17)), 20200, (1, .78, .46), 12)
+        art.add_point_light("Riverbank sun", Vector((69, 86, -64)), 6500, (.61, .8, 1), 13)
         art.add_point_light("Island break", Vector((69, -3, -12)), 8500, (1, .68, .32), 5)
-        art.add_point_light("Sun patch", Vector((55, 10, -37)), 33500, (1, .53, .19), 12)
+        art.add_point_light("Sun patch", Vector((55, 10, -37)), 67000, (1, .53, .19), 12)
         # Mid-distance islands give the salvo a scale cue above the river.
         rng = random.Random(371)
-        for center, size in (((78, 3, -17), 11), ((93, 62, -10), 4), ((102, 27, -24), 3)):
+        for center, size in (((78, 3, -17), 11), ((93, 62, -10), 4), ((102, 27, -24), 3),
+                             ((105, 16, -11), 4), ((126, 11, -13), 4), ((112, -27, -16), 4)):
             island = art.VoxelGrid()
             for x in range(-size, size + 1):
                 for y in range(-size, size + 1):
@@ -1917,11 +2017,18 @@ def render_ship(shot, args, output_dir):
                             island.set(x, y, 1, "moss")
                         island.set(x, y, -1, "bank")
                         island.set(x, y, 0, "turf")
-            for x, y in ((-7, 2), (7, -2), (0, 0), (5, 5), (-3, -5)):
+            if size <= 5:
+                for dx, dy in ((-size-2, 0), (size+1, -2), (size+2, -3)):
+                    island.set(dx, dy, -1, "slate")
+                    island.set(dx, dy, 0, "moss")
+                island.set(0, 0, 1, "bark")
+                island.fill(-1, 1, -1, 1, 2, 3, "oak")
+            trees = ((-7, 2), (7, -2), (0, 0), (5, 5), (-3, -5)) if size > 5 else ()
+            for x, y in trees:
                 if (x, y, 0) in island.cells:
                     tree_crown(island, rng, x, y, 0, False)
             island.build_object("Sky island", mats, Matrix.Translation(Vector(center)), voxel_size=.70, side_materials={"turf": "sod"})
-        for x, y, size in ((12, 48, 8), (43, 36, 13), (96, 29, 9)):
+        for x, y, size in ((12, 48, 8), (43, 36, 9), (96, 29, 9)):
             puff("Valley haze", (x, y, -19), (size, size, 4), mats["steam"])
         art.add_point_light("River break", Vector((80, 58, -19)), 52000, (1, .72, .32), 18)
     art.add_box("Air", Vector((207, 202, -50)), Vector((660, 520, 300)), mist,
@@ -1934,9 +2041,9 @@ def render_ship(shot, args, output_dir):
         art.add_stepped_minecraft_cloud("Cloud", loc, [(-3, 1, 0, 1), (0, 4, 1, 2)],
                                        rng.uniform(1.5, 3.1 if sky else 1.68), mats["cloud_low"])
     if sky:
-        for x, y in ((-18, 5), (6, 23), (40, 8), (56, 15), (78, -27), (67, -34), (60, -24)):
-            art.add_stepped_minecraft_cloud("High cloud", Vector((x, y, 27 if x > 60 else 26.1)),
-                                           [(-7, 0, 1, 3), (1, 8, 2, 3), (3, 6, 4, 5)], 1.42, mats["cloud_low"])
+        for x, y in ((-18, 5), (6, 23), (40, 8), (56, 15), (78, -27), (67, -34), (60, -24), (11, 2)):
+            art.add_stepped_minecraft_cloud("High cloud", Vector((x, y, 26 if x > 60 else 25.6)),
+                                           [(-7, 0, 1, 3), (1, 8, 2, 4), (3, 6, 5, 8), (-4, -1, -3, 0)], 1.42, mats["cloud_low"])
         for x, y, size in ((-9, 34, 1.3), (11, 53, 1.7), (53, 36, 1.55), (26, 11, 1.24)):
             art.add_stepped_minecraft_cloud("Cloud shelf", Vector((x, y, 24.25)),
                                            [(-5, -1, 0, 1), (-1, 3, 1, 2)], size, mats["cloud_low"])

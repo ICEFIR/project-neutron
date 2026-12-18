@@ -223,7 +223,9 @@ def check_framing(scene, parts, sky):
     """Check independent landmarks in the published camera pose on the concept grid."""
     if sky:
         tolerance = 10
-        targets = (("Rear pilot", 320, 402), ("Pin head", 475, 387), ("Terminal", 697, 295))
+        targets = (("Rear pilot", 320, 402), ("Pin head", 475, 387), ("Terminal", 697, 295),
+                   ("Stern post", 80, 514), ("Plug", 593, 582),
+                   ("Propeller", 465, 620), ("Propeller.001", 644, 547))
     else:
         tolerance = 20
         targets = (("Muzzle frame", 325, 154), ("Muzzle frame.001", 267, 224),
@@ -326,14 +328,19 @@ def surface_table(scene, parts, prefix):
     yield ('<p>Center pixel and 9 × 9 neighborhood on the 1344 × 756 grid. '
            'Only the main ship mesh is sampled. Glass counts as a surface. '
            'Smoke, effects, scenery, secondary ships and lighting are excluded.</p>')
-    yield ('<table><thead><tr><th>Part</th><th>Target</th><th>Grid</th><th>Center face</th>'
+    yield ('<table><thead><tr><th>Part</th><th>Target, confidence and evidence</th><th>Grid</th><th>Center face</th>'
            '<th>Assigned material</th><th>Materials across 81 rays</th></tr></thead><tbody>')
+    # Thin features can be outnumbered by adjacent materials across the patch.
+    expected = {"S29": "Gear brass", "S44": "Breech gold",
+                "S48": "Winding copper", "S49": "m_coolant"}
     for key, (name, _, marker, *_) in report.items():
         x, y = point(marker)
         obj, material = sample(x, y)
+        if key in expected and material != expected[key]:
+            raise ValueError(f"Recheck {key} marker at {marker}: hit {material}, expected {expected[key]}")
         counts = Counter(sample(x+i, y+j)[1] for i in range(-4, 5) for j in range(-4, 5))
         summary = ", ".join(f"{label} ({count})" for label, count in counts.most_common())
-        fields = (f"{key} · {name}", targets[key][0], marker, obj, material, summary)
+        fields = (f"{key} · {name}", " · ".join(targets[key]), marker, obj, material, summary)
         yield "<tr>" + "".join(f"<td>{escape(field)}</td>" for field in fields) + "</tr>"
     yield "</tbody></table>"
 
@@ -367,6 +374,27 @@ def tile_sheet(parts, path, scene, prefix):
     path.write_text("\n".join(page), encoding="utf-8")
 
 
+def check_river_tiles(mesh):
+    """Check UV pitch and phase diversity on the visible river surface."""
+    names = {"Alpine " + key for key in ("stream", "run", "shallows", "shoal")}
+    slots = {i: mat.name for i, mat in enumerate(mesh.materials) if mat.name in names}
+    phases = {name: set() for name in names}
+    uv = mesh.uv_layers.active.data
+    for face in mesh.polygons:
+        if face.material_index not in slots or face.normal.z < .99:
+            continue
+        corners = [uv[i].uv for i in face.loop_indices]
+        if any(abs(t*16-round(t*16)) > .001 for corner in corners for t in corner):
+            raise ValueError("Water UVs must start on whole texels")
+        if sorted((v-corners[0]).length_squared for v in corners) != [0, 1, 1, 2]:
+            raise ValueError("Keep one full ripple tile per water block")
+        phases[slots[face.material_index]].add(tuple(t % 1 for t in corners[0]))
+    for name, offsets in sorted(phases.items()):
+        if len(offsets) < 16:
+            raise ValueError(f"Vary the ripple offsets on {name}")
+        print(f"{name} uses {len(offsets)} ripple offsets")
+
+
 def inspect_scene(name, camera):
     bpy.ops.wm.open_mainfile(filepath=str(ROOT / "studio" / f"{name}.blend"))
     bpy.context.view_layer.update()
@@ -380,7 +408,10 @@ def inspect_scene(name, camera):
     tiles = {node.image.name for material in valley.materials for node in material.node_tree.nodes
              if node.type == "TEX_IMAGE" and node.image and node.image.packed_file
              and node.interpolation == "Closest" and tuple(node.image.size) == (16, 16)}
-    for tile in ("turf", "sod", "bank", "slate", "ice", "bark", "oak", "moss", "needles", "fir", "shingle", "stream", "shoal"):
+    required = ("turf", "sod", "bank", "slate", "ice", "bark", "oak", "moss", "needles", "fir", "shingle", "stream", "shoal")
+    if name == "skybattle":
+        required += ("run", "shallows")
+    for tile in required:
         if "alpine_" + tile not in tiles:
             raise ValueError(f"Missing packed nearest-neighbor terrain tile {tile}")
     ship = Ship.from_scene(name)
@@ -392,6 +423,7 @@ def inspect_scene(name, camera):
     check_gold(parts, sky)
     check_framing(scene, parts, sky)
     if sky:
+        check_river_tiles(valley)
         check_sky_mount(parts)
         check_sky_shadows(scene, parts)
         guns = [p for p in parts if p.name.split(".")[0] == "Chase gun"]

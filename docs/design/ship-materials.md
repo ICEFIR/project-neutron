@@ -17,6 +17,10 @@ Run `just ship-inspect` and open `.agent-tmp/ship-audit/skybattle-materials.html
 
 Below the tiles, the inspection table pairs the proposed material with the first ship polygon under each marker. The last column counts materials across a 9 × 9 patch centered there. Each ray passes through a pixel center on the 1344 × 756 comparison grid. This samples the saved flagship geometry, including glass. It omits fog, effects, other ships and light transport. An empty hit on a shield or exhaust marker is expected.
 
+**Skybattle examples.** S44 hits Breech gold on all 81 rays. The darker S29 teeth and spokes use Gear brass on 78. At S48 the old point (543,338) landed on gold. At (530,336) the center hits Winding copper and 40 rays hit that material. Compare the raised ribs with the Neutron accelerator coil palette before considering flatter cut copper. S49 at (558,346) hits the luminous `m_coolant` facing on 14 rays including the center. It represents a possible crystal insert. Check its glow against a pale non-emitting glass strip in shadow before choosing a game component.
+
+Two tentative brass targets remain open. The small S14 rim uses darker cast bronze to keep the hole readable against the plate. S26 uses gold straps that stay visible as the mounts recede. Compare each with the brass casing tile under neutral light before adopting either substitute across the ship.
+
 **Leviathan examples.** L16 at (842,381) hit the new bronze shoe. Moving three pixels up and one right locates the gold retaining rail at (843,378). L35 and L38 are tentative brass interpretations. The model uses the brighter Recoil gold tile on both bodies, iron slings and bronze caps. Compare those bodies with the more muted Gantry brass cases on the L39 rack before deriving any inventory or recipe.
 
 ## Skybattle stern and deck
