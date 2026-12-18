@@ -7,8 +7,8 @@ _gradle := 'if [ -z "${JAVA_HOME:-}" ] && [ -d /usr/lib/jvm/java-21-openjdk ]; t
 default:
     @just --list
 
-# Full local verification gate (docs + workflow tests + Rust sim + soak + NeoForge mod & live JNI/netcode tests)
-check: docs-check workflow-test sim-test sim-soak sim-build mod-build
+# Full local verification gate (docs + workflow + assets + Rust sim + soak + NeoForge mod & JNI/netcode tests)
+check: docs-check workflow-test assets-check sim-test sim-soak sim-build mod-build
 
 # Run multiple verification gates in parallel and record immutable `.rc` + `.log` evidence under .agent-tmp/gates/
 gates *args:
@@ -30,9 +30,17 @@ docs-check *args:
 docs-check-write:
     python3 scripts/docs-check.py --write
 
-# Unit-test the workflow & verification scripts (`gates.py`, `verify-loop.py`, `docs-check.py`)
+# Unit-test the workflow & verification scripts (`gates.py`, `verify-loop.py`, `docs-check.py`, `generate_assets.py`)
 workflow-test:
     python3 -m unittest discover -s scripts/tests -v
+
+# --- Assets & 3D Models (Create palette textures, Minecraft JSON, Blockbench .bbmodel) ---
+
+assets-gen:
+    python3 scripts/generate_assets.py --write --check
+
+assets-check:
+    python3 scripts/generate_assets.py --check
 
 # --- Simulation (Rust, local-first) ---
 

@@ -14,7 +14,7 @@ from pathlib import Path
 from gates import gate_dir, git_head, latest_results, task_key
 
 ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_GATES = ("docs-check", "workflow-test", "sim-test", "sim-soak", "mod-build")
+DEFAULT_GATES = ("docs-check", "workflow-test", "assets-check", "sim-test", "sim-soak", "mod-build")
 
 
 def git(root: Path, *args: str, stdin_text: str | None = None) -> subprocess.CompletedProcess:

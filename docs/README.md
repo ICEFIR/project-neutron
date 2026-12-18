@@ -26,3 +26,9 @@ Rules start at [`AGENTS.md`](../AGENTS.md); decisions live in [decisions](decisi
 | Doc | Kind | Path |
 |---|---|---|
 | [Project Neutron — Technical Architecture](design/architecture.md) | design | `design/architecture.md` |
+
+## Assets
+
+| Doc | Kind | Path |
+|---|---|---|
+| [Assets, 3D Models & Visual Direction](design/assets-and-models.md) | design | `design/assets-and-models.md` |

@@ -11,6 +11,7 @@ Prose-only rules drift across sessions. Whenever a defect repeats, add a check w
 | Rule | Enforced by |
 |---|---|
 | Docs follow caps, frontmatter, valid links, unexpired plans, valid decision IDs, and no root `CLAUDE.md`/`GEMINI.md` | **Active:** `just docs-check` (`scripts/docs-check.py`, `config/docs-check.toml`) + CI |
+| In-game textures are valid 16×16/32×32 PNGs, all blockstate/model/texture refs resolve, and `.bbmodel` mockups are valid | **Active:** `just assets-check` (`scripts/generate_assets.py --check`, pure stdlib) + `just workflow-test` + CI |
 | Every push has auditable parallel gate evidence (`.rc` + `.log` at exact `HEAD`) and a fresh-agent `Verdict: ready` review record for its patch ID | **Active:** `just gates` (`scripts/gates.py`), `just review-id` / `just verify-patch` (`scripts/verify-loop.py`), tested by `just workflow-test` + CI |
 | Simulation math, fluid/thermal solvers, AC6 missiles, interception, and shield/EMP physics stay deterministic, bounded, and leak-free | **Active:** `just sim-test` + `just sim-soak` (500-missile × 2000-tick battle soak asserting <5 ms step budget, zero `NaN`/`Inf`, bit-identical deterministic hash) + CI |
 | Rust FFI ABI matches Java `ByteBuffer` layout and never panics across FFI | **Active:** `sim/neutron-ffi` unit tests + live Java ↔ Rust `FfiRoundTripTest` (`just mod-build`) + CI |

@@ -1,37 +1,79 @@
-# Project Neutron
+<div align="center">
 
-> **Create 6.0+ & Create: Aeronautics expansion powered by a deterministic Rust SIMD simulation engine.**
->
-> *AC6-style missile salvos & layered interception · Trailmakers-inspired energy shields & EMP warfare · Viscous fluid (honey/coolant/steam) energy & cooling · Crystal beams, reactors, recoil-coupled guns, bombs, exo-armor & blueprints — engineered for rock-solid multiplayer on moving physics airships.*
+<img src="docs/assets/concept/banner-skybattle.jpg" alt="Project Neutron — Flying Create: Aeronautics airship with cyan hexagonal Energy Shield deflecting an AC6 missile swarm while firing a spinal Particle Accelerator lance" width="100%" />
+
+# PROJECT NEUTRON
+
+**Create 6.0+ & Create: Aeronautics (Sable) expansion powered by a deterministic Rust SIMD simulation engine.**
+
+[![CI](https://github.com/ICEFIR/project-neutron/actions/workflows/ci.yml/badge.svg)](https://github.com/ICEFIR/project-neutron/actions/workflows/ci.yml)
+![Minecraft 1.21.1](https://img.shields.io/badge/Minecraft-1.21.1%20NeoForge-orange)
+![Create 6.0+ & Sable](https://img.shields.io/badge/Create-6.0%2B%20%26%20Aeronautics%20(Sable)-c6953b)
+![Rust SIMD Core](https://img.shields.io/badge/Simulation-Rust%20SIMD%20%2B%20Zero--Copy%20JNI-00bcd4)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+*AC6-style missile salvos & layered interception · Trailmakers-inspired energy shields & EMP warfare · Modular particle accelerator & beam big cannons · Viscous fluid (honey/cryo/steam) energy & cooling · Reactors, exo-armor & blueprints — engineered for rock-solid multiplayer on moving physics airships.*
+
+</div>
 
 ---
 
-## Vision & Systems
+## Concept Art & Visual Direction
 
-Project Neutron connects **Create's kinetic engineering** and **Create: Aeronautics (Sable)** moving rigid-body contraptions through one unified resource loop:
+Project Neutron blends **Create's riveted brass, copper, and andesite engineering** with **resonant crystal optics, hexagonal shields, and glowing fluid chambers**:
 
-**Create SU / RPM + Simulated Fluids → Resonant Crystal Energy (Neutron Flux) → Shields, Beams, Weapons, Interception, Reactors & Exo-Gear**
+| Core Machines & Turret Systems | Crystal Reactor Bay & Holographic Blueprints |
+| :---: | :---: |
+| <img src="docs/assets/concept/concept-blocks-sheet.jpg" alt="Energy Shield Projector, Modular Particle Accelerator Cannon, Honey Viscous Turbine, and EMP Missile Turret" width="100%" /> | <img src="docs/assets/concept/concept-reactor-blueprint.jpg" alt="Resonant Crystal Neutron Reactor with Honey & Cryo Cooling beside a Holographic Airship Blueprint Projector" width="100%" /> |
+| *Energy Shield Projector · Modular Particle Accelerator Cannon · Honey Viscous Turbine · EMP & Micro-Missile Turret* | *Multi-Block Resonant Crystal Reactor · Honey Thermal Buffers & Cryo Pipes · Holographic Airship Blueprints* |
 
-- **Energy Shields & EMP Warfare** — Directional panels and bubble shield projectors anchored to moving Aeronautics airships and bases. Absorb ballistic, explosive, and beam fire with finite integrity and overload cooldowns; countered by **EMP launchers and EMP bombs** that strip shields and scramble unshielded contraption controls.
-- **AC6-Style Missiles & Layered Interception** — Multi-lock ripple-fire salvos (VLS vertical loft, split carriers, curving plasma/energy missiles, EMP missiles) guided by G-limited **Proportional Navigation** so agile craft can dodge while dreadnoughts rely on **CIWS flak, Point-Defense crystal beams, counter-missiles (ABM), flares, chaff, and shields**.
-- **Physical Liquid & Thermal Simulation** — Viscosity, pressure, heat capacity, boiling/condensing, and dynamic tank sloshing (feeding live center-of-mass shifts into Sable airships). Drive high-torque **viscous turbines with honey**, cool reactors with water/cryo/molten moderators, and vent pressurized leaks on hull breaches.
-- **Modular Big Cannons & Particle Accelerators** — Multi-block railguns, spinal/turret particle accelerators (linear coils or hull-embedded cyclotron rings), and modular energy beam cannons where physical **barrel length, coil/lens count, capacitor charge, and liquid cooling jackets** (water/steam, cryo, honey recoil dampers) govern velocity, wattage, heat quench, and recoil impulses on Sable craft.
-- **Crystal Beams & Reactors** — Continuous multi-bounce beams routed via lenses, mirrors, prisms, and splitters across moving sub-levels for wireless power or siege cutting; compact ship reactors up to multi-block base cores.
-- **Guns, Bombs, Gears, Exo-Armor & Blueprints** — Recoil-coupled turrets, momentum-inheriting ordnance, high-torque magnetic couplings, crystal-weave boarding exosuits, and schematic-compatible Neutron Blueprints.
+---
+
+## Vision & Connected Resource Loop
+
+**Create SU / RPM + Simulated Fluids (Honey, Water, Cryo, Molten) → Resonant Crystal Energy (Neutron Flux) → Shields, Big Cannons, AC6 Missiles, Interception, Beams, Reactors & Exo-Gear**
+
+- **Energy Shields & EMP Warfare** — Directional panels and bubble shield projectors anchored in ship-local space on moving Aeronautics airships and bases. Absorb ballistic, explosive, and beam hits with finite integrity and overload cooldowns; countered by **EMP launchers and EMP bombs** that overload shields (`3×` damage) and scramble unshielded contraption controls.
+- **AC6-Style Missiles & Layered Interception** — Multi-lock ripple-fire salvos (VLS vertical loft, split carriers, curving plasma/energy missiles, EMP missiles) guided by G-limited **Proportional Navigation** so nimble craft can dodge while capital airships rely on **CIWS flak, Point-Defense crystal beams, counter-missiles (ABM), flares, chaff, and shields**.
+- **Modular Big Cannons & Particle Accelerators** — Multi-block railguns, spinal/turret particle accelerators (linear coils or hull-embedded cyclotron rings), and modular energy beam cannons where physical **barrel length, coil/lens count, capacitor charge, and liquid cooling jackets** (water/steam, cryo, honey recoil dampers) govern velocity, wattage, thermal quench, and recoil impulses on Sable craft.
+- **Physical Liquid & Thermal Simulation** — Viscosity, pressure, heat capacity, boiling/condensing, and dynamic tank sloshing feeding live center-of-mass offsets into Sable rigid bodies. Drive high-torque **viscous turbines with honey**, cool reactors with water/cryo/molten moderators, and vent pressurized leaks on hull breaches.
+- **Crystal Beams, Reactors, Gears, Exo-Armor & Blueprints** — Multi-bounce beams via lenses/mirrors/prisms across moving sub-levels, compact ship reactors to multi-block cores, magnetic couplings, crystal-weave boarding exosuits, and holographic Neutron Blueprints.
 
 ---
 
 ## Architecture & Engineering Promises
 
-Project Neutron is built around hard engineering invariants enforced by automated tests and CI ([`AGENTS.md`](AGENTS.md), [`docs/design/architecture.md`](docs/design/architecture.md)):
+```mermaid
+flowchart LR
+    MC["Minecraft 1.21.1 / NeoForge<br/>Create 6.0+ & Sable Sub-Levels"]
+    ADAPT["SubLevelAdapter<br/>Ship-Local Anchoring & Recoil"]
+    JNI["Zero-Copy Direct ByteBuffer JNI<br/>Versioned ABI · catch_unwind · NaN Guard"]
+    RUST["Rust SIMD Core (neutron-sim)<br/>SoA Missiles · Shields/EMP · Fluids · Cannons · 1-Bit Voxel DDA"]
+    NET["4-Tier Per-Player Bandwidth Budget<br/>P0 Critical → P3 Cosmetic Shedding"]
+
+    MC <--> ADAPT
+    ADAPT <-->|"1 batched call / tick"| JNI
+    JNI <--> RUST
+    ADAPT --> NET
+```
 
 | Pillar | Guarantee |
 | :--- | :--- |
-| **Native Rust SIMD Core (`sim/`)** | Fluid, thermal, missile, interception, beam, and shield solvers run in flat Struct-of-Arrays (SoA) Rust buffers—**zero JVM GC pauses** and **zero vanilla `Entity` objects for missile salvos**. Shipped as cross-platform native binaries (`linux`/`windows`/`macos`, `x86_64`/`aarch64`) inside the mod JAR. |
+| **Native Rust SIMD Core (`sim/`)** | Fluid, thermal, missile, interception, cannon, beam, and shield solvers run in flat Struct-of-Arrays (SoA) Rust buffers—**zero JVM GC pauses** and **zero vanilla `Entity` objects for missile salvos**. Shipped as cross-platform native libraries (`linux`/`windows`/`macos`, `x86_64`/`aarch64`) bundled inside the mod JAR. |
 | **Zero-Copy Batched JNI (`neutron-ffi`)** | Crosses Java ↔ Rust once per tick via reusable direct `ByteBuffer` slabs with a versioned ABI, wrapped in `std::panic::catch_unwind` + `NaN`/`Inf` guards so a solver fault never crashes a dedicated server. |
-| **Native Collision Cache** | Mirrors compact 1-bit `16×16×16` sub-chunk and Sable ship hull occupancy masks (512 bytes/section) into Rust for zero-callback DDA collision across missiles, beams, blast occlusion, and fluid leaks. |
-| **Create: Aeronautics / Sable Native** | Integrates cleanly with **Minecraft 1.21.1 + NeoForge + Create 6.0+ + Sable** via `SubLevelAdapter`—no competing rigid-body engine. All ship systems anchor in ship-local space so shields, turrets, and fluid levels stay locked to moving craft even at high ping. |
-| **Multiplayer Stability First** | Server-authoritative deterministic CPU SIMD core (optional `wgpu` GPU compute strictly non-authoritative), generational handles, 4-tier P0–P3 per-player bandwidth budgets, late-join snapshots, plus automated **Rust battle soak** (`just sim-soak`) and **netcode stability tests** (`just mod-nettest`). |
+| **Native 1-Bit Voxel Cache** | Mirrors compact 1-bit `16×16×16` sub-chunk and Sable ship hull occupancy masks (512 bytes/section) into Rust for zero-callback 3D DDA collision across missiles, beams, blast occlusion, and fluid breaches. |
+| **Create: Aeronautics / Sable Native** | Integrates cleanly with **Minecraft 1.21.1 + NeoForge + Create 6.0+ + Sable** via `SubLevelAdapter`—no competing rigid-body engine. Ship systems anchor in ship-local space so shields, turrets, and fluid levels never rubber-band behind moving craft. |
+| **Multiplayer Stability & Verification Loop** | Deterministic CPU SIMD server authority (optional `wgpu` strictly non-authoritative), generational handles, P0–P3 bandwidth budgets, parallel `.rc`/`.log` gates (`just gates`), patch-ID fresh-agent reviews (`just verify-patch`), Rust battle soak (`just sim-soak`), and live JNI/netcode tests (`just mod-nettest`). |
+
+---
+
+## In-Game Resources, Pixel Textures & 3D Blockbench Mockups
+
+Generated and validated deterministically via `just assets-gen` / `just assets-check` ([`docs/design/assets-and-models.md`](docs/design/assets-and-models.md)):
+
+| Procedural 16×16 Create-Palette Texture Atlas (8×) | Generated 3D Block Models & `.bbmodel` Geometry |
+| :---: | :---: |
+| <img src="docs/assets/concept/texture-atlas-preview.png" alt="16x16 Create-palette pixel textures for Project Neutron blocks and items" width="100%" /> | <img src="docs/assets/concept/models-3d-preview.png" alt="3D isometric preview of generated Minecraft JSON and Blockbench block models" width="100%" /> |
 
 ---
 
@@ -39,35 +81,38 @@ Project Neutron is built around hard engineering invariants enforced by automate
 
 ```text
 sim/
-  neutron-sim/     # Pure Rust SIMD simulation core (missiles, shields, fluids, voxel DDA, soak tests)
-  neutron-ffi/     # Zero-copy batched ByteBuffer JNI cdylib with panic/NaN isolation
-mod/               # Minecraft 1.21.1 NeoForge + Create 6.0+ + Sable mod & FFI/netcode tests
+  neutron-sim/          # Pure Rust SIMD simulation core (missiles, shields, fluids, cannons, voxel DDA, soak)
+  neutron-ffi/          # Zero-copy batched ByteBuffer JNI cdylib with panic/NaN isolation
+mod/                    # Minecraft 1.21.1 NeoForge + Create 6.0+ + Sable mod, resources & live JNI/netcode tests
+assets-src/blockbench/  # Editable Blockbench 4.10 `.bbmodel` mockups for all custom 3D machines
 docs/
-  design/          # Current vision & technical architecture
-  decisions/       # Sequential ADR log (D-001+) & generated index
-  agents/          # Agent workflow, doc rules, handoffs, enforcement matrix
-  plans/           # Active milestone plans (with expiry dates)
-.agents/skills/    # Domain review skills (sim, Sable compat, netcode stability)
-scripts/           # Automated docs & workflow checks (`docs-check.py`)
+  assets/concept/       # Concept art, hero banner, texture atlas & 3D model geometry previews
+  design/               # Vision, technical architecture, and asset/model pipeline spec
+  decisions/            # Sequential ADR log (D-001+) & auto-generated index
+  agents/               # Agent workflow, coordinator loop, doc format, handoffs & enforcement matrix
+  plans/                # Active milestone plans (with expiry dates)
+.agents/skills/         # Loop & domain review skills (`neutron-loop`, sim, Sable compat, netcode)
+scripts/                # `docs-check.py`, `gates.py`, `verify-loop.py`, `generate_assets.py` + unit tests
 ```
 
 ---
 
 ## Quick Start (Local-First)
 
-Prerequisites: **Rust toolchain (`cargo`)**, **JDK 21**, **Python 3.11+**, and **[`just`](https://github.com/casey/just)**.
+Prerequisites: **Rust toolchain (`cargo`)**, **JDK 21**, **Python 3.11+**, and **[`just`](https://github.com/casey/just)** (optional Pillow for regenerating PNGs via `just assets-gen`).
 
 ```bash
-# Validate documentation, caps, links, and decision indexes
-just docs-check
+# Run all verification gates in parallel (records immutable .rc + .log evidence)
+just gates docs-check workflow-test assets-check sim-test sim-soak mod-build
 
-# Run Rust simulation unit tests, battle soak (500 missiles x 2000 ticks), and release build
-just sim-test
+# Or run the full local check sequentially
+just check
+
+# Regenerate 16x16 textures, 3D JSON models, Blockbench .bbmodel mockups & previews
+just assets-gen
+
+# Run Rust 500-missile x 2,000-tick battle soak & live Java <-> Rust JNI / netcode tests
 just sim-soak
-just sim-build
-
-# Run NeoForge mod build + live Java <-> Rust JNI round-trip & netcode stability tests
-just mod-build
 just mod-nettest
 ```
 
@@ -75,9 +120,9 @@ just mod-nettest
 
 ## Roadmap
 
-- **M0 — Foundation & Skeletons *(active)*:** Repo workflow, `docs-check`, Rust SIMD `neutron-sim` + `neutron-ffi` cdylib, live Java ↔ Rust `ByteBuffer` JNI round-trip, 4-tier network budgeter, Sable adapter boundary, and CI.
-- **M1 — Energy Core, Shields & EMP:** Resonant crystals, kinetic flux generator, ship-anchored bubble/panel shields, and EMP launcher working on moving Aeronautics craft in multiplayer.
-- **M2 — AC6 Missiles, Interception & Recoil Guns:** Multi-lock ripple-fire salvos, Proportional Navigation, CIWS/PD beams/counter-missiles, countermeasures, and recoil-coupled turrets/bombs.
+- **M0 — Foundation, Assets & Verification Loop *(done)*:** Workflow & `docs-check`, parallel `just gates` + patch-ID review loop, Rust SIMD `neutron-sim` + `neutron-ffi` cdylib, live Java ↔ Rust `ByteBuffer` JNI round-trip, 4-tier network budgeter, `SubLevelAdapter`, concept art, procedural 16×16 textures, 3D JSON models & Blockbench `.bbmodel` mockups, and cross-platform CI.
+- **M1 — Energy Core, Shields & EMP *(next)*:** Create 6.0+ & Sable dependency wiring, server tick integration, Resonant Crystal + Kinetic Flux Generator + Ship-Anchored Bubble/Panel Shields + EMP Launcher + `/neutron perf`.
+- **M2 — AC6 Missiles, Interception & Modular Big Cannons:** Multi-lock ripple-fire salvos, Proportional Navigation, CIWS/PD beams/counter-missiles, countermeasures, modular particle accelerators, and recoil-coupled turrets/bombs.
 - **M3 — Viscous Fluids, Beams & Reactors:** Honey viscous turbines, pressurized cooling loops, sloshing CoM integration, multi-bounce crystal beams, and modular reactors.
 - **M4 — Exo-Armor, Gears & Blueprints:** Crystal-weave exosuits, high-torque magnetic couplings, and Neutron Blueprint holographic fabrication.
 
@@ -85,8 +130,10 @@ just mod-nettest
 
 ## Documentation & Decisions
 
-- [Vision & Gameplay Systems](docs/design/vision.md)
+- [Gameplay Vision & Systems](docs/design/vision.md)
 - [Technical Architecture](docs/design/architecture.md)
+- [Assets, 3D Models & Visual Direction](docs/design/assets-and-models.md)
+- [Testing Strategy](docs/testing-strategy.md)
 - [Architectural Decisions Index](docs/decisions/index.md)
 - [Docs Map](docs/README.md)
 

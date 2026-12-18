@@ -1,0 +1,54 @@
+---
+kind: design
+area: assets
+status: current
+last_verified: 2026-12-17
+---
+
+# Assets, 3D Models & Visual Direction
+
+## Summary
+
+Project Neutron aligns with **Create 6.0+**'s riveted brass, oxidized copper, and dark andesite industrial aesthetic, contrasted against high-energy cyan resonant crystals, violet EMP arcs, and glowing golden honey fluid chambers (D-006). All in-game 16×16 textures, Minecraft 1.21.1 blockstates/models, and Blockbench `.bbmodel` mockups are generated and validated deterministically by `scripts/generate_assets.py`.
+
+## Concept Art Reference
+
+![Skybattle Concept](../../docs/assets/concept/banner-skybattle.jpg)
+
+| Core Machines Sheet | Reactor Bay & Holographic Blueprints |
+|---|---|
+| ![Machines Concept](../../docs/assets/concept/concept-blocks-sheet.jpg) | ![Reactor & Blueprint Concept](../../docs/assets/concept/concept-reactor-blueprint.jpg) |
+
+## Material Palette
+
+Defined centrally in `scripts/generate_assets.py` (`PALETTE`) and enforced for both procedural textures and quantized concept imports (`--quantize`):
+
+- **Structural metals:** Andesite dark/mid/light (`#30343A`–`#6A727C`), Industrial Iron (`#22262E`–`#3E444E`)
+- **Create brass & copper:** Brass shadow/mid/light/bright (`#7A5622`–`#F8DE8A`), Copper coils (`#763C2A`–`#E09062`)
+- **Neutron & cryo energy:** Deep/mid/glow/core cyan (`#0C5274`–`#E4FFFF`)
+- **EMP & disruption:** Deep/mid/glow violet (`#4A1C7A`–`#D698FF`)
+- **Viscous honey & thermal buffers:** Deep/mid/glow amber (`#9C560E`–`#FCCE48`)
+
+## Generated In-Game Resources & Blockbench Mockups
+
+![Texture Atlas Preview](../../docs/assets/concept/texture-atlas-preview.png)
+
+![3D Block Model Preview](../../docs/assets/concept/models-3d-preview.png)
+
+| Asset ID | Minecraft Resource Paths | Blockbench Mockup |
+|---|---|---|
+| `neutron:shield_projector` | `blockstates/`, `models/block/`, `models/item/` | `assets-src/blockbench/shield_projector.bbmodel` |
+| `neutron:kinetic_flux_generator` | `blockstates/`, `models/block/`, `models/item/` | `assets-src/blockbench/kinetic_flux_generator.bbmodel` |
+| `neutron:viscous_turbine` | `blockstates/`, `models/block/`, `models/item/` | `assets-src/blockbench/viscous_turbine.bbmodel` |
+| `neutron:emp_turret_base` | `blockstates/`, `models/block/`, `models/item/` | `assets-src/blockbench/emp_turret_base.bbmodel` |
+| `neutron:accelerator_breech` | `blockstates/`, `models/block/`, `models/item/` | `assets-src/blockbench/accelerator_breech.bbmodel` |
+| `neutron:accelerator_coil` | `blockstates/`, `models/block/`, `models/item/` | `assets-src/blockbench/accelerator_coil.bbmodel` |
+| `neutron:neutron_crystal_block` | `blockstates/`, `models/block/`, `models/item/` | standard `block/cube_all` |
+| `neutron:resonant_crystal`, `emp_launcher`, `neutron_blueprint` | `models/item/`, `textures/item/` | 16×16 generated item sprites |
+
+## Commands & Invariants
+
+- **Regenerate assets & previews:** `just assets-gen` (requires Pillow).
+- **Validate all references & PNG dimensions:** `just assets-check` (pure Python stdlib; runs in `just gates` and CI).
+- **Quantize concept art to Create palette:** `python3 scripts/generate_assets.py --quantize <in.png> <out.png> --size 16`.
+- Every blockstate must resolve to an existing model, every model texture reference in `neutron:` must resolve to a valid 16×16 or 32×32 PNG, and every `.bbmodel` must parse with non-empty cube geometry.

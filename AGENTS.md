@@ -33,8 +33,9 @@ Decisions: [docs/decisions](docs/decisions/index.md). Doc format: [docs-format](
 
 | Task | Command |
 |---|---|
-| Validate docs & workflow tooling | `just docs-check` / `just docs-check-write` / `just workflow-test` |
-| Run parallel verification gates (`.rc` + `.log`) | `just gates docs-check workflow-test sim-test sim-soak mod-build` |
+| Validate docs, assets & workflow tooling | `just docs-check` / `just assets-check` / `just workflow-test` |
+| Generate 16×16 textures, 3D models & `.bbmodel` | `just assets-gen` |
+| Run parallel verification gates (`.rc` + `.log`) | `just gates docs-check workflow-test assets-check sim-test sim-soak mod-build` |
 | Patch-ID & pre-push review verification | `just review-id` / `just verify-patch` |
 | Rust sim unit, SIMD & soak tests | `just sim-test` / `just sim-soak` |
 | Build native library for host | `just sim-build` |
@@ -47,7 +48,7 @@ Decisions: [docs/decisions](docs/decisions/index.md). Doc format: [docs-format](
 | Task touches | Read first |
 |---|---|
 | Gameplay ideas, crystals, shields, fluids, weapons | [vision.md](docs/design/vision.md) |
-| Rust SIMD/GPU sim, JNI FFI, Sable, multiplayer, assets | [architecture.md](docs/design/architecture.md) |
+| Rust SIMD/GPU sim, JNI FFI, Sable, multiplayer, assets | [architecture.md](docs/design/architecture.md), [assets-and-models.md](docs/design/assets-and-models.md) |
 | Agent process, loop, reviews, handoffs | [worker.md](docs/agents/worker.md), [coordinator.md](docs/agents/coordinator.md), [handoff.md](docs/agents/handoff.md) |
 | Testing layers & verification loop | [testing-strategy.md](docs/testing-strategy.md) |
 | Doc rules, size caps, frontmatter | [docs-format.md](docs/agents/docs-format.md), [enforcement.md](docs/agents/enforcement.md) |

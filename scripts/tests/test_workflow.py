@@ -187,6 +187,10 @@ class WorkflowToolingTests(unittest.TestCase):
         res = run_cmd([sys.executable, str(SCRIPTS_DIR / "docs-check.py")], ROOT_DIR)
         self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
 
+    def test_assets_check_passes_on_real_repo(self) -> None:
+        res = run_cmd([sys.executable, str(SCRIPTS_DIR / "generate_assets.py"), "--check"], ROOT_DIR)
+        self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()
