@@ -20,7 +20,12 @@
 
 ## Concept Art & Visual Direction
 
-Project Neutron blends **Create's riveted brass, copper, and andesite engineering** with **resonant crystal optics, hexagonal shields, and glowing fluid chambers**:
+Project Neutron blends **Create's riveted brass, copper, and andesite engineering** with **resonant crystal optics, hexagonal shields, customizable kinetic guns, and live shipboard ammunition logistics**:
+
+| Kinetic Broadside Battle (Railguns, Rotary Guns & Ammo Rails) | On-The-Fly Shipboard Munitions Workshop & Rail Loaders |
+| :---: | :---: |
+| <img src="docs/assets/concept/banner-kinetic-battle.jpg" alt="Create: Aeronautics battleship firing twin-rail electromagnetic railgun and rotary multi-barrel autocannons fed by deck ammo rails" width="100%" /> | <img src="docs/assets/concept/concept-munitions-workshop.jpg" alt="Shipboard Create munitions press forging brass shells onto overhead brass loading rails and mechanical loader arms feeding gun-port turrets" width="100%" /> |
+| *Twin-Rail Railgun · Multi-Barrel Rotary Autocannons · Deck Ammo Rails & Mechanical Loader Arms* | *Create Munitions Press · Carriable Ammo Crates · Overhead Brass Loading Rails → Turret Breeches* |
 
 | Core Machines & Turret Systems | Crystal Reactor Bay & Holographic Blueprints |
 | :---: | :---: |
@@ -35,7 +40,7 @@ Project Neutron blends **Create's riveted brass, copper, and andesite engineerin
 
 - **Energy Shields & EMP Warfare** — Directional panels and bubble shield projectors anchored in ship-local space on moving Aeronautics airships and bases. Absorb ballistic, explosive, and beam hits with finite integrity and overload cooldowns; countered by **EMP launchers and EMP bombs** that overload shields (`3×` damage) and scramble unshielded contraption controls.
 - **AC6-Style Missiles & Layered Interception** — Multi-lock ripple-fire salvos (VLS vertical loft, split carriers, curving plasma/energy missiles, EMP missiles) guided by G-limited **Proportional Navigation** so nimble craft can dodge while capital airships rely on **CIWS flak, Point-Defense crystal beams, counter-missiles (ABM), flares, chaff, and shields**.
-- **Modular Big Cannons & Particle Accelerators** — Multi-block railguns, spinal/turret particle accelerators (linear coils or hull-embedded cyclotron rings), and modular energy beam cannons where physical **barrel length, coil/lens count, capacitor charge, and liquid cooling jackets** (water/steam, cryo, honey recoil dampers) govern velocity, wattage, thermal quench, and recoil impulses on Sable craft.
+- **Modular Big Cannons, Customizable Kinetic Guns & Live Ammo Logistics** — Multi-block railguns, rotary multi-barrel autocannons, spinal/turret particle accelerators, and modular energy beam cannons where physical **barrel length, coil/lens count, capacitor charge, and liquid cooling jackets** (water/steam, cryo, honey recoil dampers) govern velocity, heat quench, and recoil impulses—supplied by **carriable ammo crates, shipboard on-the-fly munitions workshops, and automated brass ammo-loading rails** feeding breeches mid-flight.
 - **Physical Liquid & Thermal Simulation** — Viscosity, pressure, heat capacity, boiling/condensing, and dynamic tank sloshing feeding live center-of-mass offsets into Sable rigid bodies. Drive high-torque **viscous turbines with honey**, cool reactors with water/cryo/molten moderators, and vent pressurized leaks on hull breaches.
 - **Crystal Beams, Reactors, Gears, Exo-Armor & Blueprints** — Multi-bounce beams via lenses/mirrors/prisms across moving sub-levels, compact ship reactors to multi-block cores, magnetic couplings, crystal-weave boarding exosuits, and holographic Neutron Blueprints.
 

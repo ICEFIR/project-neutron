@@ -15,6 +15,10 @@ Project Neutron aligns with **Create 6.0+**'s riveted brass, oxidized copper, an
 
 ![Skybattle Concept](../../docs/assets/concept/banner-skybattle.jpg)
 
+| Kinetic Broadside Battle | Shipboard Munitions Workshop & Ammo Rails |
+|---|---|
+| ![Kinetic Battle Concept](../../docs/assets/concept/banner-kinetic-battle.jpg) | ![Munitions Workshop Concept](../../docs/assets/concept/concept-munitions-workshop.jpg) |
+
 | Core Machines Sheet | Reactor Bay & Holographic Blueprints |
 |---|---|
 | ![Machines Concept](../../docs/assets/concept/concept-blocks-sheet.jpg) | ![Reactor & Blueprint Concept](../../docs/assets/concept/concept-reactor-blueprint.jpg) |

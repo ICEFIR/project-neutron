@@ -46,13 +46,19 @@ Project Neutron is a **Create 6.0+ / Create: Aeronautics** expansion for **Minec
   - Direct EMP hits on unshielded craft temporarily scramble Create/Aeronautics controls, thrusters, turrets, and redstone logic.
   - Counterplay rewards layered shield coverage, crystal hardening, and mechanical/control redundancy.
 
-### 6. Modular Big Cannons, Particle Accelerators, Guns, Bombs, AC6 Missiles & Interception
-- **Modular Big Cannons (Particle Accelerators, Energy Beam Cannons & Railguns):**
+### 6. Modular Big Cannons, Customizable Kinetic Weapons, Ammo Logistics, AC6 Missiles & Interception
+- **Modular Big Cannons (Particle Accelerators, Energy Beam Cannons & Electromagnetic Railguns):**
   - Built block-by-block on both ground fortresses and flying Create: Aeronautics ships (turret-mounted on heavy Neutron Gears or fixed spinal/axial mounts).
   - **Length & Segment Scaling:** Stacking **Accelerator Coil Rings**, **Electromagnetic Rail Segments**, **Beam Amplifier Chambers**, and **Focusing Lenses** physically scales muzzle velocity, particle energy, beam coherence/penetration, and range—at the cost of mass/inertia on Sable craft, flux/capacitor draw, recoil, and heat.
   - **Particle Accelerator Cores:** Linear barrels or hull-embedded compact cyclotron/synchrotron rings that spin up charged particles over a charge cycle before firing hyper-velocity piercing particle lances.
   - **Active Liquid Cooling & Recoil Buffering:** Breech and barrel segments connect to **Coolant Jackets** driven by the Rust fluid solver—water/steam (reclaimable steam), cryo coolant (sustained high-energy overdrive), or **honey viscous dampers** (absorbing massive alpha-strike heat spikes and damping cannon recoil). Overheating triggers coil quench, beam divergence, or breech failure.
-- **Mounted Turrets & Small/Medium Guns:** Autocannons, crystal blasters, and EMP launchers. Every shot feeds real **recoil impulse and torque** back into the host Sable physics body.
+- **Customizable Kinetic Weapons (Multi-Barrel Autocannons, Railguns & Turrets):**
+  - Modular receivers, interchangeable barrels (**single heavy rifled**, **multi-barrel rotary/gatling clusters** driven by Create RPM/SU, **twin-rail electromagnetic**), recoil brakes, autoloaders, and sighting optics.
+  - Every shot feeds real **recoil impulse and torque** back into the host Sable physics body and ejects physical spent casings.
+- **Carriable Ammunition, On-The-Fly Munitions Workshops & Rail Loading:**
+  - **Carriable Shells & Ammo Crates:** Players can physically carry heavy shells and modular ammo boxes across decks to reload turrets manually during emergencies or boarding actions.
+  - **On-The-Fly Ammunition Workshop:** Shipboard Create-integrated **Munitions Presses & Sequenced Assembly Lines** fabricate custom ammunition mid-battle—swapping propellants, cores, and payloads (AP sabot slugs, HE, flak airburst, EMP canisters, resonant crystal-tipped rounds, honey-gel incendiary).
+  - **Automated Ammunition Loading Rails:** Brass **Ammo Rails, Chain Elevators, and Mechanical Loader Arms** route freshly forged shells directly from shipboard workshops and magazines straight into spinning multi-barrel breeches and railgun autoloaders—even while the Sable airship pitches and banks in flight.
 - **AC6-Style Missiles & Energy Missiles:**
   - Multi-lock targeting (both whole-craft lock and subsystem lock on large ships) with staggered **ripple-fire salvos** that cold-launch cleanly off moving Sable ships into blooming arcs.
   - Distinct flight profiles: **Direct High-G**, **Vertical Lofting (VLS)**, **Split Missiles** (bursting mid-flight into micro-munition rings), **Energy / Plasma Missiles** (capacitor-powered curving arcs leaving lingering thermal/shield-drain clouds), and **EMP Missiles**.
