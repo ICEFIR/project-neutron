@@ -96,7 +96,7 @@ Two tentative brass targets remain open. The small S14 rim uses darker cast bron
 | S55 | Stepped translucent lattice | Effect | Hexagonal lines dim above the deck. Preserve the small square increments at the crown. |
 | S56 | Amber flare and cyan field response | Effect | Separate a hot center and sparks from the two cooler rings. |
 | S57 | Decaying cyan ripple | Effect | Fainter rings have no hot core. Compare their brightness with S56. |
-| S58 | Iron nose and pale metal jacket | Tentative | A dark nose precedes a light cylinder and bright exhaust. Check against the backlit terrain. |
+| S58 | Iron rim, smoked glass, pale metal and copper fins | Tentative | A dark center sits inside a lighter rim. Separate the pale side from the pink wake. Red fins could also be painted iron. The rim and the ivory tile use a slight emissive lift for readability in shadow. |
 | S59 | Pink and amber exhaust with cooling ash | Effect | The pale low round sits above the pink strike. Its amber motor grades into a separate grey trail. Keep particle spacing irregular. |
 | S60 | Cyan discharge against dark armor | Effect | Fragments cross the cool rim in front of the silhouette. Check the target separately from the flash. |
 

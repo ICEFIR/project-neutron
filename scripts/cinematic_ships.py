@@ -764,10 +764,10 @@ def build_accelerator(ship):
             ship.box("Receiver lip", (x, side*1.93, -.34), (1.32, .18, .15), "gunmetal", gun)
             ship.box("Receiver lip", (x, side*1.93, .8), (1.32, .18, .15), "gunmetal", gun)
         y = side*.62
-        ship.box("Crown return", (-2.27, y, 2.55), (4.84, .18, .18), "wire", gun)
-        for x, direction in ((-4.67, -1), (.13, 1)):
-            ship.spar("Crown bend", (x, y, 2.55), (x+direction*.38, y, 2.18), .19, "red", gun)
-            ship.box("Crown elbow", (x+direction*.38, y, 1.78), (.19, .19, .91), "wire", gun)
+        ship.box("Crown return", (-2.03, y, 2.55), (4.36, .13, .13), "red", gun)
+        for x, direction in ((-4.19, -1), (.13, 1)):
+            ship.spar("Crown bend", (x, y, 2.55), (x+direction*.38, y, 2.18), .135, "red", gun)
+            ship.box("Crown elbow", (x+direction*.38, y, 1.98), (.135, .135, .53), "red", gun)
         ship.box("Bus bar", (-2, y, 1.82), (4.89, .24, .24), "copper", gun)
     for i in range(4):
         x = -3.48 + i*.99
@@ -815,14 +815,14 @@ def build_accelerator(ship):
                      (length, .1, .075), "coolant", gun, tilt)
     # The outer closure follows the gold collar's stair profile.
     # Successive dark lips project aft, with a square lamp inset in the last boss.
-    for x, radius, length, finish in ((-4.98, 1.86, .33, "rim iron"),
-                                       (-5.23, 1.52, .28, "iron"),
-                                       (-5.46, 1.16, .25, "rim iron")):
+    for x, radius, length, finish in ((-4.95, 1.67, .19, "rim iron"),
+                                       (-5.09, 1.34, .18, "iron"),
+                                       (-5.24, 1.03, .17, "rim iron")):
         ship.axle("Closure plate", x, 0, 0, radius, length, finish, gun, outline=BREECH)
-    ship.axle("End bell", -5.63, 0, 0, .79, .19, "iron", gun)
-    ship.axle("Pilot socket", -5.75, 0, 0, .41, .15, "gunmetal", gun)
-    ship.axle("Rear pilot", -5.84, 0, 0, .18, .09, "rear lamp", gun)
-    spill = art.add_point_light("Pilot spill", Vector((-6.85, 0, 0)), 32, (.14, .65, 1), .55)
+    ship.axle("End bell", -5.37, 0, 0, .79, .14, "iron", gun)
+    ship.axle("Pilot socket", -5.48, 0, 0, .41, .12, "gunmetal", gun)
+    ship.axle("Rear pilot", -5.56, 0, 0, .21, .09, "rear lamp", gun)
+    spill = art.add_point_light("Pilot spill", Vector((-6.85, 0, 0)), 74, (.14, .65, 1), .55)
     spill.parent = gun
     ship.axle("Terminal", 24.43, 0, 0, 1.8, .19, "gold", gun, outline=CHAMFERED)
     ship.axle("Terminal seal", 24.54, 0, 0, 1.54, .1, "coolant", gun, outline=CHAMFERED)
@@ -1374,15 +1374,17 @@ def salvo_round(position, tail, mats, incoming):
     root = group("Salvo round", location=position)
     root.rotation_euler = tail.to_track_quat("Z", "Y").to_euler()
     axis = Vector((0, 0, 1))
-    art.add_beam_cylinder("Nose cap", axis*0, axis*.32, .33, mats["iron"], vertices=8).parent = root
+    art.add_beam_cylinder("Nose cap", axis*0, axis*.32, .265, mats["nose rim"], vertices=8, taper_end=.34).parent = root
     if incoming:
-        art.add_beam_cylinder("Seeker", -axis*.045, axis*.02, .135, mats["gunmetal"], vertices=8).parent = root
+        art.add_beam_cylinder("Seeker", -axis*.036, axis*.02, .177, mats["seeker"], vertices=8).parent = root
     art.add_box("Missile", axis*.78, Vector((.46, .46, 1.04)), mats["jacket"], parent=root)
+    art.add_beam_cylinder("Motor jet", axis*1.30, axis*1.93, .155, mats["core"],
+                          vertices=8, taper_end=.088).parent = root
     art.add_box("Motor band", axis*.97, Vector((.51, .51, .13)), mats["brass"], parent=root)
     for k in range(4):
         angle = k * math.pi/2
-        fin = Vector((.283*math.cos(angle), .283*math.sin(angle), 1.18))
-        art.add_box("Fin", fin, Vector((.19, .12, .38)), mats["andesite"],
+        fin = Vector((.32*math.cos(angle), .32*math.sin(angle), 1.18))
+        art.add_box("Fin", fin, Vector((.25, .13, .38)), mats["red"],
                     rotation=Euler((0, 0, angle)), parent=root)
 
 
@@ -1496,7 +1498,7 @@ def sky_fire(gun, mats):
         (81, (1.0, -4.3, 2.45), (0.4245, -0.6025, 0.6759), (-7.5161, 29.235, 5.6304), (45.0126, 29.6588, 12.9874)),
         (69, (2.2, -6.02, 3.18), (0.5129, -0.7272, 0.4562), (-19.3489, 21.3186, 6.297), (33.3278, 20.6975, 19.8466)),
         (106, (9.5043, -1.4284, -4.5687), (0.2611, -0.7994, 0.5411), (-32.9207, -15.6815, -6.5089), (22.8561, 1.9173, 1.7544)),
-        (96, (1.1833, 3.7379, -5.0407), (0.2731, -0.7076, 0.6517), (-34.2347, -5.2596, -1.5114), (59.6527, 4.6612, -4.7776)),
+        (96, (1.1833, 3.7379, -5.0407), (0.44331, -0.65297, 0.61421), (-77.4902, -19.558, -.0803), (27.2666, -8.1759, 2.8782)),
         (95, (6.5817, -2.7759, -4.185), (0.4435, -0.7277, 0.5232), (-27.0845, -6.9778, -5.7725), (74.4912, -6.7979, 0.7384)),
         (88, (7.6655, -3.9696, -3.5738), (-0.0172, -0.7897, 0.6132), (-37.3387, -15.2123, -4.5195), (48.0633, -11.7891, -6.6421)),
         (82, (5.1897, -5.8138, -3.099), (0.0573, -0.7851, 0.6168), (-38.0186, -18.9276, -7.7606), (34.8367, -19.2742, -2.5854)),
@@ -1511,6 +1513,16 @@ def sky_fire(gun, mats):
         start = target + Vector(launch)
         first = start + Vector(outbound)
         second = contact + Vector(inbound)
+
+        # De Casteljau gives both position and the direction back toward the motor.
+        def sample(t):
+            middle = first.lerp(second, t)
+            a = start.lerp(first, t).lerp(middle, t)
+            b = middle.lerp(second.lerp(contact, t), t)
+            return a.lerp(b, t), a - b
+
+        # Keep the wake clear of the casing even where the samples are dense.
+        nose, tail = sample(last / 106)
         previous = start
         dust = random.Random(300 + i)
         # Vary the luminous fraction and density independently of the path.
@@ -1520,11 +1532,7 @@ def sky_fire(gun, mats):
         wake_scale = 1.13 if i == 15 else (1.47 if i < 8 else 1.53)
         for j in range(last + 1):
             t = j / 106
-            # De Casteljau construction also gives the tangent for the missile.
-            middle = first.lerp(second, t)
-            a = start.lerp(first, t).lerp(middle, t)
-            b = middle.lerp(second.lerp(contact, t), t)
-            pos = a.lerp(b, t)
+            pos, _ = sample(t)
             if (pos - center).length < radius - .001:
                 raise ValueError(f"Salvo {i} enters the field before contact")
             segment = pos - previous
@@ -1536,11 +1544,14 @@ def sky_fire(gun, mats):
                     step = (k + dust.uniform(-.32, .32)) / pieces
                     offset = Vector([dust.uniform(-.11, .11) for _ in range(3)])
                     size = dust.uniform(.046, .136) if hot else dust.uniform(.15, .33)
-                    art.add_box("Trail fleck", previous + segment*step + offset,
+                    fleck = previous + segment*step + offset
+                    if hot and (fleck - nose).length < 1.65:
+                        continue
+                    art.add_box("Trail fleck", fleck,
                                 Vector((size,)*3), mats[tint if hot else "wake"])
             previous = pos
             if j == last:
-                salvo_round(pos, (a - b).normalized(), mats, last < 106)
+                salvo_round(pos, tail.normalized(), mats, last < 106)
             elif j < last - burn:
                 spread = rng.uniform(.13, .55) * (.64 + .74*math.sin(t*math.pi))
                 jitter = Vector([dust.uniform(-.21, .21) for _ in range(3)])
@@ -1552,6 +1563,8 @@ def sky_fire(gun, mats):
                 art.add_box("Cinder", pos + offset, Vector((spread * .65,) * 3), mats["wake"])
             else:
                 spread = rng.uniform(.115, .236)
+                if (pos - nose).length < 1.74:
+                    continue
                 if j < last-2:
                     art.add_box("Incandescent fleck", pos+Vector((0, .14*math.sin(j), .19*math.cos(j))),
                                 Vector((.11,)*3), mats["wick"])
@@ -1785,7 +1798,7 @@ def honey_glass(root):
     return mat
 
 
-def painted_plate(name, color, *, trim=False, diagonal=False):
+def painted_plate(name, color, *, trim=False, diagonal=False, worn=False, emission_strength=0):
     """Flat 16-pixel faces with a broken highlight and a few clustered wear marks."""
     rng = random.Random(name)
     shades = [[rng.choice((.86, .92, .96, 1, 1.05)) for _ in range(16)] for _ in range(16)]
@@ -1808,9 +1821,14 @@ def painted_plate(name, color, *, trim=False, diagonal=False):
                 shade *= .77 if y == 2 else 1.16
             elif not trim and x in (2, 13) and y in (2, 13):
                 shade = .52
+            if worn:
+                # Broken horizontal tooling marks across the steps and scattered pits.
+                shade *= rng.choice((.71, .85, .93, .97, 1.02, 1.12, 1.19))
+                if y in (4, 8, 11) and x % 6 != 1:
+                    shade *= 1.23
             pixels.append((*[min(1, v*shade) for v in color], 1))
     return art.make_voxel_material(name, art.make_pixel_image(name, pixels), metallic=0,
-                                   roughness=.86, bevel_radius=0, bump_strength=0)
+                                   emission_strength=emission_strength, roughness=.86, bevel_radius=0, bump_strength=0)
 
 
 def apply_block_finish(root):
@@ -1957,8 +1975,11 @@ def render_ship(shot, args, output_dir):
     ship = Ship(shot, mats)
     if sky:
         mats["stack vapor"] = art.make_volumetric_smoke_material("Boiler steam", (.74, .8, .87), .74, 6.9)
-        mats["jacket"] = art.solid_material("Ivory rocket jacket", (.465, .42, .375, 1),
-                                            roughness=.9, emission=(.65, .52, .4), emission_strength=.20)
+        mats["nose rim"] = art.solid_material("Weathered nose iron", (.125, .094, .075, 1), roughness=.91,
+                                               emission=(.25, .17, .11), emission_strength=.088)
+        mats["seeker"] = art.solid_material("Smoked seeker", (.018, .012, .009, 1), roughness=.89)
+        mats["jacket"] = painted_plate("Ivory rocket jacket", (.78, .70, .605), trim=True,
+                                       emission_strength=.24)
         mats["core"] = art.solid_material("Hot motor", (1, .65, .45, 1),
                                           emission=(1, .67, .48), emission_strength=14)
         mats["flare"] = art.solid_material("Amber exhaust", (1, .37, .02, 1),
@@ -1973,7 +1994,7 @@ def render_ship(shot, args, output_dir):
         mats["coil copper"] = painted_plate("Winding copper", (.356, .128, .073), trim=True)
         mats["saddle"] = painted_plate("Turbine brass", (.70, .525, .205), trim=True)
         mats["copper"] = painted_plate("Hammered copper", (.50, .25, .16), trim=True)
-        mats["breech gold"] = painted_plate("Breech gold", (.61, .43, .024), trim=True)
+        mats["breech gold"] = painted_plate("Breech gold", (.61, .421, .008), trim=True, worn=True)
         mats["gold"] = painted_plate("Collar gold", (.68, .519, .052), trim=True)
         mats["bronze"] = painted_plate("Cast bronze", (.50, .34, .175))
         mats["red"] = painted_plate("Annealed copper", (.485, .20, .129), trim=True)

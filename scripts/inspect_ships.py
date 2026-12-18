@@ -428,6 +428,7 @@ def check_salvo(scene, center, radius):
     if None in rigs or len(rigs) != 17:
         raise ValueError("Each missile needs a separate rig")
     low_pass = []
+    side_view = []
     pending = {obj.name: obj.matrix_world.translation for obj in contacts}
     for obj in missiles:
         caps = [part for part in obj.parent.children
@@ -453,6 +454,15 @@ def check_salvo(scene, center, radius):
         else:
             # The pale jacket at the lower rim passes in front of the sphere in this pose.
             u, v, depth = world_to_camera_view(scene, scene.camera, tip)
+            # S58 can hit the right pixel while pointing nearly into the camera.
+            if depth > 0 and abs(1344*u-896) <= 6 and abs(756*(1-v)-344) <= 6:
+                end = obj.matrix_world @ Vector((0, 0, .5))
+                x, y, z = world_to_camera_view(scene, scene.camera, end)
+                dx, dy = 1344*(x-u), 756*(y-v)
+                if z <= 0 or not (12 <= dx <= 20 and 2 <= dy <= 8):
+                    raise ValueError("Show the pale jacket rising to the right at S58")
+                side_view.append(obj.name)
+                print(f"S58 nose to jacket end spans {dx:.1f} right and {dy:.1f} up")
             if depth > 0 and abs(1344*u-845) <= 8 and abs(756*(1-v)-650) <= 8:
                 ray = (tip - scene.camera.matrix_world.translation).normalized()
                 to_center = center - tip
@@ -461,6 +471,8 @@ def check_salvo(scene, center, radius):
                 low_pass.append(obj.name)
     if pending:
         raise ValueError(f"Unpaired shield contacts {sorted(pending)}")
+    if len(side_view) != 1:
+        raise ValueError("Expected one incoming round at S58")
     if len(low_pass) != 1:
         raise ValueError("Expected one low incoming round in front of the field")
     print(f"Seventeen round centers outside the shield, four paired strikes, low pass by {low_pass[0]}")
