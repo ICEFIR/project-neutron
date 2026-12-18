@@ -842,7 +842,7 @@ def make_camera(name: str, loc: Vector, target: Vector, lens: float = 25.0) -> b
     return cam_obj
 
 
-def add_point_light(name: str, loc: Vector, energy: float, color: tuple[float, float, float], radius: float = 1.0) -> None:
+def add_point_light(name: str, loc: Vector, energy: float, color: tuple[float, float, float], radius: float = 1.0) -> bpy.types.Object:
     ld = bpy.data.lights.new(name, type="POINT")
     ld.energy = energy
     ld.color = color
@@ -850,6 +850,7 @@ def add_point_light(name: str, loc: Vector, energy: float, color: tuple[float, f
     lo = bpy.data.objects.new(name, ld)
     bpy.context.collection.objects.link(lo)
     lo.location = loc
+    return lo
 
 
 def add_beam_cylinder(

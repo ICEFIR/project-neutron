@@ -62,7 +62,7 @@ Both scenes use original 16×16 textures on a culled valley mesh. A close camera
 
 **Material review.** S44 is gold by direction. The old clamps borrowed gear brass for the lugs and the band looked peach under warm fill. The revised stepped facing and lugs share a dedicated yellow 16 × 16 tile. Compare the yellow tread, shaded return and iron pad against S29 gear brass, S34 turbine brass and S48 red copper. S20 lost its bright cyan stripe after comparison with the muted reference. The changes to sky and lighting also affect the image. These frames cannot isolate the contribution of the new textures.
 
-**Gold comparison.** Center the viewer on S44 at 357,369 in the painting and 351,374 in the still. The per-channel median across eight grid pixels on each axis is RGB 201/148/74 in the painting, 218/169/126 in the previous still and 206/154/90 in the revised frame. A first yellow tile reached 223/183/129. Testing darker tile variants under the same lights helped recover the ochre return. The viewer samples source pixels before overlays. This measures one graded patch. The rear plate separation and edge texture remain partial at 10×.
+**Gold comparison.** Center the viewer on S44 at 357,369 in the painting and 351,374 in the still. The per-channel median across eight grid pixels on each axis is RGB 201/148/74 in the painting, 206/154/90 before the valley pass and 206/154/89 in the revised frame. A first yellow tile reached 223/183/129. Testing darker tile variants under the same lights helped recover the ochre return. The viewer samples source pixels before overlays. This measures one graded patch. The rear plate separation and edge texture remain partial at 10×.
 
 **Rear profile correction.** At 6× the gold shoulders show alternating bright and dark strips across the band. At 10× the dark rims also show short square returns. The earlier smooth bevel captured the diagonal envelope but erased these smaller faces. Five steps per shoulder on each of the three rear bands, their insulators and the three closure plates approximate this rhythm. The exact count is uncertain. The first trial exposed the upper cyan rail through the steps. Widening the flats covered it again. The dark rims remain harder to distinguish than in the painting. Keep the continuous S40 mount slopes and S47 forward bevels separate from this decision.
 
@@ -72,7 +72,18 @@ For each saved set, render the same 1344 × 756 crop at 12 samples with the key 
 
 **Material study.** The first Skybattle trial held the lights, camera and grade fixed. Removing metalness, bump and shader bevels softened the shine on S22 and S47. The repeated triangular highlights on S13 remained. They came from a diagonal split in the color tile. The final belt carries a faint two-texel accent over mottled ochre. The forward accelerator retains continuous diagonal faces. The collar and dark gears use separate palettes. Compare the belt and stove plates with the shaded iron beside them before adding more fill.
 
-**Light and distance.** The warm gold bands, copper ribs, cyan threads and warm cut across the valley separate at shot scale. The stepped clouds read as long shelves. The original has finer breakup, more individual trees, a softer backlit missile fan and deeper orange in the mist. The darker lower valley exposes the river. The island tree and isolated cooling echo remain visible.
+**Light and distance.** The warm gold bands, copper ribs, cyan threads and warm cut across the valley separate at shot scale. The stepped clouds read as long shelves. A fine shore curves below the keel. Five oak crowns sit on a turf shelf with a bank and a stepped stone underside. The near ridge carries snow and dark conifers. Some leaves merge into one mass at trailer size. The painted sunset is yellower, with finer silhouettes at the horizon. The target and escorts still have sharper edges than the painted fleet.
+
+In the low camera study the gravel steps and grass fringe remain distinct, but shallow water still ends abruptly at the dark channel. The wide shot has denser trees and less exposed pale gravel below the nacelle than the painting.
+
+The first haze test flattened the river. A separate volume now starts behind the deck and grades from cool light on the left into amber on the right. Compare the per-channel image medians over fixed rectangles in the 1344 × 756 grid. The bounds include multiple surfaces. These measurements check broad color relationships and include the effect of moving the ridges.
+
+| Region | Bounds | Painting | Before | Revised |
+|---|---|---|---|---|
+| Distant ridge | 918,384 to 998,421 | 193/137/98 | 101/73/41 | 178/136/98 |
+| Island | 916,441 to 1007,501 | 113/83/57 | 64/49/28 | 108/86/45 |
+| Snow and trees | 1170,464 to 1328,532 | 135/106/78 | 65/52/48 | 126/98/69 |
+| Valley floor | 400,665 to 600,739 | 79/73/66 | 47/54/43 | 74/66/53 |
 
 ### Stern and cargo
 
@@ -140,7 +151,7 @@ For each saved set, render the same 1344 × 756 crop at 12 samples with the key 
 | S40 | Cheek brace | 441,423 | 445,423 | Close | The upper edge of each thick plate runs straight down from the post. A narrow dark rim frames a lighter triangular inset. The red inserts have narrow gold seams. | Check cheek clearance through elevation before rotating the gun. |
 | S41 | Trunnion | 475,387 | 476,382 | Close | A dark inset surrounds a square gold head inside nested frames. Its center moved from 454,373 to 476,382. The cap projects farther than in the painting. | Keep the shafts centered at the common local mount height of 7.69. |
 | S42 | Vertical instrument | 472,418 | 472,418 | Close | A bronze divider separates two dark channels. Short cyan ticks replace the exposed ladder. Their spacing is more regular than painted. | Keep the scale marks separate after bloom. |
-| S43 | Rear face | 320,402 | 315,406 | Close | Three concentric plates with stair-shaped corners step back to a smaller dark boss and square cyan pilot. Side light separates the rims. The visible end face is narrower than painted. | Keep the rear pilot dimmer than the active muzzle. |
+| S43 | Rear face | 320,402 | 315,406 | Close | Three concentric plates with stair-shaped corners step back to a smaller dark boss and square cyan pilot. Two lighter iron lips alternate with a darker middle plate. The pilot spill follows gun elevation. The visible end face is narrower than painted. | Keep the rear pilot dimmer than the active muzzle. |
 | S44 | Breech bands | 357,369 | 351,374 | Close | Two exposed gold bands have narrow treads above dark pads. The cyan rail disappears under each band. | Check the key withdrawal direction against adjacent rings. |
 | S45 | Crown plumbing | 404,332 | 388,338 | Close | The raised return turns through angled bends and four gold straps. A narrow bronze line crosses the front of the junctions. The painted clips appear darker. | Preserve the return bends at both ends as the gun elevates. |
 | S46 | Guide rail | 433,354 | 415,360 | Close | The upper cyan rail follows the shoulder above the lower interrupted guide. Warm clamps flank the dark pads. | Keep the channel aligned across the receiver joint. |
@@ -153,15 +164,15 @@ For each saved set, render the same 1344 × 756 crop at 12 samples with the key 
 
 | ID | Part | Art | Render | Result | Comparison | Mechanical or visual follow-up |
 |---|---|---|---|---|---|---|
-| S51 | Muzzle scatter | 724,288 | 709,297 | Close | White-blue scatter and square flecks cluster at the narrow beam origin. The painted spray is wider. | Retain a legible rim behind the fragments at full exposure. |
+| S51 | Muzzle scatter | 724,288 | 709,297 | Close | White-blue scatter and square flecks cluster at the narrow beam origin. The spray reaches farther above the muzzle but remains concentrated near the flash. | Retain a legible rim behind the fragments at full exposure. |
 | S52 | Beam | 842,248 | 820,261 | Close | A white core crosses the field with a cool halo and fine parallel edges. The endpoint coincides with the distant ship. | Treat outgoing shield permission as an unresolved gameplay rule. |
-| S53 | Wave fronts | 864,256 | 813,277 | Close | Broken blue loops with distinct square segments decrease in diameter along the beam. | Keep loop normals on the beam axis when changing aim. |
+| S53 | Wave fronts | 864,256 | 851,267 | Close | Broken blue loops with distinct square segments decrease in diameter along the beam. | Keep loop normals on the beam axis when changing aim. |
 | S54 | Shield rim | 300,179 | 307,159 | Partial | Refitting the sphere moves the crown down from about y = 130 to 146 against 166 in the painting. Its right edge at y = 600 is near x = 920 against 903. | Recompute the radial fit after every change to the fittings. |
 | S55 | Cell pattern | 209,256 | 211,249 | Close | Small square steps trace the curved hexagonal seams. The rear lattice is suppressed. Cells compress near the rim and fade above the gun. The near seams look sharper than the painted glow. | Preserve the central fade in motion to avoid lines cutting across the receiver. |
 | S56 | Impact rings | 721,630 | 719,632 | Close | A stepped blue ring surrounds a second thinner loop and a white-orange spark at the end of the pink path. | Keep the four hot contacts on the sphere and avoid duplicating the incoming bodies. |
 | S57 | Residual ripple | 807,524 | 813,518 | Close | Two isolated dotted rings sit in the gap below a hot strike with no incoming head. | Use this as a cooling phase, with lower intensity and a separate lifetime. |
 | S58 | Incoming round | 899,345 | 905,371 | Close | A small dark nose and short finned body precede the pink exhaust. The metal is darker than painted. | Keep the tail tangent to the curved path and the incoming head outside the shell. |
-| S59 | Exhaust and wake | 1042,438 | 1077,452 | Partial | Pink and peach square fragments break into wider smoke trails. Smaller flecks bridge the lower paths. The smoke still forms harder chains and some arcs overlap. | Break up the exhaust spacing by age and vary smoke opacity in a moving shot. |
+| S59 | Exhaust and wake | 1042,438 | 1077,452 | Partial | Pink and peach square fragments break into wider smoke trails. Smaller flecks bridge the lower paths. Six translucent voxel clusters alternate along the smoke. The upper paths still overlap near launch. | Break up the exhaust spacing by age and vary smoke opacity in a moving shot. |
 | S60 | Target impact | 1084,179 | 1039,201 | Close | Small cyan rings and fine sparks surround the white contact on the distant hull. Some dark fragments disappear against the ship. | Check the target surface at every frame before tying the strike to a moving vessel. |
 
 ## Leviathan
@@ -293,6 +304,6 @@ Use the origins of `Muzzle frame` and `Glazing bar.025` as proxies. The latter p
 The viewer checks these SHA-256 digests before pairing crops. Reinspect changed images before replacing their digests.
 
 - `banner-skybattle.jpg` `41f1af29d37059a67d5eafbfb3ea273475de42b22940e94683fca8963b25f69a`
-- `render-blender-skybattle.png` `7c6fa2af4730dc538f2bc459d5dce49d7ffeb9f26fe81af4a2cfbc667d7243bc`
+- `render-blender-skybattle.png` `ae16285ddb0258ceb402225cf768a10988d9382b66d4327d8fd47c179272d0fb`
 - `concept-super-cannon.jpg` `6aa930ca0fe680e1d2c9ba2c488a8da56ccddfe5f5a63370b4b775900f7c8e1e`
 - `render-blender-super-cannon.png` `d0dd3b3e41f474e6d1cc05520cb030e0b8a7e9814cf01a39b8637dd7ccae7807`

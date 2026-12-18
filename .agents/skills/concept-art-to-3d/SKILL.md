@@ -50,6 +50,8 @@ For a Minecraft brief, use the [block silhouette and material guidance](../../..
 
 Pair one foreground, middle-distance and horizon crop. Trace the river width, bank breaks, tree crowns, cliff courses, snow line, cloud undersides and distant silhouettes where present. Record which survive at shot size. For block terrain inspect a sample patch near ground level as well. Verify the top, side and adjacent tile at a shared edge, texel density, tree scale and contact shadows. Compare shallow and deep water in direct and reflected light. Record surface shading separately from actual depth, transparency and flow. Judge the frame again with atmosphere enabled. A detailed texture hidden by fog cannot close a missing silhouette.
 
+[Compare atmospheric depth](references/materials.md#compare-atmospheric-depth) and follow each smoke trail from launch to impact.
+
 ## Build the scene
 
 1. **Solve scale and camera together.** Pick a visible scale anchor and record units, local forward/up, origin and any inferred depth. Block out the largest forms with simple solids. Use a locked comparison camera at the source aspect ratio. Match near and far landmarks, horizon, overlap and negative space. Compare a flat silhouette and neutral orthographic views. Test lens, camera position and subject rotation before distorting rigid parts. Preserve a plausible unseen side and label guesses.
