@@ -1,0 +1,4 @@
+# Public Cloudflare R2 Git LFS endpoint (anonymous downloads, token-authenticated uploads).
+# Managed by `just lfs-credentials` against the private `project-neutron-infra` Pulumi stack.
+[lfs]
+	url = https://project-neutron-lfs-api.icefir1996.workers.dev
