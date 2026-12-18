@@ -53,7 +53,7 @@ render-blender *args:
 render-sim *args:
     cargo run --release --manifest-path sim/Cargo.toml --bin neutron-render -- --out docs/assets/concept/render-wgpu-live-battle.png {{args}}
 
-# --- Selective Git LFS (Backblaze B2 managed by private Pulumi repo, D-017) ---
+# --- Selective Git LFS (Cloudflare R2 Worker managed by private Pulumi repo, D-017) ---
 
 lfs-credentials:
     "{{infra_dir}}/pulumi.sh" stack output --stack "{{infra_stack}}" --json --show-secrets | python3 scripts/lfs/write_credentials.py

@@ -204,39 +204,86 @@ class WorkflowToolingTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
-            creds = root / "aws" / "credentials"
-            b2_env = root / "b2.env"
-            secret_val = "SUPER_SECRET_B2_KEY_DO_NOT_LEAK"
+            netrc = root / ".netrc"
+            netrc.write_text(
+                "machine\tother.example.com\n  login keepme\n  password keeppass\n\n"
+                "machine\tlfs.projectneutron.example.com\n  login olduser\n  password oldpass\n\n"
+                "default\n  login anon\n  password anon\n",
+                encoding="utf-8",
+            )
+            lfsconfig = root / ".lfsconfig"
+            secret_val = "SUPER_SECRET_R2_UPLOAD_TOKEN_7890"
             msg = mod.apply_outputs(
                 {
-                    "lfsDevKeyId": "005abc1234567890",
-                    "lfsDevKeySecret": secret_val,
-                    "lfsBucketName": "project-neutron-lfs",
-                    "s3Endpoint": "https://s3.us-east-005.backblazeb2.com",
+                    "lfsEndpointUrl": "https://lfs.projectneutron.example.com/",
+                    "lfsUploadUser": "neutron-lfs",
+                    "lfsUploadToken": secret_val,
                 },
-                creds,
-                b2_env,
+                netrc,
+                lfsconfig,
             )
             self.assertNotIn(secret_val, msg)
             self.assertIn("...7890", msg)
-            self.assertEqual(stat.S_IMODE(creds.stat().st_mode), 0o600)
-            self.assertIn(secret_val, creds.read_text(encoding="utf-8"))
-            env_text = b2_env.read_text(encoding="utf-8")
-            self.assertNotIn(secret_val, env_text)
-            self.assertIn("S3_BUCKET=project-neutron-lfs", env_text)
-            self.assertIn("AWS_REGION=us-east-005", env_text)
+            self.assertEqual(stat.S_IMODE(netrc.stat().st_mode), 0o600)
+            netrc_text = netrc.read_text(encoding="utf-8")
+            self.assertIn("machine\tother.example.com", netrc_text)
+            self.assertNotIn("oldpass", netrc_text)
+            self.assertEqual(netrc_text.count("lfs.projectneutron.example.com"), 1)
+            self.assertIn(secret_val, netrc_text)
+            # Target machine entry must stay ordered before any `default` stanza.
+            self.assertLess(netrc_text.index("machine lfs.projectneutron.example.com"), netrc_text.index("default"))
 
-            with self.assertRaises(ValueError):
-                mod.apply_outputs(
-                    {
-                        "lfsDevKeyId": "id",
-                        "lfsDevKeySecret": "sec",
-                        "lfsBucketName": "b",
-                        "s3Endpoint": "https://evil.example.com",
-                    },
-                    creds,
-                    b2_env,
-                )
+            # Short tokens (<12 chars) must be completely masked.
+            short_msg = mod.apply_outputs(
+                {
+                    "lfsEndpointUrl": "https://lfs.projectneutron.example.com",
+                    "lfsUploadToken": "abcd",
+                },
+                netrc,
+                lfsconfig,
+            )
+            self.assertNotIn("abcd", short_msg)
+            self.assertIn("...****", short_msg)
+
+            cfg_text = lfsconfig.read_text(encoding="utf-8")
+            self.assertNotIn(secret_val, cfg_text)
+            self.assertIn("url = https://lfs.projectneutron.example.com", cfg_text)
+
+            # Reject insecure http:// URLs, embedded credentials (without echoing them), query/comment chars, and whitespace.
+            for bad_url in (
+                "http://lfs.projectneutron.example.com",
+                "http://user:LEAKED_SECRET@lfs.projectneutron.example.com",
+                "https://@lfs.projectneutron.example.com",
+                "https://lfs.projectneutron.example.com?foo=bar",
+                "https://lfs.projectneutron.example.com#frag",
+                "https://lfs.projectneutron.example.com;comment",
+                "https://lfs.projectneutron.example.com\nevil",
+            ):
+                with self.assertRaises(ValueError) as ctx:
+                    mod.apply_outputs(
+                        {"lfsEndpointUrl": bad_url, "lfsUploadToken": "tok_1234567890"},
+                        netrc,
+                        lfsconfig,
+                    )
+                self.assertNotIn("LEAKED_SECRET", str(ctx.exception))
+
+            # Reject whitespace / newline stanza injection on login and token.
+            for bad_user, bad_tok in (
+                ("user\nmachine evil.com", "tok_1234567890"),
+                ("user with space", "tok_1234567890"),
+                ("neutron-lfs", "tok with space"),
+                ("neutron-lfs", "tok\n  password injected"),
+            ):
+                with self.assertRaises(ValueError):
+                    mod.apply_outputs(
+                        {
+                            "lfsEndpointUrl": "https://lfs.projectneutron.example.com",
+                            "lfsUploadUser": bad_user,
+                            "lfsUploadToken": bad_tok,
+                        },
+                        netrc,
+                        lfsconfig,
+                    )
 
 
 if __name__ == "__main__":

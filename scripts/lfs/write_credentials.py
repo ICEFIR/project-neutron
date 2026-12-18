@@ -1,79 +1,134 @@
 #!/usr/bin/env python3
-"""Write the LFS developer key from `pulumi stack output --json --show-secrets` (stdin)
-into ~/.aws/credentials under [project-neutron-lfs], without ever printing the secret.
+"""Configure local Cloudflare R2 Git LFS upload auth from private Pulumi stack outputs.
 
-Also rewrites scripts/lfs/b2.env (non-secret: bucket, endpoint, region) from the outputs.
+Reads `pulumi stack output --json --show-secrets` from stdin (produced by the private
+`project-neutron-infra` Pulumi stack):
+  - `lfsEndpointUrl`: public HTTPS URL of the Cloudflare Worker Git LFS Batch API
+  - `lfsUploadUser`: HTTP Basic username for authenticated uploads (default: `neutron-lfs`)
+  - `lfsUploadToken`: secret upload token written atomically to ~/.netrc (mode 0600, never printed)
+
+Also writes `.lfsconfig` (public, non-secret `url = <lfsEndpointUrl>`) so anonymous
+`git clone` / `git lfs pull` works automatically with standard `git-lfs` and $0 R2 egress.
 """
 from __future__ import annotations
 
-import configparser
 import json
 import os
 import pathlib
-import re
 import sys
+import tempfile
+import urllib.parse
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-B2_ENV = ROOT / "scripts" / "lfs" / "b2.env"
-PROFILE = "project-neutron-lfs"
+LFSCONFIG = ROOT / ".lfsconfig"
+
+
+def validate_lfs_url(url: str) -> tuple[str, str]:
+    if not url or any(ch.isspace() for ch in url):
+        raise ValueError("lfsEndpointUrl must be a non-empty HTTPS URL without whitespace")
+    parsed = urllib.parse.urlparse(url)
+    # Check credentials BEFORE any error message that could echo the URL.
+    if parsed.username is not None or parsed.password is not None or "@" in parsed.netloc:
+        raise ValueError("lfsEndpointUrl must not embed credentials")
+    if parsed.scheme != "https" or not parsed.hostname:
+        raise ValueError("lfsEndpointUrl must be an https:// URL with a hostname")
+    if parsed.query or parsed.fragment or "#" in url or ";" in url:
+        raise ValueError("lfsEndpointUrl must not contain query, fragment, or git-config comment delimiters")
+    return url.rstrip("/"), parsed.hostname
+
+
+def upsert_netrc_entry(netrc_path: pathlib.Path, host: str, login: str, password: str) -> None:
+    if any(not val or any(ch.isspace() for ch in val) for val in (host, login, password)):
+        raise ValueError("netrc host, login, and password must be non-empty and contain no whitespace")
+
+    before_default: list[str] = []
+    default_tail: list[str] = []
+    if netrc_path.exists():
+        raw = netrc_path.read_text(encoding="utf-8").splitlines()
+        skip = False
+        in_default = False
+        for line in raw:
+            parts = line.strip().split()
+            if parts and parts[0] == "machine":
+                skip = len(parts) >= 2 and parts[1] == host
+            elif parts and parts[0] == "default":
+                skip = False
+                in_default = True
+            if skip:
+                continue
+            if in_default:
+                default_tail.append(line)
+            else:
+                before_default.append(line)
+
+    while before_default and before_default[-1] == "":
+        before_default.pop()
+    while default_tail and default_tail[0] == "":
+        default_tail.pop(0)
+    while default_tail and default_tail[-1] == "":
+        default_tail.pop()
+
+    block = [
+        f"machine {host}",
+        f"  login {login}",
+        f"  password {password}",
+    ]
+    sections: list[str] = []
+    if before_default:
+        sections.append("\n".join(before_default))
+    sections.append("\n".join(block))
+    if default_tail:
+        sections.append("\n".join(default_tail))
+    new_content = "\n\n".join(sections) + "\n"
+
+    netrc_path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_str = tempfile.mkstemp(dir=netrc_path.parent, prefix=f".{netrc_path.name}.")
+    tmp = pathlib.Path(tmp_str)
+    try:
+        try:
+            os.fchmod(fd, 0o600)
+        except Exception:
+            os.close(fd)
+            raise
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            fh.write(new_content)
+        os.replace(tmp, netrc_path)
+        os.chmod(netrc_path, 0o600)
+    except Exception:
+        try:
+            tmp.unlink()
+        except OSError:
+            pass
+        raise
 
 
 def apply_outputs(
     outputs: dict[str, object],
-    creds_path: pathlib.Path,
-    b2_env_path: pathlib.Path,
+    netrc_path: pathlib.Path,
+    lfsconfig_path: pathlib.Path,
 ) -> str:
-    key_id = outputs.get("lfsDevKeyId")
-    secret = outputs.get("lfsDevKeySecret")
-    bucket = outputs.get("lfsBucketName")
-    endpoint = outputs.get("s3Endpoint")
-    if not all(isinstance(v, str) and v for v in (key_id, secret, bucket, endpoint)):
-        raise ValueError("stack outputs incomplete (run `just infra-up` first)")
+    url = outputs.get("lfsEndpointUrl")
+    token = outputs.get("lfsUploadToken")
+    user = outputs.get("lfsUploadUser") or "neutron-lfs"
 
-    assert isinstance(key_id, str)
-    assert isinstance(secret, str)
-    assert isinstance(bucket, str)
-    assert isinstance(endpoint, str)
+    if not isinstance(url, str) or not isinstance(token, str) or not token:
+        raise ValueError("stack outputs incomplete (expected lfsEndpointUrl and lfsUploadToken)")
+    if not isinstance(user, str) or not user:
+        raise ValueError("lfsUploadUser must be a non-empty string")
 
-    if not re.fullmatch(r"[a-zA-Z0-9-]{6,63}", bucket):
-        raise ValueError(f"unexpected B2 bucket name: {bucket!r}")
-    if any("\n" in v or "\r" in v for v in (key_id, secret, endpoint)):
-        raise ValueError("stack outputs must not contain newlines")
+    clean_url, host = validate_lfs_url(url)
+    upsert_netrc_entry(netrc_path, host, user, token)
 
-    m = re.fullmatch(r"https://s3\.([a-z0-9-]+)\.backblazeb2\.com/?", endpoint)
-    if not m:
-        raise ValueError(f"unexpected S3 endpoint format: {endpoint}")
-    region = m.group(1)
-
-    creds_path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-    parser = configparser.RawConfigParser()
-    if creds_path.exists():
-        parser.read(creds_path, encoding="utf-8")
-    if not parser.has_section(PROFILE):
-        parser.add_section(PROFILE)
-    parser.set(PROFILE, "aws_access_key_id", key_id)
-    parser.set(PROFILE, "aws_secret_access_key", secret)
-
-    tmp = creds_path.with_suffix(creds_path.suffix + ".tmp")
-    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-    with os.fdopen(fd, "w", encoding="utf-8") as fh:
-        parser.write(fh)
-    os.replace(tmp, creds_path)
-    os.chmod(creds_path, 0o600)
-
-    b2_env_path.parent.mkdir(parents=True, exist_ok=True)
-    b2_env_path.write_text(
-        "# Non-secret Git LFS storage settings (Backblaze B2, S3-compatible API).\n"
-        "# Refreshed by `just lfs-credentials` from the `project-neutron-infra` stack outputs.\n"
-        "# Credentials are NOT stored here: they come from the AWS credentials profile below.\n"
-        f"S3_BUCKET={bucket}\n"
-        f"AWS_S3_ENDPOINT={endpoint.rstrip('/')}\n"
-        f"AWS_REGION={region}\n"
-        f"PN_LFS_PROFILE={PROFILE}\n",
+    lfsconfig_path.write_text(
+        "# Public Cloudflare R2 Git LFS endpoint (anonymous downloads, token-authenticated uploads).\n"
+        "# Managed by `just lfs-credentials` against the private `project-neutron-infra` Pulumi stack.\n"
+        "[lfs]\n"
+        f"\turl = {clean_url}\n",
         encoding="utf-8",
     )
-    suffix = key_id[-4:] if len(key_id) >= 4 else "****"
-    return f"profile [{PROFILE}] updated in {creds_path} (key id ...{suffix}); {b2_env_path.name} written"
+
+    suffix = token[-4:] if len(token) >= 12 else "****"
+    return f"netrc entry [{host}] updated in {netrc_path} (token ...{suffix}); {lfsconfig_path.name} written"
 
 
 def main() -> int:
@@ -81,10 +136,8 @@ def main() -> int:
         outputs = json.load(sys.stdin)
         if not isinstance(outputs, dict):
             raise ValueError("expected JSON object on stdin")
-        creds_path = pathlib.Path(
-            os.environ.get("AWS_SHARED_CREDENTIALS_FILE", str(pathlib.Path.home() / ".aws" / "credentials"))
-        )
-        msg = apply_outputs(outputs, creds_path, B2_ENV)
+        netrc_env = os.environ.get("NETRC") or str(pathlib.Path.home() / ".netrc")
+        msg = apply_outputs(outputs, pathlib.Path(netrc_env), LFSCONFIG)
         print(msg)
         return 0
     except Exception as exc:
