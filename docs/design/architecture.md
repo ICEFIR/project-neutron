@@ -36,10 +36,10 @@ Project Neutron pairs a **Minecraft 1.21.1 NeoForge + Create 6.0+ + Sable (Creat
 4. **Mirrored Voxel Occupancy Cache (Shared Native Collision):**
    - Java streams compact dirty `16×16×16` sub-chunk occupancy bitmasks (~512 bytes/section) and Sable ship hull bitmasks into Rust on load/change · D-007.
    - Rust runs native SIMD DDA ray/swept-sphere collision against terrain and rotated ship hulls with **zero per-projectile JNI callbacks**, shared across missiles, beams, explosion occlusion, and fluid hull breaches.
-5. **Modular Big Cannons, Kinetic Weapons, Ammo Logistics & Reactor/Flux Solver:**
-   - Models multi-block modular cannons & customizable kinetic guns (breech/injector + N barrel/coil/rail/lens segments + `1..8` rotary multi-barrel heat distribution & spin-up + coolant jackets + capacitor charge + typed shell autoloader queues) · D-010, D-012.
-   - Computes length-scaled muzzle velocity, per-barrel rotary thermal load, custom shell modifiers (AP, HE, Flak, EMP, Crystal Sabot, Honey Incendiary), recoil impulse vectors (fed back to Sable), and coupled convective cooling against `FluidVessel` loops.
-   - **Zero-Entity Rail Logistics:** Brass ammo-loading rails and shipboard munitions workshops route shells along sub-level-anchored graph splines (never spawning vanilla item entities on moving ships); clients render traveling shells and spinning rotary barrels via Flywheel instancing.
+5. **Modular Big Cannons, Naval Multi-Barrel Turrets, Kinetic Weapons & Reactor/Flux Solver:**
+   - Models multi-block modular cannons & customizable kinetic guns across **caliber tiers** (`100mm` Light → `203mm` Cruiser → `380mm` Battleship → `460mm+` Dreadnought), **barrel counts** (Single, Twin `2×`, Triple `3×`, Quad `4×`, Quintuple `5×`, Sextuple+ `6×+`, and `1..8` rotary clusters), and **barrel lengths** (short howitzers to ultra-long rifled, railgun, particle-accelerator, and energy-beam barrels) · D-010, D-012, D-013.
+   - Supports **Synchronized Full-Broadside** vs **Staggered Ripple-Fire** salvos, length-and-caliber-scaled muzzle velocity & penetration, per-barrel thermal distribution, custom shell modifiers (AP, HE, Flak, EMP, Crystal Sabot, Honey Incendiary), summed recoil impulse & torque vectors (fed back to Sable), and coupled convective cooling against `FluidVessel` loops.
+   - **Zero-Entity Rail Logistics:** Brass ammo-loading rails, heavy barbette hoists, and shipboard munitions workshops route caliber-matched shells along sub-level-anchored graph splines (never spawning vanilla item entities on moving ships); clients render traveling shells, recoiling naval barrels, and spinning rotary clusters via Flywheel instancing.
    - Coupled neutron-flux / temperature / coolant-heat-exchange ODE steps for reactors with stability/meltdown thresholds.
 
 ### Zero-Copy Batched JNI Boundary (`neutron-ffi`)

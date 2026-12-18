@@ -15,6 +15,10 @@ Project Neutron aligns with **Create 6.0+**'s riveted brass, oxidized copper, an
 
 ![Skybattle Concept](../../docs/assets/concept/banner-skybattle.jpg)
 
+| Naval Multi-Barrel Turret Lineup (2× / 3× / 4× / 5×) | Super-Dreadnought Naval Broadside |
+|---|---|
+| ![Naval Turrets Lineup](../../docs/assets/concept/concept-naval-turrets-sheet.jpg) | ![Dreadnought Broadside](../../docs/assets/concept/banner-dreadnought-broadside.jpg) |
+
 | Kinetic Broadside Battle | Shipboard Munitions Workshop & Ammo Rails |
 |---|---|
 | ![Kinetic Battle Concept](../../docs/assets/concept/banner-kinetic-battle.jpg) | ![Munitions Workshop Concept](../../docs/assets/concept/concept-munitions-workshop.jpg) |
