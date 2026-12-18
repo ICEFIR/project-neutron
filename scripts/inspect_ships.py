@@ -374,6 +374,42 @@ def tile_sheet(parts, path, scene, prefix):
     path.write_text("\n".join(page), encoding="utf-8")
 
 
+def check_salvo(scene, center, radius):
+    """Check the static shot's nose centers and pair each strike with one round."""
+    missiles = [obj for obj in scene.objects if obj.name.split(".")[0] == "Missile" and not obj.hide_render]
+    contacts = [obj for obj in scene.objects if obj.name.split(".")[0] == "Hot contact" and not obj.hide_render]
+    if len(missiles) != 16 or len(contacts) != 4:
+        raise ValueError("Expected sixteen rounds and four hot contacts")
+    rigs = {obj.parent for obj in missiles}
+    if None in rigs or len(rigs) != 16:
+        raise ValueError("Each missile needs a separate rig")
+    pending = {obj.name: obj.matrix_world.translation for obj in contacts}
+    for obj in missiles:
+        caps = [part for part in obj.parent.children
+                if part.name.split(".")[0] == "Nose cap" and not part.hide_render]
+        if len(caps) != 1:
+            raise ValueError(f"{obj.name} needs one visible nose cap")
+        cap = caps[0]
+        ends = [cap.matrix_world @ Vector((0, 0, z)) for z in
+                (min(v.co.z for v in cap.data.vertices), max(v.co.z for v in cap.data.vertices))]
+        tip, rear = ends
+        axis = cap.matrix_world.to_quaternion() @ Vector((0, 0, 1))
+        front = obj.matrix_world @ Vector((0, 0, -.5))
+        if not .001 < (front-tip).dot(axis) < (rear-tip).length or (front-tip).cross(axis).length > .001:
+            raise ValueError(f"Seat {obj.name} inside the cap behind the nose face")
+        separation = (tip - center).length - radius
+        if separation < -.001 or (obj.matrix_world.translation - center).length <= radius:
+            raise ValueError(f"{obj.name} entered the shield")
+        if separation <= .001:
+            name = min(pending, key=lambda key: (pending[key] - tip).length, default=None)
+            if name is None or (pending[name] - tip).length > .001:
+                raise ValueError(f"{obj.name} has no matching hot contact")
+            del pending[name]
+    if pending:
+        raise ValueError(f"Unpaired shield contacts {sorted(pending)}")
+    print("Sixteen round centers outside the shield, four paired strikes")
+
+
 def check_river_tiles(mesh):
     """Check UV pitch and phase diversity on the visible river surface."""
     names = {"Alpine " + key for key in ("stream", "run", "shallows", "shoal")}
@@ -439,6 +475,7 @@ def inspect_scene(name, camera):
                      for part in parts if part.type == "MESH" for v in part.data.vertices)
         if extent >= radius:
             raise ValueError("Ship extends beyond the shield")
+        check_salvo(scene, shell.matrix_world.translation, radius)
         print(f"Eight forward rays clear. Shield margin {radius - extent:.3f} blocks")
     else:
         ship.check_hoists()

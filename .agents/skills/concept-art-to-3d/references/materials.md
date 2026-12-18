@@ -56,3 +56,11 @@ For each part write a short decision that another modeler can test. Name the clo
 On Skybattle, S44 is directed Minecraft gold, S29 has darker, worn Create-style brass teeth and S48 repeats red Neutron accelerator ribs. The old S48 and S49 markers both struck the neighboring gold band. Check both images independently. In the painting the old S49 point at (556,350) was brown. At (547,345) it lands on the cyan line. Hide the marker and check the original pixel before accepting either end of the pair. Only 14 of 81 rays around S49 hit the cyan strip. A majority vote or a patch median can describe the surrounding copper instead. For thin inlays sample along the strip and across both edges. Test a known wrong marker after adding an automated check.
 
 For terrain compare several neighboring blocks at ground level and from the shot. Check whether the same highlights recur in lockstep. Keep the texel pitch fixed while varying the tile or shifting the starting UV by whole texels. Check the bank boundary separately from the water pattern.
+
+### Grade the light at separate depths
+
+Keep a crop of a known material beside the horizon, a middle ridge and the ground in shadow. Compare their RGB changes after each grade. If the sun gets closer while the ridge loses its blue channel and the gold turns orange, restore the material baseline. Adjust the sky, the light reaching the ridge or the height of the haze separately. Inspect the underside of the barrel for spill after adding light to the deck below.
+
+For luminous trails trace the launch, first turn, widest point, head and contact in the camera view. Record the order where trails cross. A close endpoint can hide a different arc. Check the nose at the tangent, then measure where the bright motor gives way to cooling flecks and the first dark clumps. Test the contact pairs again in the saved scene. A clear centerline alone cannot establish clearance for a moving projectile.
+
+Before repainting a wrong-colored face, check for coincident surfaces. In Skybattle S58 the pale jacket started on the same plane as the dark nose cap. At 10× a bright square appeared around the seeker. Recess the jacket into the cap, keep the visible nose on the path and compare the same view again. Parent the jacket, nose, motor and fins together so the assembly keeps its proportions when posed.
