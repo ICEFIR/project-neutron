@@ -79,6 +79,12 @@ Project Neutron is a **Create 6.0+ / Create: Aeronautics** expansion for **Minec
 ### 9. Contraptions & Blueprints
 - **Neutron Blueprints** extending Create Schematics: capture and project full weaponized ships/installations—preserving frequency channels, shield projector configs, and fluid/reactor plumbing—for holographic construction previews and automated fabrication.
 
+### 10. Sky-Empires Game Loop (Economy, Trade, Salvage, Factions, Cities, NPCs & Fleet Command)
+- Connects engineering directly to a living sandbox world (full spec in [world-and-gameloop.md](world-and-gameloop.md), D-014):
+  - **Mining & Salvage:** Harvest crystal geodes/ores with drill rigs & beams; board or strip disabled Sable derelicts (with EMP intact-capture bonuses).
+  - **Economy, Money & Trade:** Server-authoritative `Neutron Credits` and regional supply/demand markets across floating **Sky-Cities, Docking Stations, and Outposts** moving real physical Create cargo.
+  - **Factions, Missions, NPCs & AI Fleet Command:** Align with or battle NPC & player factions, complete escort/bounty/salvage/siege contracts, hire NPC gunners/engineers, and issue live tactical fleet formations and focus-fire orders from a Command Bridge.
+
 ## Invariants
 
 - Every block, weapon, shield, pipe, and reactor must work identically on static world grids and moving Create: Aeronautics / Sable sub-levels.

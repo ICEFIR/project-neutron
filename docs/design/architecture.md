@@ -41,6 +41,8 @@ Project Neutron pairs a **Minecraft 1.21.1 NeoForge + Create 6.0+ + Sable (Creat
    - Supports **Synchronized Full-Broadside** vs **Staggered Ripple-Fire** salvos, length-and-caliber-scaled muzzle velocity & penetration, per-barrel thermal distribution, custom shell modifiers (AP, HE, Flak, EMP, Crystal Sabot, Honey Incendiary), summed recoil impulse & torque vectors (fed back to Sable), and coupled convective cooling against `FluidVessel` loops.
    - **Zero-Entity Rail Logistics:** Brass ammo-loading rails, heavy barbette hoists, and shipboard munitions workshops route caliber-matched shells along sub-level-anchored graph splines (never spawning vanilla item entities on moving ships); clients render traveling shells, recoiling naval barrels, and spinning rotary clusters via Flywheel instancing.
    - Coupled neutron-flux / temperature / coolant-heat-exchange ODE steps for reactors with stability/meltdown thresholds.
+6. **Economy, Faction & AI Fleet Command Core (`economy.rs`, `fleet.rs`):**
+   - Deterministic supply-and-demand regional market pricing, EMP-aware derelict salvage valuation, faction reputation & hostility tracking, and multi-ship AI fleet steering / formation / target-priority orders run in Rust (`neutron-sim`) so large multiplayer empires with dozens of NPC escorts and trade convoys add negligible JVM overhead · D-014.
 
 ### Zero-Copy Batched JNI Boundary (`neutron-ffi`)
 - Never call JNI per block, per fluid cell, or per projectile.

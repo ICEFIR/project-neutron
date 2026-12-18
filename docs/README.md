@@ -20,6 +20,7 @@ Rules start at [`AGENTS.md`](../AGENTS.md); decisions live in [decisions](decisi
 | Doc | Kind | Path |
 |---|---|---|
 | [Project Neutron — Gameplay Vision & Systems](design/vision.md) | design | `design/vision.md` |
+| [Project Neutron — Sky-Empires Game Loop, Economy & Fleet Command](design/world-and-gameloop.md) | design | `design/world-and-gameloop.md` |
 
 ## Sim
 

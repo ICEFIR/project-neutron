@@ -53,6 +53,7 @@ Project Neutron blends **Create's riveted brass, copper, and andesite engineerin
 - **Naval Multi-Barrel Big Cannons, Leviathan `800mm+` Super-Cannons & Live Ammo Logistics** — Multi-block naval barbettes (**Twin `2×`, Triple `3×`, Quad `4×`, Quintuple `5×`, Sextuple+ `6×+`** across **`100mm`–`800mm+` physical voxel bore tiers** up to comically long `24–48+`-block Leviathan super-cannons braced by brass truss gantries & shell cranes, with synchronized full-broadside or staggered ripple fire), twin-rail electromagnetic railguns, rotary multi-barrel autocannons, spinal/turret particle accelerators, and modular energy beam cannons where physical **barrel length, bore thickness, coil/lens count, capacitor charge, and liquid cooling jackets** (water/steam, cryo, honey recoil dampers) govern velocity, heat quench, and recoil impulses—supplied by **carriable ammo crates, shipboard on-the-fly munitions workshops, and automated brass ammo-loading rails** feeding breeches mid-flight.
 - **Physical Liquid & Thermal Simulation** — Viscosity, pressure, heat capacity, boiling/condensing, and dynamic tank sloshing feeding live center-of-mass offsets into Sable rigid bodies. Drive high-torque **viscous turbines with honey**, cool reactors with water/cryo/molten moderators, and vent pressurized leaks on hull breaches.
 - **Crystal Beams, Reactors, Gears, Exo-Armor & Blueprints** — Multi-bounce beams via lenses/mirrors/prisms across moving sub-levels, compact ship reactors to multi-block cores, magnetic couplings, crystal-weave boarding exosuits, and holographic Neutron Blueprints.
+- **Sky-Empires Game Loop (Economy, Trade, Salvage, Factions, Cities, NPCs & Fleet Command)** — Mine crystal geodes & strip-salvage disabled Sable wrecks (with EMP intact-capture bonuses), trade physical Create cargo across dynamic supply/demand markets at floating **Sky-Cities & Stations** for **Neutron Credits**, run escort/bounty/siege **Missions**, hire shipboard **NPC Crews**, align with **Factions**, and command allied **AI Fleets** in formation from your Command Bridge ([full spec](docs/design/world-and-gameloop.md)).
 
 ---
 
@@ -140,12 +141,14 @@ just mod-nettest
 - **M2 — AC6 Missiles, Interception & Modular Big Cannons:** Multi-lock ripple-fire salvos, Proportional Navigation, CIWS/PD beams/counter-missiles, countermeasures, modular particle accelerators, and recoil-coupled turrets/bombs.
 - **M3 — Viscous Fluids, Beams & Reactors:** Honey viscous turbines, pressurized cooling loops, sloshing CoM integration, multi-bounce crystal beams, and modular reactors.
 - **M4 — Exo-Armor, Gears & Blueprints:** Crystal-weave exosuits, high-torque magnetic couplings, and Neutron Blueprint holographic fabrication.
+- **M5 — Sky-Empires World, Economy & Fleet Command:** Floating Sky-Cities & docking stations, Neutron Credits & regional trade markets, derelict salvage & mining contracts, NPC/player factions, hireable ship crews, and Rust-driven AI fleet command.
 
 ---
 
 ## Documentation & Decisions
 
 - [Gameplay Vision & Systems](docs/design/vision.md)
+- [Sky-Empires Game Loop, Economy & Fleet Command](docs/design/world-and-gameloop.md)
 - [Technical Architecture](docs/design/architecture.md)
 - [Assets, 3D Models & Visual Direction](docs/design/assets-and-models.md)
 - [Testing Strategy](docs/testing-strategy.md)

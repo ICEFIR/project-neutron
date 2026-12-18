@@ -47,7 +47,7 @@ Decisions: [docs/decisions](docs/decisions/index.md). Doc format: [docs-format](
 
 | Task touches | Read first |
 |---|---|
-| Gameplay ideas, crystals, shields, fluids, weapons | [vision.md](docs/design/vision.md) |
+| Gameplay ideas, crystals, shields, fluids, weapons | [vision.md](docs/design/vision.md), [world-and-gameloop.md](docs/design/world-and-gameloop.md) |
 | Rust SIMD/GPU sim, JNI FFI, Sable, multiplayer, assets | [architecture.md](docs/design/architecture.md), [assets-and-models.md](docs/design/assets-and-models.md) |
 | Agent process, loop, reviews, handoffs | [worker.md](docs/agents/worker.md), [coordinator.md](docs/agents/coordinator.md), [handoff.md](docs/agents/handoff.md) |
 | Testing layers & verification loop | [testing-strategy.md](docs/testing-strategy.md) |
