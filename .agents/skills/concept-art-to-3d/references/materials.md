@@ -42,3 +42,9 @@ On Leviathan, separate L13–L16 into amber fluid, sight glass, narrow gold rail
 After a camera or hull change, project the centers again and look for the actual visible surfaces. A matching screen point can belong to an object in front. Check the smaller hoist against the gear, the mast against the crane leg and the lower lamps against the bow. Trace their supports in profile. Mark occluded targets honestly and preserve a functional layout if the painting's viewpoints disagree.
 
 Check each visible line for duplicate sources. On Leviathan the lamp texture carried a cross under an actual iron diamond grille. At 10× the result looked like four separate windows. Keep the pattern in one layer and inspect the face again after lighting. Test camera visibility independently of mechanical clearance. A ray to a suspended load can find an intervening wheel even when every part of the crane is connected.
+
+### Verify what the marker actually hits
+
+Cast a camera ray through the selected pixel and read the first object's face material. Repeat around it to distinguish a narrow strip from the field behind it. In this project the packed tile sheet includes that table for the flagship. Use the center and the surrounding 81-ray distribution together. If the intended pipe appears in the crop but the center hits armor, relocate the marker. If the expected face stays hidden, report the obstruction. For effects or secondary ships inspect the actual frame separately.
+
+Compare three pieces of evidence independently. Record the inferred material with confidence, the assigned face material and how it reads under the shot lighting. A warm bronze shoe immediately below a gold rail can dominate the neighborhood. A gold body in the model does not prove that a painted cargo drum was made of gold.

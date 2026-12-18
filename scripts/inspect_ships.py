@@ -228,13 +228,15 @@ def check_framing(scene, parts, sky):
         tolerance = 20
         targets = (("Muzzle frame", 325, 154), ("Muzzle frame.001", 267, 224),
                    ("Muzzle frame.002", 210, 276), ("Reduction gear hub", 960, 401),
-                   ("Pilot window.049", 1083, 422), ("Load", 1036, 347))
+                   ("Pilot window.049", 1083, 422), ("Load", 1036, 347),
+                   ("Load.001", 930, 321), ("Topmast", 1056, 292), ("Secondary turret", 1197, 475))
         # A correctly projected origin may still be hidden behind the elevation gear.
         for load in (obj for obj in parts if obj.name.split(".")[0] == "Load"):
             start = scene.camera.matrix_world.translation
-            ray = load.matrix_world.translation - start
-            blockers = (obj for obj in parts if obj.parent != load.parent)
-            check_path(blockers, load, start, ray.normalized(), ray.length)
+            for offset in (0, -.55):
+                ray = load.matrix_world.translation + Vector((0, 0, offset)) - start
+                blockers = (obj for obj in parts if obj.parent != load.parent)
+                check_path(blockers, load, start, ray.normalized(), ray.length)
     for name, x, y in targets:
         obj = bpy.data.objects[name]
         u, v, depth = world_to_camera_view(scene, scene.camera, obj.matrix_world.translation)
@@ -290,12 +292,59 @@ def check_sky_shadows(scene, parts):
         check_breech_steps(cover)
 
 
-def tile_sheet(parts, path):
+def surface_table(scene, parts, prefix):
+    """Trace the foremost ship polygon at and around each saved review marker."""
+    from mathutils.bvhtree import BVHTree
+    from ship_audit import DESIGN, table, point
+
+    report = table((DESIGN / "ship-comparison.md").read_text(encoding="utf-8"), 6, prefix)
+    targets = table((DESIGN / "ship-materials.md").read_text(encoding="utf-8"), 3, prefix)
+    vertices, polygons, labels = [], [], []
+    for obj in parts:
+        if obj.type != "MESH" or obj.hide_render:
+            continue
+        base = len(vertices)
+        transform = obj.matrix_world
+        vertices.extend(transform @ v.co for v in obj.data.vertices)
+        for face in obj.data.polygons:
+            polygons.append(tuple(base+i for i in face.vertices))
+            labels.append((obj.name, obj.material_slots[face.material_index].material.name))
+    ship = BVHTree.FromPolygons(vertices, polygons)
+    camera = scene.camera
+    frame = camera.data.view_frame(scene=scene)
+    left, right = min(v.x for v in frame), max(v.x for v in frame)
+    bottom, top = min(v.y for v in frame), max(v.y for v in frame)
+    origin = camera.matrix_world.translation
+    rotation = camera.matrix_world.to_quaternion()
+
+    def sample(x, y):
+        local = Vector((left+(right-left)*(x+.5)/1344, top-(top-bottom)*(y+.5)/756, frame[0].z))
+        index = ship.ray_cast(origin, rotation @ local.normalized())[2]
+        return labels[index] if index is not None else ("Outside ship", "No ship face")
+
+    yield '<h2>First ship face at each marker</h2>'
+    yield ('<p>Center pixel and 9 × 9 neighborhood on the 1344 × 756 grid. '
+           'Only the main ship mesh is sampled. Glass counts as a surface. '
+           'Smoke, effects, scenery, secondary ships and lighting are excluded.</p>')
+    yield ('<table><thead><tr><th>Part</th><th>Target</th><th>Grid</th><th>Center face</th>'
+           '<th>Assigned material</th><th>Materials across 81 rays</th></tr></thead><tbody>')
+    for key, (name, _, marker, *_) in report.items():
+        x, y = point(marker)
+        obj, material = sample(x, y)
+        counts = Counter(sample(x+i, y+j)[1] for i in range(-4, 5) for j in range(-4, 5))
+        summary = ", ".join(f"{label} ({count})" for label, count in counts.most_common())
+        fields = (f"{key} · {name}", targets[key][0], marker, obj, material, summary)
+        yield "<tr>" + "".join(f"<td>{escape(field)}</td>" for field in fields) + "</tr>"
+    yield "</tbody></table>"
+
+
+def tile_sheet(parts, path, scene, prefix):
     """Show the packed base tiles before sunset, fog, emission or color grading."""
     page = ['<meta charset="utf-8"><title>Ship materials</title>',
             '<style>body{background:#12212e;color:#ddd;font:17px sans-serif;margin:3em}'
             'figure{display:inline-block;vertical-align:top;width:218px;margin:16px 0}'
-            'img{image-rendering:pixelated}figcaption{margin-top:8px}</style>',
+            'table{border-collapse:collapse}td,th{text-align:left;padding:.65em;border-bottom:1px solid #445362}'
+            'tr:hover{background:#253e50}img{image-rendering:pixelated}figcaption{margin-top:8px}</style>',
             f'<h1>{escape(path.stem)} / Packed base colors</h1>',
             '<p>Each square shows a 16 × 16 tile enlarged 10×. Lighting, emission and procedural surfaces are excluded.</p>']
     for group, objects in (("Ship", parts), ("Landscape", [bpy.data.objects["Alpine river"]])):
@@ -314,6 +363,7 @@ def tile_sheet(parts, path):
                 data = b64encode(image.packed_file.data).decode("ascii")
                 page.append(f'<figure><img width="160" height="160" src="data:image/png;base64,{data}">'
                             f'<figcaption>{escape(mat.name)}</figcaption></figure>')
+    page.extend(surface_table(scene, parts, prefix))
     path.write_text("\n".join(page), encoding="utf-8")
 
 
@@ -372,7 +422,7 @@ def inspect_scene(name, camera):
         print("27 bore samples clear. Both hoists connected by bounding boxes")
     output = ROOT / ".agent-tmp/ship-audit" / f"{name}.csv"
     output.parent.mkdir(parents=True, exist_ok=True)
-    tile_sheet(parts, output.with_name(f"{name}-materials.html"))
+    tile_sheet(parts, output.with_name(f"{name}-materials.html"), scene, "S" if sky else "L")
     hull_stations(parts, output.parent, name)
     with output.open("w", newline="") as stream:
         writer = csv.writer(stream)

@@ -1,7 +1,7 @@
 ---
 kind: rule
 area: platform
-last_verified: 2026-12-17
+last_verified: 2026-12-18
 ---
 
 # Rules and what enforces them
@@ -16,7 +16,7 @@ Prose-only rules drift across sessions. Whenever a defect repeats, add a check w
 | Both ships’ surfaces retain zero metallic and coat, high roughness, low specular, flat normals and nearest filtering | **Active** via `check_block_finish` in `just ship-inspect`. Inspect painted highlights and wear using the [surface guide](../design/assets-and-models.md#matte-block-surfaces). |
 | Skybattle rear pilot, bearing and muzzle stay within ten pixels per axis of their painted stations at 1344 × 756. Both triangular plates retain one continuous slope apiece. Coaxial bearings, terminal joint and square shield steps survive | **Active** via `check_framing` and `check_sky_mount` in `just ship-inspect` for the saved review pose. |
 | Forward accelerator bands retain continuous diagonal shoulders. Each of three square siege bores has 14 barrel modules, seven recoil sections and two cyan pairs between chamfered housings. The hull spans 96 blocks with six bridge decks. Alpine tiles stay packed at 16×16 | **Active** via `just ship-inspect` for Skybattle and `just ship-inspect --scene super-cannon` for siege. Check the visual scale with the [concept art to 3D skill](../../.agents/skills/concept-art-to-3d/SKILL.md). |
-| Leviathan mouth centers, near hub, upper bridge pane and long load stay within 20 pixels per axis of the painted stations. Both load centers remain visible past the gear | **Active** via `check_framing` in `just ship-inspect --scene super-cannon`. Camera rays ignore each load’s own hoist, smoke and scenery. |
+| Leviathan mouth centers, near hub, upper bridge pane, mast, forward secondary turret and both loads stay within 20 pixels per axis of the painted stations. Both load centers and samples 0.55 blocks below them remain visible past the gear | **Active** via `check_framing` in `just ship-inspect --scene super-cannon`. Camera rays ignore each load’s own hoist, smoke and scenery. |
 | The crane posts and lifting assemblies have continuous bounding boxes back to the girders | **Active** via `Ship.check_hoists` during siege generation and `just ship-inspect --scene super-cannon` on the saved scene. This checks separation in the static pose. |
 | The Leviathan triple mount has three evenly spaced, level and parallel bore centerlines with aligned muzzle faces | **Active:** `battery_axes` in `scripts/cinematic_ships.py` checks the cradle and modeled sleeves during `just render-blender --scene super-cannon` |
 | Skyship rotor discs clear the gears, both struts avoid all four blade planes and siege gantry supports clear the gears and ammunition | **Active:** `Ship.check_clearance` in `scripts/cinematic_ships.py` during `just render-blender --scene skybattle` and `--scene super-cannon` |

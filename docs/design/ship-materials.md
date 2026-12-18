@@ -15,6 +15,10 @@ At 6× follow the material across a joint. At 10× compare matching faces with t
 
 Run `just ship-inspect` and open `.agent-tmp/ship-audit/skybattle-materials.html` to compare packed base tiles at 10×. For Leviathan use `just ship-inspect --scene super-cannon` and `super-cannon-materials.html` in the same folder. Each sheet shows the linked ship and terrain PNGs before emission, lighting and grading. Compare Recoil gold with Gantry brass and Breech gold with Gear brass. The honey color comes from a procedural field, so use L13–L16 in the paired viewer.
 
+Below the tiles, the inspection table pairs the proposed material with the first ship polygon under each marker. The last column counts materials across a 9 × 9 patch centered there. Each ray passes through a pixel center on the 1344 × 756 comparison grid. This samples the saved flagship geometry, including glass. It omits fog, effects, other ships and light transport. An empty hit on a shield or exhaust marker is expected.
+
+**Leviathan examples.** L16 at (842,381) hit the new bronze shoe. Moving three pixels up and one right locates the gold retaining rail at (843,378). L35 and L38 are tentative brass interpretations. The model uses the brighter Recoil gold tile on both bodies, iron slings and bronze caps. Compare those bodies with the more muted Gantry brass cases on the L39 rack before deriving any inventory or recipe.
+
 ## Skybattle stern and deck
 
 | ID | Material target | Confidence | Evidence and comparison |

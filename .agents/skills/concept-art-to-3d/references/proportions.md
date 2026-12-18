@@ -80,3 +80,9 @@ If the bow and stern drift in opposite vertical directions while a pivot already
 After moving a drive assembly, transform its braces into each rotor frame. Check the full blade thickness along the shaft in addition to the swept radius across the hull. A clear gear can coexist with a brace through the propeller. Move a brace into the disc in a disposable copy to test the check.
 
 For a volley, mark launch, mid-flight, head and contact separately. A path can match its endpoints and hide another projectile in the middle. Compare the trail thickness near the source and in the foreground. Verify each contact against the refitted field and inspect the beam crossing and lower edge at 10×.
+
+### Separate overlapping assemblies
+
+Trace the gaps as well as the solids. For a tower behind a crane, mark the tower tip, yard ends, two hanging loads and the highest wheel tooth on one grid. Record which line passes in front of which. Check the clear strip between the bottom of the small load and the wheel at full size and at 10×. A ray to the load center can pass while the lower half is still behind a tooth.
+
+If a load vanishes when moved toward its target, vary the height of the carrying beam and the lengths of the individual falls together. Preserve the position of the other load and reconnect every brace, lock and chain. Check the new skyline, then follow the load path back to the deck in an orthographic view. On a mast, move the footing and stay ends together. Compare the illuminated lookout panes with the darker truss openings to distinguish glass from gaps.
