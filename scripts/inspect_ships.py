@@ -112,6 +112,42 @@ def hull_stations(parts, directory, name):
                              min(v.z for v in vertices), max(v.z for v in vertices)))
 
 
+def check_sky_mount(scene, parts):
+    """Lock the three independent landmarks to the painted shot at the review pose."""
+    for name, x, y in (("End bell.003", 320, 402), ("Pin head", 475, 387), ("Terminal", 697, 295)):
+        obj = bpy.data.objects[name]
+        u, v, depth = world_to_camera_view(scene, scene.camera, obj.matrix_world.translation)
+        point = round(1344*u), round(756*(1-v))
+        print(f"{name} projects to {point}")
+        if depth <= 0 or max(abs(point[0]-x), abs(point[1]-y)) > 10:
+            raise ValueError(f"Recheck {name} against painted station {(x, y)}")
+    collar = bpy.data.objects["Terminal"]
+    seal = bpy.data.objects["Terminal seal"]
+    if ((collar.matrix_world @ Vector((.5, 0, 0))) -
+            (seal.matrix_world @ Vector((-.5, 0, 0)))).length > .05:
+        raise ValueError("Terminal collar and seal must meet at the beam origin")
+    gun = bpy.data.objects["Linear accelerator"]
+    for label in ("Pivot shaft", "Bearing", "Pin head"):
+        matches = [p for p in parts if p.name.split(".")[0] == label]
+        if len(matches) != (1 if label == "Pin head" else 2):
+            raise ValueError(f"Check the number of {label} parts")
+        for p in matches:
+            delta = p.matrix_world.translation - gun.matrix_world.translation
+            if abs(delta.x) + abs(delta.z) > .001:
+                raise ValueError(f"{p.name} misses the elevation axis")
+    braces = [p for p in parts if p.name.split(".")[0] == "Diagonal cheek"]
+    if len(braces) != 4:
+        raise ValueError("Both diagonal braces need a solid web and a cap")
+    for brace in braces:
+        axis = brace.matrix_world.to_3x3() @ Vector((0, 0, 1))
+        if abs(axis.x) < 1 or abs(axis.z) < 1 or axis.x * brace.location.x < 0:
+            raise ValueError(f"Check the diagonal from the post to the foot of {brace.name}")
+    field = bpy.data.objects["Hex field"]
+    if field.modifiers or not field.data.polygons or any(
+            max(map(abs, face.normal)) < .99999 for face in field.data.polygons):
+        raise ValueError("Keep square steps on the shield lattice")
+
+
 def inspect_scene(name, camera):
     bpy.ops.wm.open_mainfile(filepath=str(ROOT / "studio" / f"{name}.blend"))
     bpy.context.view_layer.update()
@@ -134,6 +170,7 @@ def inspect_scene(name, camera):
     check_profiles(parts, sky)
     ship.check_clearance(sky)
     if sky:
+        check_sky_mount(scene, parts)
         guns = [p for p in parts if p.name.split(".")[0] == "Chase gun"]
         if len(guns) != 8:
             raise ValueError("Expected eight chase guns")

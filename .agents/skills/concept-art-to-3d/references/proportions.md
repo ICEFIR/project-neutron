@@ -10,7 +10,7 @@ Work from an unmarked source and an ungraded candidate with a fixed aspect ratio
 4. Compare model-space length, maximum transverse width and height on one scale in plan, side and end views. Sample width and depth at the ends, 25%, 50%, 75% and every major transition. Check the shape between the stations. Note the first and last full-width bay. Compare the center of the deepest region against the main load.
 5. A single perspective view rarely determines beam. Fit a narrower and a wider blockout with the same camera and compare the visible deck strip, front face, far rail and overlaps. If both work, report the alternatives and the physical constraint used to choose one. Use another reference if available. Leave the dimension uncertain if the evidence cannot distinguish them.
 
-Measure at least one internal interval independently of overall span. For example, Skybattle fills about 52% of both frames while its stern post to rear pilot interval contracts from 240 to 197 horizontal pixels. Record which end moved and test the camera before stretching the mesh. For repeated parts, identify the bank, position along the bank and visible face before setting the marker. A near stack paired with a far stack can resemble a good match even at high magnification.
+Measure at least one internal interval independently of overall span. For example, the initial Skybattle hull filled about 52% of both frames while its stern post to rear pilot interval contracted from 240 to 197 horizontal pixels. Record which end moved and test the camera before stretching the mesh. For repeated parts, identify the bank, position along the bank and visible face before setting the marker. A near stack paired with a far stack can resemble a good match even at high magnification.
 
 ## 2. Compare before refining
 
@@ -48,3 +48,9 @@ Make a separate pass that ignores part names and color. For each prominent conto
 For each repeated family, record a small profile sketch or ordered face list, pitch, number of repeats and treatment at both ends. Check the first, middle and last instance at native size and enlarged. Trace contrasting lines through the gaps. Note whether each line sits on a face, crosses it, disappears behind another part or belongs to a reflection. Mark **Partial** if the mass matches but an identifying slope or stripe is lost. Keep an explicit exception for every intentional departure from the broad style. Test the check by substituting the wrong profile in a scratch copy.
 
 For example, S47 has a broad top, a diagonal shoulder, a vertical side and a lower diagonal. S48 follows those planes in red. S49 runs longitudinally on two visible levels and disappears under the gold. Compare the lit and shaded sides of the bevel. A square-only check would approve the very error this pass should catch.
+
+## Check joints and effects at two scales
+
+For a pivoted assembly, mark the two ends and pivot independently. Log each signed error in the same frame. A correct total length can hide a misplaced pivot. Check the base footprint, diagonal shoulder, square foot, inset and exposed deck around it. Trace each pipe through bends, unions and supports. Record when a clamp, shadow or reflection hides the joint. Recheck the physical connection in the model even when the projected error is small.
+
+For a translucent field, separate the dome silhouette, cell size, edge steps and impact marks. Compare the pitch near the crown and the limb. Inspect the near and far surfaces separately for doubled lines, then check the combined result at delivery size. When moving the dome, reproject all contacts and test coverage again.

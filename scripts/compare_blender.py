@@ -11,7 +11,10 @@ OUT = ROOT / ".agent-tmp/blender-detail"
 # 16:9 aspect ratio with the source frames. Recalibrate after camera changes.
 SHOTS = {
     "skybattle": ("banner-skybattle", [
-        ("Breech, copper bus bars and feed", (307, 493, 287), (303, 505, 275)),
+        ("Breech, copper bus bars and feed", (314, 521, 286), (314, 521, 286)),
+        ("Diagonal cheeks and header", (357, 570, 168), (357, 570, 168)),
+        ("Return bends and straps", (293, 452, 146), (293, 452, 146)),
+        ("Stepped shield cells", (209, 323, 164), (209, 323, 164)),
         ("Windings and beam origin", (458, 401, 236), (454, 405, 236)),
         ("Gears, casing and propellers", (393, 771, 276), (420, 719, 292)),
         ("Winch, exhaust and transom", (149, 706, 263), (179, 686, 283)),

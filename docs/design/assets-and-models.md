@@ -95,7 +95,7 @@ Generate a still with `just render-blender --scene skybattle --samples 112`. Sub
 ### Close-up review
 
 1. Run `just render-blender --scene super-cannon --preview --width 1152 --height 648 --samples 10` for a scratch render. Substitute `skybattle` for the other ship. Preview mode writes to `.agent-tmp/blender-preview/` and excludes `--save-blend`.
-2. Run `just compare-blender --scene super-cannon --render-dir .agent-tmp/blender-preview` with Pillow installed. Open the paired panels in `.agent-tmp/blender-detail/`. Each scene has six pairs, with separate crop centers for the painting and camera. Update the regions in `scripts/compare_blender.py` if the composition changes.
+2. Run `just compare-blender --scene super-cannon --render-dir .agent-tmp/blender-preview` with Pillow installed. Open the paired panels in `.agent-tmp/blender-detail/`. Skybattle has nine pairs and the siege has six, with separate crop centers for the painting and camera. Update the regions in `scripts/compare_blender.py` if the composition changes.
 3. Check the [mechanical audit](ship-anatomy.md#mechanical-audit) in orthographic views before accepting a close match in perspective. Run `just compare-blender` after rendering Skybattle. All three comparison commands default to Skybattle. Select Leviathan separately with `--scene super-cannon`.
 
 ## Generated In-Game Resources & Blockbench Mockups

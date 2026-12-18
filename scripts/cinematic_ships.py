@@ -10,6 +10,9 @@ import render_blender as art
 
 
 ACCELERATOR_LENGTH = 24
+FIELD_PITCH = 1.78
+MOUNT_X = -2.75
+PIVOT_Z = 7.69
 GANTRY_X = 19
 
 
@@ -458,98 +461,147 @@ def build_skyship(ship):
             tube.rotation_euler = Vector((1, 0, .078)).to_track_quat("Z", "Y").to_euler()
     for x in (8, 14, 20):
         ship.box("Magazine hatch", (x, .42, 3.25), (2.73, 1.11, .46), "crate")
-    ship.box("Header valve", (1.52, -4.64, 3.82), (.24, .26, .64), "bronze")
-    ship.box("Valve handle", (1.52, -4.64, 4.14), (.62, .37, .15), "gold")
-    ship.box("Header seat", (3, -4.27, 2.48), (3.33, .6, .58), "bronze")
     for x in range(-6, 22, 3):
         ship.box("Deck fascia", (x, -4.08, 3.04), (2.96, .3, .32), "spruce")
         ship.box("Deck beading", (x, -4.18, 3.23), (2.96, .15, .11), "brass")
-    ship.box("Steam header", (3, -4.64, 3.35), (3.14, .42, .42), "copper")
-    for dx in (-1.48, 1.48):
-        ship.box("Steam elbow", (3 + dx, -4.64, 2.74), (.37, .37, 1.51), "copper")
-        ship.box("Steam fitting", (3 + dx, -4.64, 2.06), (.42, .39, .23), "brass")
-        ship.box("Pipe cuff", (3+dx, -4.65, 3.34), (.48, .53, .52), "gold")
-    ship.box("Bed bolster", (-4, 0, 4.29), (7.46, 6.22, .16), "iron")
+    # S22. The two feed necks pass above the gears before dropping outboard of the teeth.
+    for x in (-2.62, .7):
+        ship.box("Header seat", (x, -4.12, 3.57), (.81, .64, .74), "iron")
+        ship.box("Steam fitting", (x, -4.7, 3.68), (.46, 1.08, .46), "gold")
+        ship.box("Steam elbow", (x, -5.2, 3.21), (.38, .39, 1.39), "red")
+        ship.box("Pipe cuff", (x, -5.2, 2.87), (.52, .54, .5), "bronze")
+        ship.box("Valve riser", (x, -5.2, 3.87), (.26, .27, .55), "gold")
+        ship.box("Header valve", (x, -5.2, 4.09), (.54, .43, .4), "brass")
+        ship.box("Valve handle", (x, -5.2, 4.36), (.68, .25, .14), "gold")
+        ship.box("Union port", (x, -5.44, 4.09), (.23, .09, .23), "iron")
+        ship.box("Valve collar", (x, -5.2, 3.59), (.47, .5, .16), "bronze")
+        ship.box("Valve spindle", (x, -5.51, 4.09), (.13, .1, .13), "gold")
+        ship.box("Bypass drop", (x, -5.33, 3.78), (.16, .17, .59), "gold")
+    ship.box("Header bypass", (-.96, -5.33, 3.54), (3.36, .16, .17), "gold")
+    for x in (-1.9, -.02):
+        ship.box("Bypass saddle", (x, -5.31, 3.29), (.17, .19, .7), "bronze")
+        ship.box("Saddle bolt", (x, -5.44, 3.52), (.13, .1, .13), "iron")
+    ship.box("Steam header", (-.96, -5.2, 2.87), (3.32, .42, .42), "red")
+    ship.box("Header highlight", (-.96, -5.39, 3.02), (3.2, .075, .085), "copper")
+    for x in (-2.19, .27):
+        ship.box("Union band", (x, -5.2, 2.87), (.14, .5, .5), "gold")
     for i in range(4):
         x = -7.02+i*1.98
         for z in (3.33, 3.8):
             ship.box("Walkway rail", (x, -4.09, z), (1.99, .13, .14), "gunmetal")
         ship.box("Walkway brass", (x-.91, -4.09, 3.57), (.21, .29, 1.08), "bronze")
+    build_cradle(ship)
+    return build_accelerator(ship)
+
+
+def build_cradle(ship):
+    # Author the plinth relative to the deck datum. Keep the pivot coaxial with the gun.
+    bed = group("Accelerator cradle", ship.root, (MOUNT_X, 0, 3))
+    bed.scale.z = (PIVOT_Z - 3) / (8.45 - 3)
+
+    def block(name, center, size, finish):
+        x, y, z = center
+        ship.box(name, (x+4, y, z-3), size, finish, bed)
+
+    block("Bed bolster", (-4, 0, 4.29), (7.46, 6.22, .16), "iron")
     for i in range(8):
         x = -7.36 + .96*i
         for j in range(7):
-            ship.box("Bed paving", (x, (j-3)*.94, 4.48), (.955, .935, .24), "gunmetal")
-        ship.box("Bed skirt", (x, -3.23, 4.09), (.95, .32, .58), "red")
-        ship.box("Plinth nosing", (-7.73, (i-3.5)*.82, 4.09), (.26, .81, .58),
-                 "red" if i % 3 else "gunmetal")
+            block("Bed paving", (x, (j-3)*.94, 4.48), (.955, .935, .24), "gunmetal")
+        block("Bed skirt", (x, -3.23, 4.09), (.95, .32, .58), "red")
+        block("Plinth nosing", (-7.73, (i-3.5)*.82, 4.09), (.26, .81, .58),
+              "red" if i % 3 else "gunmetal")
     for x in (-7.39, -6.43, -5.47):
         for y in (-2.74, 2.74):
-            ship.box("Bed corner", (x, y, 4.82), (.94, .83, .46), "red")
-            ship.box("Corner shoe", (x, y, 5.08), (.96, .86, .12), "gunmetal")
+            block("Bed corner", (x, y, 4.82), (.94, .83, .46), "red")
+            block("Corner shoe", (x, y, 5.08), (.96, .86, .12), "gunmetal")
     for y in (-1.58, 1.58):
-        ship.box("Recoil runner", (-5.61, y, 4.86), (4.17, .54, .52), "gunmetal")
-        ship.box("Runner lip", (-5.61, y, 5.15), (4.21, .57, .09), "bronze")
+        block("Recoil runner", (-5.61, y, 4.86), (4.17, .54, .52), "gunmetal")
+        block("Runner lip", (-5.61, y, 5.15), (4.21, .57, .09), "bronze")
     for x in (-4.64, -3.36):
-        ship.box("Feed", (x, -2.8, 5.5), (.25, .26, 3.66), "iron")
+        block("Feed", (x, -2.8, 5.5), (.25, .26, 3.66), "iron")
     for y in (-2.54, 2.54):
         for x in (-5.2, -2.8):
-            ship.spar("Brace", (x, y, 4), (-4, y, 7.91), .39, "andesite")
-        ship.box("Pivot shaft", (-4, y*.79, 8.45), (.64, 1.65, .64), "iron")
-        ship.box("Bearing", (-4, y, 8.45), (1.4, .55, 1.4), "brass")
-        ship.box("Bearing cap", (-4, 1.12 * y, 8.45), (.91, .21, .91), "iron")
-    ship.box("Feed housing", (-4, -2.94, 5.86), (1.6, .33, 3.96), "iron")
+            ship.spar("Brace", (x+4, y, 1), (0, y, 4.91), .39, "andesite", bed)
+        block("Pivot shaft", (-4, y*.79, 8.45), (.64, 1.65, .64), "iron")
+        block("Bearing", (-4, y, 8.45), (1.4, .55, 1.4), "brass")
+        block("Bearing cap", (-4, 1.12 * y, 8.45), (.91, .21, .91), "iron")
+    block("Feed housing", (-4, -2.94, 5.86), (1.6, .33, 3.96), "iron")
     for dx in (-.69, .69):
-        ship.box("Feed runner", (-4 + dx, -3.15, 6.11), (.2, .18, 3.53), "bronze")
+        block("Feed runner", (-4 + dx, -3.15, 6.11), (.2, .18, 3.53), "bronze")
     for i in range(8):
-        ship.box("Feed link", (-4, -3.15, 4.85 + i * .37), (1, .14, .09), "bronze")
+        block("Feed link", (-4, -3.15, 4.85 + i * .37), (1, .14, .09), "bronze")
     for y in (-2.23, 2.23):
         for x in (-7, -6.03, -5.06):
-            ship.box("Slide keeper", (x, y, 5.05), (.92, .61, .88), "gunmetal")
+            block("Slide keeper", (x, y, 5.05), (.92, .61, .88), "gunmetal")
     for x in (-4.22, -3.78):
-        ship.box("Pressure gauge", (x, -3.25, 6.17), (.064, .07, 2.78), "gauge")
+        block("Pressure gauge", (x, -3.25, 6.17), (.064, .07, 2.78), "gauge")
+    # Chunky base blocks terminate in a broad diagonal cut, with a second inset face.
     for sign in (-1, 1):
-        for i in range(8):
-            x = -4 + sign*(.95 + i*.23)
-            h = 3.09-i*.32
-            ship.box("Cheek", (x, -2.82, 4.59+h/2), (.24, .48, h), "gunmetal")
-            ship.box("Cheek edging", (x, -3.05, 4.55+h), (.25, .14, .19), "pewter")
-        x = -4 + sign*1.75
-        ship.box("Cheek inset", (x, -3.13, 4.94), (1.57, .18, .7), "bronze")
-        ship.box("Cheek enamel", (x, -3.24, 4.94), (1.31, .06, .46), "red")
+        x = -4 + sign*1.7
+        block("Cheek foot", (x, -2.91, 5.07), (1.76, .74, 1.04), "gunmetal")
+        block("Cheek inset", (x, -3.31, 5.05), (1.57, .18, .81), "bronze")
+        block("Cheek enamel", (x, -3.41, 5.05), (1.33, .06, .52), "red")
+        block("Cheek piping", (x, -3.46, 5.28), (1.29, .075, .09), "gold")
+        for i in range(3):
+            h = 2.46 - i*.56
+            block("Cheek", (-4+sign*(1.08+i*.48), -2.92, 4.59+h/2), (.5, .64, h), "iron")
+        for y, width, finish in ((-3.08, .54, "gunmetal"), (-3.37, .15, "pewter")):
+            ship.spar("Diagonal cheek", (sign*.86, y, 4.29), (sign*2.43, y, 2.5),
+                      width, finish, bed)
+        for i in range(6):
+            # Square treads cover the outside of a continuous load-bearing diagonal.
+            block("Cheek tread", (-4+sign*(.96+i*.27), -3.16, 7.41-i*.31),
+                  (.29, .43, .4), "gunmetal" if i % 2 else "iron")
+        block("Cheek end", (-4+sign*2.46, -3.09, 5.25), (.42, .76, 1.36), "gunmetal")
+        block("Instrument border", (-4+sign*.84, -3.39, 6.14), (.15, .15, 3.41), "bronze")
+    for i in range(6):
+        block("Instrument tick", (-4, -3.31, 5.04+i*.43), (.77, .09, .09), "gunmetal")
     for i in range(5):
-        ship.box("Bed tie", (-7.56+i*1.76, -3.429, 4.14), (.16, .09, .52), "bronze")
+        block("Bed tie", (-7.56+i*1.76, -3.429, 4.14), (.16, .09, .52), "bronze")
+    block("Bed flashing", (-4, -3.45, 4.42), (7.51, .28, .16), "pewter")
     for x in (-6.7, -4, -1.3):
-        ship.box("Bed foot", (x, -3.26, 3.48), (1.62, .57, .83), "red")
-        ship.box("Foot key", (x, -3.58, 3.48), (1.32, .12, .49), "bronze")
-    ship.box("Bed trim", (-4, -3.16, 3.62), (7.19, .42, .66), "red")
-    ship.box("Bearing block", (-4, -3.19, 8.45), (1.52, .38, 1.26), "iron")
-    ship.box("Bearing pin", (-4, -3.46, 8.45), (1.18, .25, 1.13), "bronze")
-    ship.box("Pin recess", (-4, -3.61, 8.45), (.88, .09, .87), "iron")
-    ship.box("Pin head", (-4, -3.69, 8.45), (.54, .12, .56), "gold")
-    ship.box("Key slot", (-4, -3.76, 8.45), (.12, .05, .31), "bronze")
-    ship.box("Foundation", (-4, 0, 3.64), (7.25, 6.2, 1.28), "iron")
+        block("Bed foot", (x, -3.26, 3.48), (1.62, .57, .83), "red")
+        block("Foot key", (x, -3.58, 3.48), (1.32, .12, .49), "bronze")
+    block("Bed trim", (-4, -3.16, 3.62), (7.19, .42, .66), "red")
+    block("Bearing block", (-4, -3.19, 8.45), (1.52, .38, 1.26), "iron")
+    block("Bearing pin", (-4, -3.46, 8.45), (1.18, .25, 1.13), "bronze")
+    block("Pin recess", (-4, -3.61, 8.45), (.88, .09, .87), "iron")
+    block("Pin head", (-4, -3.69, 8.45), (.54, .12, .56), "gold")
+    block("Key slot", (-4, -3.76, 8.45), (.12, .05, .31), "bronze")
+    block("Foundation", (-4, 0, 3.64), (7.25, 6.2, 1.28), "iron")
     for y in (-1.86, 1.86):
-        ship.box("Recoil slide", (-4, y, 6), (2.54, 1, 4), "copper")
+        block("Recoil slide", (-4, y, 6), (2.54, 1, 4), "copper")
         for dx in (-.78, .78):
-            ship.box("Guide", (-4 + dx, y * 1.3, 6), (.23, .24, 4.2), "brass")
-    gun = group("Linear accelerator", ship.root, (-4, 0, 8.45))
+            block("Guide", (-4 + dx, y * 1.3, 6), (.23, .24, 4.2), "brass")
+
+
+def build_accelerator(ship):
+    gun = group("Linear accelerator", ship.root, (MOUNT_X, 0, PIVOT_Z))
     for side in (-1, 1):
         ship.box("Breech rail", (-2.32, side * 1.8, .24), (4.74, .34, .95), "andesite", gun)
         for x in (-4, -3, -2, -1):
             ship.box("Breech latch", (x, side * 2.01, .24), (.39, .18, .48), "brass", gun)
-        ship.box("Rail filament", (-2.32, side*2.12, .23), (4.7, .08, .09), "coolant", gun)
-        ship.box("Crown return", (-2.18, side*.49, 2.35), (5.51, .15, .15), "wire", gun)
-        ship.box("Crown elbow", (-4.87, side*.49, 1.9), (.19, .19, 1.12), "wire", gun)
-        ship.box("Bus bar", (-1.9, side * .59, 1.8), (4.72, .24, .24), "copper", gun)
-    for x in (-4.85, .46):
-        ship.box("Crown bridge", (x, 0, 2.35), (.19, 1.17, .2), "wire", gun)
+        for x, length in ((-3.51, 1.52), (-1.27, 1.99)):
+            ship.box("Rail filament", (x, side*2.05, .23), (length, .08, .09), "coolant", gun)
+        for x in (-3.87, -1.28):
+            ship.box("Rail clamp", (x, side*2.08, .16), (.14, .18, .84), "bronze", gun)
+        y = side*.62
+        ship.box("Crown return", (-2.27, y, 2.55), (4.84, .18, .18), "wire", gun)
+        for x, direction in ((-4.67, -1), (.13, 1)):
+            ship.spar("Crown bend", (x, y, 2.55), (x+direction*.38, y, 2.18), .19, "red", gun)
+            ship.box("Crown elbow", (x+direction*.38, y, 1.78), (.19, .19, .91), "wire", gun)
+        ship.box("Bus bar", (-2, y, 1.82), (4.89, .24, .24), "copper", gun)
     for i in range(4):
-        x = -3.93 + i * 1.1
-        ship.box("Junction", (x, 0, 2.08), (.64, 1.27, .64), "iron", gun)
-        ship.box("Junction strap", (x, 0, 2.44), (.28, 1.37, .22), "brass", gun)
+        x = -3.48 + i*.99
+        ship.box("Junction", (x, 0, 2.23), (.58, 1.5, .85), "gunmetal", gun)
+        ship.box("Junction strap", (x, 0, 2.63), (.28, 1.66, .19), "gold", gun)
+        ship.box("Junction ferrule", (x, -.78, 2.42), (.28, .18, .49), "gold", gun)
+    ship.box("Crown sill", (-1.98, -.78, 2.1), (3.72, .3, .2), "gunmetal", gun)
+    ship.box("Brass bypass", (-1.98, -.8, 2.39), (3.61, .15, .17), "bronze", gun)
     for x in (-4.52, -2.52, .03):
         for side in (-1, 1):
-            ship.box("Breech band", (x, side * 1.99, .2), (.52, .33, 1.07), "brass", gun)
+            ship.box("Breech band", (x, side * 1.99, .2), (.52, .33, 1.07), "gunmetal", gun)
     ship.axle("Breech", -2, 0, 0, 1.84, 5, "iron", gun, outline=CHAMFERED)
     ship.axle("Tube", ACCELERATOR_LENGTH / 2 + .25, 0, 0, 1.4, ACCELERATOR_LENGTH + .5, "iron", gun, outline=CHAMFERED)
     for x in (-4.5, -2.5, 0, *range(2, ACCELERATOR_LENGTH + 1, 2)):
@@ -583,10 +635,18 @@ def build_skyship(ship):
             ship.box("Shoulder channel", (x, side*offset, offset), (length, .33, .14), "iron", gun, tilt)
             ship.box("Shoulder filament", (x, side*(offset+.06), offset+.06),
                      (length, .1, .075), "coolant", gun, tilt)
-    for x, radius, finish in ((-4.9, 1.6, "iron"), (-5.1, 1.25, "andesite"), (-5.3, .84, "iron"), (-5.5, .25, "pilot")):
+    for x, radius, finish in ((-4.9, 1.74, "iron"), (-5.1, 1.43, "andesite"), (-5.3, 1.06, "iron"), (-5.5, .21, "pilot")):
         ship.axle("End bell", x, 0, 0, radius, .33, finish, gun)
     ship.axle("Terminal", 24.43, 0, 0, 1.8, .19, "gold", gun, outline=CHAMFERED)
     ship.axle("Terminal seal", 24.54, 0, 0, 1.54, .1, "coolant", gun, outline=CHAMFERED)
+    # Lengthen the receiver behind the pivot and close up the twelve field bays.
+    receiver = group("Receiver", gun)
+    receiver.scale.x = 1.15
+    barrel = group("Field bays", gun)
+    barrel.scale.x = FIELD_PITCH / 2
+    for part in list(gun.children):
+        if part.type == "MESH":
+            part.parent = receiver if part.location.x < 0 else barrel
     return gun
 
 
@@ -1008,11 +1068,29 @@ def pixel_ring(name, center, axis, radius, pitch, mat):
                 art.add_box(name, center+offset, Vector((pitch*.98,)*3), mat, orientation.to_euler())
 
 
+def stepped_field(center, radius, material):
+    # Sample the shared sides of the geodesic cells once, then cull buried voxel faces.
+    sphere = bmesh.new()
+    bmesh.ops.create_icosphere(sphere, subdivisions=5, radius=1)
+    cells = art.VoxelGrid()
+    pitch = .102
+    for edge in sphere.edges:
+        a, b = (face.calc_center_median().normalized() for face in edge.link_faces)
+        steps = math.ceil((b-a).length * radius * 3 / pitch)
+        for i in range(steps+1):
+            point = a.lerp(b, i/steps).normalized() * (radius/pitch)
+            cells.set(*(math.floor(c) for c in point), "grid")
+    sphere.free()
+    cells.build_object("Hex field", {"grid": material}, Matrix.Translation(center), pitch)
+
+
 def sky_fire(gun, mats):
     target = Vector((79, -3, 15.3))
     axis = (target - gun.location).normalized()
     gun.rotation_euler = axis.to_track_quat("X", "Z").to_euler()
-    muzzle = gun.location + axis * (ACCELERATOR_LENGTH + .55)
+    bpy.context.view_layer.update()
+    seal, = (p for p in gun.children_recursive if p.name == "Terminal seal")
+    muzzle = seal.matrix_world @ Vector((.5, 0, 0))
     art.add_beam_cylinder("Arc", muzzle, target, .39, mats["plasma_core"])
     art.add_beam_cylinder("Corona", muzzle, target, .74, mats["shock"])
     for i in (-1, 1):
@@ -1022,14 +1100,13 @@ def sky_fire(gun, mats):
         point = muzzle + axis*dist
         art.add_mach_shock_ring("Wave", point, axis, radius - 1.3, radius, mats["shock"])
         pixel_ring("Wavelet", point, axis, radius, .25, mats["pilot"])
-    center = Vector((6.3, 1, -7.9))
+    center = Vector((6.3, 4, -11.8))
     # Fit the full vessel after the accelerator is aimed, including the fittings.
-    bpy.context.view_layer.update()
     hull_radius = max(((part.matrix_world @ vertex.co) - center).length
                       for part in gun.parent.children_recursive if part.type == "MESH"
                       for vertex in part.data.vertices)
     radius = hull_radius + .45
-    field = art.make_translucent_energy_material("Dome", (.16, .78, 1), 2.5, .002, .56)
+    field = art.make_translucent_energy_material("Dome", (.16, .78, 1), 3.8, .008, .72)
     # Restrict radiance to grazing angles so the deck stays legible through the field.
     tree = field.node_tree
     falloff = next(node for node in tree.nodes if node.type == "MAP_RANGE")
@@ -1040,12 +1117,8 @@ def sky_fire(gun, mats):
     dome.data.materials.append(field)
     for polygon in dome.data.polygons:
         polygon.use_smooth = True
-    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=4, radius=radius, location=center)
-    wire = bpy.context.active_object
-    wire.name = "Hex field"
-    art.build_hex_mesh(wire, radius, .066)
-    grid = art.make_translucent_energy_material("Grid", (.2, .9, 1), 3.1, .003, .63)
-    # Use the sphere normal even on the bevels of the wire mesh.
+    grid = art.make_translucent_energy_material("Grid", (.2, .9, 1), 2.8, .001, .31)
+    # Use the sphere normal on all six voxel faces.
     tree = grid.node_tree
     geometry = tree.nodes.new("ShaderNodeNewGeometry")
     radial = tree.nodes.new("ShaderNodeVectorMath")
@@ -1063,11 +1136,17 @@ def sky_fire(gun, mats):
     falloff.inputs["From Min"].default_value = .74
     falloff.inputs["From Max"].default_value = .05
     # Suppress the second lattice seen through the rear hemisphere.
-    absolute = tree.nodes.new("ShaderNodeMath")
-    absolute.operation = "ABSOLUTE"
-    tree.links.new(facing.outputs["Value"], absolute.inputs[0])
-    tree.links.new(absolute.outputs[0], falloff.inputs["Value"])
-    wire.data.materials.append(grid)
+    tree.links.new(facing.outputs["Value"], falloff.inputs["Value"])
+    visible = tree.nodes.new("ShaderNodeMath")
+    visible.operation = "GREATER_THAN"
+    visible.inputs[1].default_value = 0
+    tree.links.new(facing.outputs["Value"], visible.inputs[0])
+    fade = tree.nodes.new("ShaderNodeMath")
+    fade.operation = "MULTIPLY"
+    fade.inputs[1].default_value = falloff.inputs["To Max"].default_value
+    tree.links.new(visible.outputs[0], fade.inputs[0])
+    tree.links.new(fade.outputs[0], falloff.inputs["To Max"])
+    stepped_field(center, radius, grid)
     randomizer = random.Random(199)
     for i in range(246):
         direction = Vector((randomizer.uniform(-1, 1), randomizer.uniform(-1, 1), randomizer.uniform(-1, 1))).normalized()
@@ -1088,12 +1167,16 @@ def sky_fire(gun, mats):
     rng = random.Random(61)
     flecks = random.Random(982)
     # Stagger the salvo. Only missiles that reach the dome produce a ripple.
-    echo = Vector((-.32, -1, .524)).normalized()
+    echo = Vector((-.30, -1, .59)).normalized()
     for r in (1.04, 1.56):
         pixel_ring("Fading echo", center+echo*radius, echo, r, .14, mats["coolant"])
     for i, last in enumerate((101, 91, 106, 82, 72, 66, 106, 83, 73, 106, 87, 106)):
         high = i < 6
-        if high:
+        if i == 2:
+            direction = Vector((-.06, -.49, 1)).normalized()
+        elif i == 11:
+            direction = Vector((-.49, -1, .49)).normalized()
+        elif high:
             direction = Vector((-.59 + i * .2, -.32 + .065 * (i % 2), 1)).normalized()
         else:
             direction = Vector((.61 - (i - 6) * .238, -1, .88 - (i - 6) * .097)).normalized()
@@ -1334,6 +1417,7 @@ def render_ship(shot, args, output_dir):
         art.add_point_light("Engine glint", Vector((-6, -17, 5)), 3600, (1, .78, .56), 5)
         art.add_point_light("Deck lantern fill", Vector((-12, -7, 7)), 960, (1, .86, .68), 4.2)
         art.add_point_light("Breech glint", Vector((-10, -7, 12)), 2700, (1, .84, .65), 4)
+        art.add_point_light("Valve glint", Vector((-5, -9, 6)), 2650, (1, .77, .52), 3)
         bpy.data.objects["SunsetKeySun"].data.energy = 7.8
         world = scene.world.node_tree
         # Keep the solar core compact so the distant fleet reads against amber sky.

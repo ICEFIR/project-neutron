@@ -52,13 +52,13 @@ Both scenes use original 16×16 textures on a culled valley mesh. A close camera
 
 **Width test.** Project the saved Citadel vertices about local Y = 0.5 with transverse scales 7/9, 1 and 11/9 through the unchanged camera. Fill all projected faces and measure the union on the painting grid after rounding vertices to pixels. These hypothetical widths give horizontal spans of 689, 697 and 703 pixels. Their vertical spans at x = 280 are 197, 208 and 216 pixels, including deck and far side. These are isolated silhouettes. The visible plating above includes trim and occlusion. Keep nine blocks provisional. The shallow change in projected length cannot identify the correct beam.
 
-**Aft deck.** The horizontal interval from S03 to S43 is 240 pixels in the painting and 197 in the render, about 18% shorter. The projected gun axis from S43 to S50 measures about 392 versus 405 pixels. Check the camera and aft taper before lengthening the whole ship. Try moving the stern post and service banks aft relative to the gun, then retest the keel outline and propeller position. The near stack at 309,440 is a different outlet from the marked far stack.
+**Aft deck.** The horizontal interval from S03 to S43 measures 240 pixels in the painting and 206 in the render, up from 197. Moving the stern post back one block by itself would put it about 0.44 blocks beyond the previous dome. Recheck the shield after any taper changes. The tall near stack at 309,440 is a different outlet from the marked far stack.
 
-**Skybattle group verdict — partial.** The hull span agrees, yet the stern and bow both sit farther right. The aft gun face almost shares its painted position, squeezing the chimney bay. The two rows of flues and the aisle between them are clear from above. In the shot the forward outlet nearly touches the breech silhouette. The red footing, inset pivot and thinner gauges restore the dark triangular mount, but it has cleaner seams and less mottled metal than the painting.
+**Skybattle group verdict — partial.** The hull span agrees, yet the stern and bow both sit farther right. The aft gun face almost shares its painted position, squeezing the chimney bay. The two rows of flues and the aisle between them are clear from above. In the shot the forward outlet nearly touches the breech silhouette. The squared toes and stepped edges establish the two triangular supports. The rear bell reads narrower and the metal has less mottling than the painting. The shield crown is closer, though the right limb extends farther across the valley.
 
 [Original painting](../assets/concept/banner-skybattle.jpg) · [Numbered key](../assets/concept/anatomy/sky-key.jpg) · [Cycles still](../assets/concept/render-blender-skybattle.png)
 
-**Composition.** The near accelerator face is near 313,388 versus 320,402 in the painting. The terminal at 705,286 almost coincides with 697,295. The ship extends farther right past the terminal, and the sky above the field is narrower. Go by the paired endpoints when judging the barrel length.
+**Composition.** The projected accelerator axis measures about 392 pixels in the painting and 384 in the render. On the same camera the local pivot moved 1.25 blocks forward and 0.76 down. A longer receiver and 1.78-block forward collar pitch compensate for the shift. Compare the pilot, bearing and terminal separately. Their signed screen errors are (+2, +2), (+1, −5) and (−6, +4) on the review grid. These are projected object centers. The brightest point of the flare lies beyond the terminal.
 
 **Light and distance.** The glancing gold bands, copper ribs, cyan threads and warm cut across the valley separate at shot scale. The stepped clouds read as long shelves. The original has finer breakup, more individual trees, a softer backlit missile fan and deeper orange in the mist. The brighter lower valley and the isolated cooling echo are staging choices.
 
@@ -97,7 +97,7 @@ Both scenes use original 16×16 textures on a culled valley mesh. A close camera
 | ID | Part | Art | Render | Result | Comparison | Mechanical or visual follow-up |
 |---|---|---|---|---|---|---|
 | S21 | Service walkway | 438,484 | 433,478 | Close | Thin dark rails run above the gold gears with individual bronze posts. Most of the space behind them is in shadow. | Verify crew width against the bed feet before assigning a walkable route. |
-| S22 | Copper header | 520,474 | 566,444 | Close | The copper header rises beside the gears with two cuffs, a valve and distinct downturned ends. | Follow the hidden connections into the machinery before defining a fluid loop. |
+| S22 | Copper header | 520,474 | 525,471 | Close | The copper return sits below the mount above the gear teeth. Brass collars join two raised valves to a finer bypass. The two valves are a modeling choice. The painted rear connection is indistinct. | Follow the hidden connections into the machinery before defining a fluid loop. |
 | S23 | Forward ports | 653,460 | 730,413 | Close | The forward faces repeat the aft framed plugs and copper drops, compressed by perspective. | Preserve the paired spacing when shortening the foredeck. |
 | S24 | Bow taper | 695,436 | 767,418 | Partial | The lower courses and gold line both climb toward the nose. The very tip stays darker and deeper than painted. | Compare the tip in plan against the two forward pedestals before narrowing it again. |
 | S25 | Bow projection | 714,493 | 795,449 | Close | A separate knee carries a dark shelf and a small warm square end under the stem. A wedge of sky separates it from the hull. | Keep both side brackets clear of the terminal rail and of the cooling echo in projection. |
@@ -124,32 +124,32 @@ Both scenes use original 16×16 textures on a culled valley mesh. A close camera
 
 | ID | Part | Art | Render | Result | Comparison | Mechanical or visual follow-up |
 |---|---|---|---|---|---|---|
-| S39 | Foundation | 399,453 | 412,454 | Close | A paved dark bed sits above a tiled red skirt with brass ties. The little raised corner blocks and twin runners catch the light below the breech. | Anchor the three feet into the deck while preserving passage along the bed. |
-| S40 | Cheek brace | 441,423 | 421,423 | Close | Two dark stepped webs rise from red panels with thin warm surrounds. Grey caps follow the steps. The painted braces have more stone grain. | Check cheek clearance through elevation before rotating the gun. |
-| S41 | Trunnion | 475,387 | 454,373 | Close | Nested bronze and black frames surround the recessed square gold pin. The narrow key slot marks the common pivot height. | Keep the shafts centered at the common local mount height of 8.45. |
-| S42 | Vertical instrument | 472,418 | 454,417 | Close | Two slim blue-green lines sit inside a dark instrument with copper-toned transverse bars. They are more continuous than the flecks in the painting. | Retain the dark channel between the scales after bloom. |
-| S43 | Rear face | 320,402 | 313,388 | Close | Nested dark stepped caps narrow toward a square cyan pilot. The center is brighter and squarer than painted. | Keep the rear pilot dimmer than the active muzzle. |
-| S44 | Breech bands | 353,395 | 362,385 | Close | Two heavy polygonal bands frame the short dark receiver and flank the keys. | Check the key withdrawal direction against adjacent rings. |
-| S45 | Crown plumbing | 404,332 | 380,331 | Partial | The red return bridges the breech under four bright clips. Its rear elbow is square where the painting has an angled bend. | Preserve the return bends at both ends as the gun elevates. |
-| S46 | Guide rail | 433,354 | 391,373 | Close | A thin cyan line sits in a grey channel between warm latches. A second line follows the diagonal shoulder. | Keep the channel aligned across the receiver joint. |
-| S47 | Field collars | 554,336 | 554,326 | Close | The lit gold top turns through a broad diagonal to a vertical panel and a dark lower bevel. These faces narrow in projection. Raised square lugs interrupt the otherwise flat sides. | Maintain the two-block pitch in model space. |
-| S48 | Copper windings | 528,338 | 534,329 | Close | Three red raised ribs follow the sloping shoulder and vertical face of each bay. The shaded ribs nearest the flash merge more than in the painting. | Preserve space for the conductor beds through each winding group. |
-| S49 | Luminous bus | 556,350 | 558,336 | Close | Two longitudinal cyan rows cross the upper bevels and side panels. Both disappear under successive bands along the barrel. | Check continuity at the final collar when changing run length. |
-| S50 | Terminal collar | 697,295 | 705,286 | Close | A dark terminal rim carries a narrow gold lip and a cyan edge immediately before the burst. | Keep the terminal seal concentric with the muzzle flash. |
+| S39 | Foundation | 399,453 | 412,453 | Close | Dark paving rests on a tiled red skirt with a thin projecting lip. The two runners and red blocks behind the bearing remain darker than the painted plinth. | Anchor the three feet into the deck while preserving passage along the bed. |
+| S40 | Cheek brace | 441,423 | 445,423 | Close | Broad braces run down both sides of the instrument to square feet. Stepped caps meet a lighter diagonal edge. The red inserts have narrow gold seams. | Check cheek clearance through elevation before rotating the gun. |
+| S41 | Trunnion | 475,387 | 476,382 | Close | A dark inset surrounds a square gold head inside nested frames. Its center moved from 454,373 to 476,382. The cap projects farther than in the painting. | Keep the shafts centered at the common local mount height of 7.69. |
+| S42 | Vertical instrument | 472,418 | 472,418 | Close | Two blue-green scales are interrupted by dark ticks inside a bronze surround. The crossbars appear more regular than painted. | Retain the dark channel between the scales after bloom. |
+| S43 | Rear face | 320,402 | 322,404 | Close | Stepped dark caps narrow toward a bright square pilot. The face is more foreshortened than painted even though its center matches. | Keep the rear pilot dimmer than the active muzzle. |
+| S44 | Breech bands | 353,395 | 363,399 | Close | Two polygonal collars have dark pads across the gold faces and a short illuminated rail between them. | Check the key withdrawal direction against adjacent rings. |
+| S45 | Crown plumbing | 404,332 | 388,338 | Close | The raised return turns through angled bends and four brass straps. A narrow brass line crosses the front of the junctions. The painted clips appear darker. | Preserve the return bends at both ends as the gun elevates. |
+| S46 | Guide rail | 433,354 | 415,360 | Close | The upper cyan rail follows the shoulder above the lower interrupted guide. Warm clamps flank the dark pads. | Keep the channel aligned across the receiver joint. |
+| S47 | Field collars | 554,336 | 553,338 | Close | The lit gold top turns through a broad diagonal to a vertical panel and a dark lower bevel. These faces narrow in projection. Raised square lugs interrupt the otherwise flat sides. | Maintain the 1.78-block pitch in model space. |
+| S48 | Copper windings | 528,338 | 539,342 | Close | Three red raised ribs follow the sloping shoulder and vertical face of each bay. The shaded ribs nearest the flash merge more than in the painting. | Preserve space for the conductor beds through each winding group. |
+| S49 | Luminous bus | 556,350 | 557,350 | Close | Two longitudinal cyan rows cross the upper bevels and side panels. Both disappear under successive bands along the barrel. | Check continuity at the final collar when changing run length. |
+| S50 | Terminal collar | 697,295 | 691,299 | Close | A dark terminal rim carries a narrow gold lip and a cyan edge immediately before the burst. | Keep the terminal seal concentric with the muzzle flash. |
 
 ### Field and salvo
 
 | ID | Part | Art | Render | Result | Comparison | Mechanical or visual follow-up |
 |---|---|---|---|---|---|---|
-| S51 | Muzzle scatter | 724,288 | 719,283 | Close | White-blue scatter and square flecks cluster at the narrow beam origin. The painted spray is wider. | Retain a legible rim behind the fragments at full exposure. |
-| S52 | Beam | 842,248 | 819,253 | Close | A white core crosses the field with a cool halo and fine parallel edges. The endpoint coincides with the distant ship. | Treat outgoing shield permission as an unresolved gameplay rule. |
-| S53 | Wave fronts | 864,256 | 786,261 | Close | Broken blue loops with distinct square segments decrease in diameter along the beam. | Keep loop normals on the beam axis when changing aim. |
-| S54 | Shield rim | 300,179 | 330,157 | Close | A translucent rim wraps past the stern and below frame. Its highest point is above the painted crown. | Recompute the radial fit after every change to the fittings. |
-| S55 | Cell pattern | 209,256 | 208,277 | Close | Hexagons compress against the limb and fade to near transparency across the deck. | Preserve the central fade in motion to avoid lines cutting across the receiver. |
-| S56 | Impact rings | 721,630 | 726,632 | Close | A stepped blue ring surrounds a second thinner loop and a white-orange spark at the end of the pink path. | Keep the four hot contacts on the sphere and avoid duplicating the incoming bodies. |
-| S57 | Residual ripple | 807,524 | 833,506 | Close | Two isolated dotted rings sit in the gap below a hot strike with no incoming head. | Use this as a cooling phase, with lower intensity and a separate lifetime. |
-| S58 | Incoming round | 899,345 | 1088,355 | Close | A small dark nose and short finned body precede the pink exhaust. The metal is darker than painted. | Keep the tail tangent to the curved path and the incoming head outside the shell. |
-| S59 | Exhaust and wake | 1042,438 | 1150,516 | Partial | Pink and peach square fragments break into wider smoke trails. The lower exhaust still reads as regularly spaced dots and the arcs are sparser than painted. | Break up the exhaust spacing by age and vary smoke opacity in a moving shot. |
+| S51 | Muzzle scatter | 724,288 | 709,297 | Close | White-blue scatter and square flecks cluster at the narrow beam origin. The painted spray is wider. | Retain a legible rim behind the fragments at full exposure. |
+| S52 | Beam | 842,248 | 820,261 | Close | A white core crosses the field with a cool halo and fine parallel edges. The endpoint coincides with the distant ship. | Treat outgoing shield permission as an unresolved gameplay rule. |
+| S53 | Wave fronts | 864,256 | 808,292 | Close | Broken blue loops with distinct square segments decrease in diameter along the beam. | Keep loop normals on the beam axis when changing aim. |
+| S54 | Shield rim | 300,179 | 330,164 | Partial | The dome crown rose to y ≈ 117 in the previous frame. It now reaches about 149 against 166 in the painting. The right limb still extends roughly 110 pixels too far. | Recompute the radial fit after every change to the fittings. |
+| S55 | Cell pattern | 209,256 | 209,256 | Close | Small square steps trace the curved hexagonal seams. The rear lattice is suppressed. Cells compress near the rim and fade above the gun. The near seams look sharper than the painted glow. | Preserve the central fade in motion to avoid lines cutting across the receiver. |
+| S56 | Impact rings | 721,630 | 724,631 | Close | A stepped blue ring surrounds a second thinner loop and a white-orange spark at the end of the pink path. | Keep the four hot contacts on the sphere and avoid duplicating the incoming bodies. |
+| S57 | Residual ripple | 807,524 | 799,530 | Close | Two isolated dotted rings sit in the gap below a hot strike with no incoming head. | Use this as a cooling phase, with lower intensity and a separate lifetime. |
+| S58 | Incoming round | 899,345 | 1071,381 | Close | A small dark nose and short finned body precede the pink exhaust. The metal is darker than painted. | Keep the tail tangent to the curved path and the incoming head outside the shell. |
+| S59 | Exhaust and wake | 1042,438 | 1152,536 | Partial | Pink and peach square fragments break into wider smoke trails. The lower exhaust still reads as regularly spaced dots and the arcs are sparser than painted. | Break up the exhaust spacing by age and vary smoke opacity in a moving shot. |
 | S60 | Target impact | 1084,179 | 1040,202 | Close | Small cyan rings and fine sparks surround the white contact on the distant hull. Some dark fragments disappear against the ship. | Check the target surface at every frame before tying the strike to a moving vessel. |
 
 ## Leviathan
@@ -263,6 +263,6 @@ Both scenes use original 16×16 textures on a culled valley mesh. A close camera
 The viewer checks these SHA-256 digests before pairing crops. Reinspect changed images before replacing their digests.
 
 - `banner-skybattle.jpg` `41f1af29d37059a67d5eafbfb3ea273475de42b22940e94683fca8963b25f69a`
-- `render-blender-skybattle.png` `c45e3d387b4688d9c35eee4d9fa4367193e9fbd8e030c1755ec34fbd7e426c02`
+- `render-blender-skybattle.png` `acd600cc7dd8c1fe3296ea8a59da4669df5135dce72f0ea282fefcc1c332bd7b`
 - `concept-super-cannon.jpg` `6aa930ca0fe680e1d2c9ba2c488a8da56ccddfe5f5a63370b4b775900f7c8e1e`
 - `render-blender-super-cannon.png` `d0dd3b3e41f474e6d1cc05520cb030e0b8a7e9814cf01a39b8637dd7ccae7807`
