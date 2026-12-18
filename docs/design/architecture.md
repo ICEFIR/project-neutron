@@ -36,8 +36,10 @@ Project Neutron pairs a **Minecraft 1.21.1 NeoForge + Create 6.0+ + Sable (Creat
 4. **Mirrored Voxel Occupancy Cache (Shared Native Collision):**
    - Java streams compact dirty `16×16×16` sub-chunk occupancy bitmasks (~512 bytes/section) and Sable ship hull bitmasks into Rust on load/change · D-007.
    - Rust runs native SIMD DDA ray/swept-sphere collision against terrain and rotated ship hulls with **zero per-projectile JNI callbacks**, shared across missiles, beams, explosion occlusion, and fluid hull breaches.
-5. **Reactor & Flux Network Solver:**
-   - Coupled neutron-flux / temperature / coolant-heat-exchange ODE steps with stability/meltdown thresholds.
+5. **Modular Big Cannons, Particle Accelerators & Reactor/Flux Solver:**
+   - Models multi-block modular cannons (breech/injector + N barrel/coil/lens segments + coolant jackets + capacitor charge) · D-010.
+   - Computes length-scaled muzzle velocity, particle accelerator spin-up energy, beam wattage/coherence, recoil impulse vector (fed back to Sable), and coupled per-segment thermal load & convective cooling against `FluidVessel` loops.
+   - Coupled neutron-flux / temperature / coolant-heat-exchange ODE steps for reactors with stability/meltdown thresholds.
 
 ### Zero-Copy Batched JNI Boundary (`neutron-ffi`)
 - Never call JNI per block, per fluid cell, or per projectile.
