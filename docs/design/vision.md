@@ -85,7 +85,17 @@ Project Neutron is a **Create 6.0+ / Create: Aeronautics** expansion for **Minec
   - **Economy, Money & Trade:** Server-authoritative `Neutron Credits` and regional supply/demand markets across floating **Sky-Cities, Docking Stations, and Outposts** moving real physical Create cargo.
   - **Factions, Missions, NPCs & AI Fleet Command:** Align with or battle NPC & player factions, complete escort/bounty/salvage/siege contracts, hire NPC gunners/engineers, and issue live tactical fleet formations and focus-fire orders from a Command Bridge.
 
+### 11. Two-Tier Diegetic ("Hands-On") Interaction
+- Replaces flat 2D Minecraft inventory menus with physical, in-world 3D controls observable live by crewmates in multiplayer, engineered natively for pitching/rolling Create: Aeronautics ships (D-016):
+  - **Tier 1 — Direct Walk-Up Combat Controls (No Camera Lock, Instant Under Fire):** Physically carry and slam heavy shells or ammo crates into gun breeches and brass rail feeders; crank honey/cryo coolant valves; pull firing/safety levers; wrench-tune Create scroll dials on shields and turrets; and flip EMP/redstone breakers directly in first person while sprinting across a pitching deck.
+  - **Tier 2 — Sable-Anchored 3D Focus Stations (Instant `Esc` / Damage Abort):** Smoothly glides the camera in ship-local space into tactile 3D workstations while crewmates watch every move live:
+    - **On-The-Fly Munitions Workbench:** Place brass casings on the jig, pour propellant or honey-gel, seat Tungsten AP / HE / Flak / EMP / Resonant Crystal warheads, and pull the press lever.
+    - **Reactor & Thermal Console:** Manipulate physical control-rod sliders, coolant bypass valves, emergency scram switches, and live analog pressure/temperature needle gauges.
+    - **Shield & Crystal Tuning Pedestal:** Drop faceted Resonant Crystals into brass sockets and twist frequency rings to tune dome radius, panel angle, and beam frequency.
+    - **Tactical Fleet Command Holo-Table & Blueprint Table:** Grab glowing 3D wireframe ship tokens on the table to drag formations, assign broadside/PD-screen focus, and queue Shipyard Blueprints.
+    - **Sky-City Trade & Mission Board:** Flip a physical station ledger, drop brass credit tubes, and pull pinned bounty/escort contracts straight off the board.
+
 ## Invariants
 
-- Every block, weapon, shield, pipe, and reactor must work identically on static world grids and moving Create: Aeronautics / Sable sub-levels.
+- Every block, weapon, shield, pipe, reactor, and diegetic workstation must work identically on static world grids and moving Create: Aeronautics / Sable sub-levels.
 - Destructive mechanics (meltdowns, neutron bombs, siege beams) expose server-side config caps for multiplayer balance.

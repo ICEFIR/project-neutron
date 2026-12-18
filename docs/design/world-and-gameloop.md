@@ -40,13 +40,13 @@ Project Neutron pairs its Create: Aeronautics engineering & Rust combat simulati
 - **Reputation Progression:** Higher standing unlocks shipyard drydocks, rare crystal frequencies, capital-ship blueprints, and fleet command commissions.
 
 ### 5. Sky-Cities, Docking Stations & Player Outposts
-- **Sky-Cities:** Floating industrial metropolises with docking berths, **Blueprint Shipyards** (construct ships from blueprints for Credits + materials), Commodity Exchanges, Mission Boards, and city-wide Energy Shield domes.
+- **Sky-Cities:** Floating industrial metropolises with docking berths, **Blueprint Shipyards** (construct ships from blueprints for Credits + materials), Commodity Exchanges, diegetic 3D **Trade Ledgers & Mission Boards** (D-016), and city-wide Energy Shield domes.
 - **Refuel & Rearm Stations:** Automated docking pylons that pump honey/cryo coolant, recharge flux capacitor banks, and restock brass ammo-rail magazines directly into docked Aeronautics craft.
 - **Player Outposts:** Deploy shield projectors, automated munitions presses, and trade beacons to build custom faction bases.
 
 ### 6. NPCs, Ship Crews & AI Fleet Command
 - **Hireable Crew NPCs:** Assign NPCs to shipboard roles—**Gunners** (man naval turrets, railguns, and CIWS), **Deck Engineers** (operate munitions presses, haul ammo crates, repair hull/pipe breaches), and **Pilots/Helmsmen**.
-- **Tactical Fleet Command:** Issue live fleet orders from a ship's **Command Bridge / Tactical Holo-Table** to allied NPC escorts, cargo haulers, mining barges, and capital ships:
+- **Tactical Fleet Command:** Issue live fleet orders from a ship's diegetic **Command Bridge / Tactical Holo-Table** (grabbing glowing 3D wireframe ship tokens in ship-local space, D-016) to allied NPC escorts, cargo haulers, mining barges, and capital ships:
   - `Escort / Follow Formation` (wedge, broadside line-of-battle, defensive screen)
   - `Engage / Focus-Fire Target` (broadside orbit, long-range bombardment, AC6 missile standoff)
   - `Point-Defense Screen` (prioritize CIWS/PD interception around flagships or cargo ships)

@@ -67,6 +67,13 @@ Project Neutron pairs a **Minecraft 1.21.1 NeoForge + Create 6.0+ + Sable (Creat
 - All spatial queries, beam rays, shield volumes, and fluid-tank mass offsets pass through a thin **Sub-Level Adapter** backed by `SableCompanion`.
 - Weapons, shields, and fluid tanks mounted on a Sable ship transform seamlessly between ship-local space and world space; recoil, explosions, and liquid sloshing apply forces/torques back to the Sable rigid body · D-001.
 
+### Sable-Native Diegetic Interaction Layer (`D-016`)
+- Built directly inside `mod/` on top of `SubLevelAdapter` with **zero external UI-scene mod dependency** (keeping the required runtime stack strictly NeoForge + Create + Sable):
+  - **Data-driven 3D interactive sub-parts:** Workstations and combat blocks declare ship-local sub-part hitboxes (levers, rotary dials, crystal sockets, fluid pour targets, ammo slots) and Blockbench/Flywheel animation transforms in JSON so new stations stay declarative and hot-reloadable.
+  - **Tier 1 (Walk-Up Combat Controls):** Raycasts resolve in sub-level local coordinates via `SubLevelAdapter` with zero camera lock, enabling instant first-person shell loading, valve cranking, and breaker toggling under fire on pitching craft.
+  - **Tier 2 (Sub-Level Focus Stations):** Camera glide poses and pointer raycasts are computed continuously in the host block's ship-local frame (tracking Sable pitch/roll/translation cleanly) with instant `Esc`, movement, or incoming-damage auto-abort.
+  - **Server-authoritative multiplayer sync:** Client manipulation sends compact `CustomPacketPayload` intents (validated by server reach, sub-level ownership, and inventory/slot checks); accepted actions update simulation/block state and broadcast lightweight part-pose deltas so crewmates watch every lever pull, crystal insertion, and shell press live.
+
 ## Multiplayer Stability & Networking Architecture
 
 - **Server-authoritative with client Rust prediction:** Rust sim runs authoritatively on the server; clients run the same bundled native library for smooth local missile/beam interpolation and VFX, smoothly reconciling when server drift exceeds threshold (e.g. >0.25 blocks) · D-004, D-008.
