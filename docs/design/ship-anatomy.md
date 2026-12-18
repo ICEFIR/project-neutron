@@ -15,7 +15,7 @@ Use the original [Skybattle](../assets/concept/banner-skybattle.jpg) and [Super 
 
 ## Reading the drawings
 
-Use the [Skybattle key](../assets/concept/anatomy/sky-key.jpg) for S01–S60 and the [Leviathan key](../assets/concept/anatomy/siege-key.jpg) for L01–L64. Open each key at full size to follow the white dots. The unmarked close-ups below retain the underlying detail.
+Use the [Skybattle key](../assets/concept/anatomy/sky-key.jpg) for S01–S60 and the [Leviathan key](../assets/concept/anatomy/siege-key.jpg) for L01–L64. Open each key at full size to follow the white dots. The unmarked close-ups below retain the underlying detail. Use the table for precise sampling. The S54 key locates the rim region. The revised point seven pixels lower is on the cyan edge.
 
 The visual column records what survives enlargement. The function column proposes how to build, operate or animate it. Exact interiors, crew numbers, faction ownership, pressures, fuel and ammunition types cannot be read from the images. Repeated fittings share an entry. Coordinates give a point on the original 1344 × 756 image, measured from the upper left. Each crop is enlarged twofold from the source. Enlargement preserves the existing evidence and cannot recover hidden detail.
 
@@ -119,7 +119,7 @@ The silhouette has three long lines. The timber deck rises gently toward a fine 
 | S51 | 724,288 | Muzzle scatter | Effect | White center surrounded by square blue fragments and fine radial flecks. | Brief ionization or field interaction. Emit locally from the terminal and fade before the first large ring. |
 | S52 | 842,248 | Beam | Effect | A nearly white straight line with finer parallel blue streaks. | Sustain a directed shot. Use a narrow hot center, softer cyan fringe and a definite endpoint. |
 | S53 | 864,256 | Wave fronts | Effect | Thin blue loops cross the beam. Larger, more broken arcs sit nearer the gun. | Suggest propagation. Center rings on the beam axis and vary their phase. |
-| S54 | 300,179 | Shield rim | Effect | A translucent blue dome continues outside the frame and wraps the stern. | Show coverage. Maximize grazing brightness and preserve the ship through the front face. |
+| S54 | 300,186 | Shield rim | Effect | A translucent blue dome continues outside the frame and wraps the stern. | Show coverage. Maximize grazing brightness and preserve the ship through the front face. |
 | S55 | 209,256 | Cell pattern | Effect | Hexagons compress at the limb and almost disappear over the deck. | Bend the mesh in 3D. Reduce rear-face repetition and thicken edges locally at hits. |
 | S56 | 721,630 | Impact rings | Effect | Broken concentric cyan circles around an orange-white star. | Place expanding rings tangent to the shield. Trigger only at contact and decay between hits. |
 | S57 | 807,524 | Residual ripple | Effect | A smaller pale ring remains between two much brighter events. | Offset shield responses in time to show successive hits. |

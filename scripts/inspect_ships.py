@@ -422,11 +422,12 @@ def check_salvo(scene, center, radius):
     """Check the static shot's nose centers and pair each strike with one round."""
     missiles = [obj for obj in scene.objects if obj.name.split(".")[0] == "Missile" and not obj.hide_render]
     contacts = [obj for obj in scene.objects if obj.name.split(".")[0] == "Hot contact" and not obj.hide_render]
-    if len(missiles) != 16 or len(contacts) != 4:
-        raise ValueError("Expected sixteen rounds and four hot contacts")
+    if len(missiles) != 17 or len(contacts) != 4:
+        raise ValueError("Expected seventeen rounds and four hot contacts")
     rigs = {obj.parent for obj in missiles}
-    if None in rigs or len(rigs) != 16:
+    if None in rigs or len(rigs) != 17:
         raise ValueError("Each missile needs a separate rig")
+    low_pass = []
     pending = {obj.name: obj.matrix_world.translation for obj in contacts}
     for obj in missiles:
         caps = [part for part in obj.parent.children
@@ -449,9 +450,20 @@ def check_salvo(scene, center, radius):
             if name is None or (pending[name] - tip).length > .001:
                 raise ValueError(f"{obj.name} has no matching hot contact")
             del pending[name]
+        else:
+            # The pale jacket at the lower rim passes in front of the sphere in this pose.
+            u, v, depth = world_to_camera_view(scene, scene.camera, tip)
+            if depth > 0 and abs(1344*u-845) <= 8 and abs(756*(1-v)-650) <= 8:
+                ray = (tip - scene.camera.matrix_world.translation).normalized()
+                to_center = center - tip
+                if to_center.dot(ray) <= 0 or to_center.cross(ray).length >= radius:
+                    raise ValueError("Low incoming round must overlap the field from the front")
+                low_pass.append(obj.name)
     if pending:
         raise ValueError(f"Unpaired shield contacts {sorted(pending)}")
-    print("Sixteen round centers outside the shield, four paired strikes")
+    if len(low_pass) != 1:
+        raise ValueError("Expected one low incoming round in front of the field")
+    print(f"Seventeen round centers outside the shield, four paired strikes, low pass by {low_pass[0]}")
 
 
 def check_river_tiles(mesh):

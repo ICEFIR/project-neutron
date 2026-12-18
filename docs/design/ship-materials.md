@@ -56,7 +56,7 @@ Two tentative brass targets remain open. The small S14 rim uses darker cast bron
 | S25 | Iron foot with brass cap | Tentative | A short gold-brown end emerges from shadow. Its connection remains unclear. |
 | S26 | Iron tube with brass trunnion straps | Tentative | A dark hood rises from paired yellow edges. Compare the lit side with the bore. |
 | S27 | Andesite battery and copper plinths | Tentative | Repeated low grey blocks sit over warmer bases. Haze weakens the material evidence. |
-| S28 | Spruce rail with brass pins | Tentative | Small warm uprights sit above the taper. Silhouette gives better evidence than hue. |
+| S28 | Spruce rail, brass caps and iron horns | Tentative | Small warm uprights sit above the taper. Silhouette gives better evidence than hue. |
 
 ## Skybattle drive and weapon
 
@@ -97,7 +97,7 @@ Two tentative brass targets remain open. The small S14 rim uses darker cast bron
 | S56 | Amber flare and cyan field response | Effect | Separate a hot center and sparks from the two cooler rings. |
 | S57 | Decaying cyan ripple | Effect | Fainter rings have no hot core. Compare their brightness with S56. |
 | S58 | Iron nose and pale metal jacket | Tentative | A dark nose precedes a light cylinder and bright exhaust. Check against the backlit terrain. |
-| S59 | Pink and amber exhaust with cooling ash | Effect | Hot fragments grade into grey broken trails. Keep particle spacing irregular. |
+| S59 | Pink and amber exhaust with cooling ash | Effect | The pale low round sits above the pink strike. Its amber motor grades into a separate grey trail. Keep particle spacing irregular. |
 | S60 | Cyan discharge against dark armor | Effect | Fragments cross the cool rim in front of the silhouette. Check the target separately from the flash. |
 
 ## Leviathan barrels and cradle
