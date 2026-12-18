@@ -13,7 +13,7 @@ button,select{padding:.6em;background:#1b2b38;color:#effaff;border:1px solid #60
 button{cursor:pointer}button:hover{background:#36566e}button:disabled{opacity:.4}
 section{display:grid;grid-template-columns:1fr 1fr;gap:1.4em}
 article{min-width:0}h2{font-size:1em;color:#ffd18a}article+article h2,#status{color:#91e6fa}
-canvas{width:100%;display:block;background:#0b1015}
+canvas{cursor:crosshair;width:100%;display:block;background:#0b1015}
 aside{border-top:1px solid #3a505d;color:#b7cdd7}aside b{color:#fff}
 @media(max-width:760px){section{grid-template-columns:1fr;gap:0}body{font-size:15px}}
 </style>
@@ -23,9 +23,11 @@ aside{border-top:1px solid #3a505d;color:#b7cdd7}aside b{color:#fff}
 <button id="prev" aria-label="Previous part">←</button>
 <select id="part" aria-label="Component"></select>
 <button id="next" aria-label="Next part">→</button>
-<select id="zoom" aria-label="Field of view"><option value="224">Detail</option><option value="112">Fine detail</option><option value="504">Context</option><option value="1344">Full frame</option></select>
+<select id="zoom" aria-label="Field of view"><option value="224">Detail</option><option value="112">Fine detail</option><option value="64">64 × 36</option><option value="32">32 × 18</option><option value="504">Context</option><option value="1344" selected>Full frame</option></select>
 <label><input id="mark" type="checkbox"> Locate</label>
+<button id="reset">Recenter both</button>
 </nav>
+<small>Click either view to center it independently. The two tightest views use hard pixel edges. Sizes refer to the painting grid. Locate marks the saved point.</small>
 <h1 id="title"></h1><strong id="status"></strong>
 <section>
 <article><h2>Original painting &nbsp; <span id="left"></span></h2><canvas width="896" height="504"></canvas><p id="cue"></p></article>
@@ -46,14 +48,25 @@ for (const [key, urls] of Object.entries(data.images)) {
     return image;
   });
 }
-function crop(canvas, image, [x,y]) {
+// Keep the saved comparison markers fixed when inspecting adjacent features.
+let focus = [null, null];
+function crop(canvas, image, [x,y], i) {
   const ctx = canvas.getContext('2d');
   ctx.clearRect(0,0,896,504);
   if (!image.naturalWidth) return;
   const width = Number(el('zoom').value), height = width*9/16;
-  const u = Math.max(0,Math.min(1344-width,x-width/2));
-  const v = Math.max(0,Math.min(756-height,y-height/2));
+  const [cx,cy] = focus[i] || [x,y];
+  const u = Math.max(0,Math.min(1344-width,cx-width/2));
+  const v = Math.max(0,Math.min(756-height,cy-height/2));
   const scale = image.naturalWidth/1344;
+  ctx.imageSmoothingEnabled = width > 64;
+  canvas.style.imageRendering = width <= 64 ? 'pixelated' : 'auto';
+  canvas.onclick = event => {
+    const rect = canvas.getBoundingClientRect();
+    focus[i] = [u + width*(event.clientX-rect.left)/rect.width,
+                v + height*(event.clientY-rect.top)/rect.height];
+    show();
+  };
   ctx.drawImage(image,u*scale,v*scale,width*scale,height*scale,0,0,896,504);
   if (el('mark').checked) {
     ctx.beginPath();
@@ -71,11 +84,15 @@ function show() {
   for (const key of ['cue','observed','role','check']) el(key).textContent = row[key];
   document.querySelectorAll('canvas').forEach((canvas,i) => {
     el(i?'right':'left').textContent = row.points[i].join(', ');
-    crop(canvas,images[row.id[0]][i],row.points[i]);
+    crop(canvas,images[row.id[0]][i],row.points[i],i);
   });
   el('prev').disabled = select.selectedIndex===0;
   el('next').disabled = select.selectedIndex===select.length-1;
   history.replaceState(null,'','#'+row.id);
+}
+function recenter() {
+  focus = [null,null];
+  show();
 }
 function list() {
   const filter = el('filter').value;
@@ -85,12 +102,14 @@ function list() {
   const rows = data.rows.filter(r => filter==='All'||r.result===filter);
   el('part').replaceChildren(...rows.map(r => new Option(r.id+' · '+r.name,r.id)));
   if (rows.some(r => r.id===location.hash.slice(1))) el('part').value=location.hash.slice(1);
-  show();
+  recenter();
 }
-el('prev').onclick = () => { el('part').selectedIndex--; show(); };
-el('next').onclick = () => { el('part').selectedIndex++; show(); };
+el('prev').onclick = () => { el('part').selectedIndex--; recenter(); };
+el('next').onclick = () => { el('part').selectedIndex++; recenter(); };
 el('filter').onchange = list;
-for (const key of ['part','zoom','mark']) el(key).onchange = show;
+el('reset').onclick = recenter;
+el('part').onchange = recenter;
+for (const key of ['zoom','mark']) el(key).onchange = show;
 document.onkeydown = e => {
   if (e.target.tagName==='SELECT') return;
   if (e.key==='ArrowLeft') el('prev').click();

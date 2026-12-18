@@ -59,7 +59,7 @@ The silhouette has three long lines. The timber deck rises gently toward a fine 
 | S06 | 225,480 | Brass chest | Module | Yellow framed box with a bright latch among dark stores. | A candidate tool or spares locker. Keep its latch on the accessible face. |
 | S07 | 231,504 | Red case | Module | A single russet cube breaks up the wood. | Removable cargo. The color alone does not identify explosives. |
 | S08 | 286,480 | Machinery bank | Module | Low grey panel row behind cargo with two small dark sockets. | Proposed local service station. Leave working space in front of the sockets. |
-| S09 | 252,433 | Short funnels | Module | Several narrow stepped stacks at different heights. | Vent the machinery space. Use hollow tops, collars and independent outlets. |
+| S09 | 252,433 | Short funnels | Module | A foreground outlet with a stepped seat, a taller banded stack and a second group behind the aisle rise at different heights. | Vent the machinery space. Use hollow tops, collars and independent outlets. |
 | S10 | 257,413 | Exhaust | Effect | Pale wisps disperse behind the gun. | Steam or exhaust. Let wind carry plumes aft without covering the breech. |
 | S11 | 321,518 | Deck edge | Fine | Thin alternating dark and warm horizontal wood layers. | Cap exposed hull plates with half slabs and an overhanging lip. |
 | S12 | 301,545 | Armor course | Block | Large charcoal squares with sparse corner dots. | Primary shell. Keep faces broad and reserve real recesses for equipment. |
@@ -186,7 +186,7 @@ The [naval design](vision.md) describes the Leviathan family as 800 mm and above
 | L08 | 405,317 | Far barrel | Module | Narrowest dark run against the sky and smoke. | Maintain visible space between runs. Avoid a common solid shroud. |
 | L09 | 672,281 | First transition | Module | Brass square collar with cut corners wraps the iron tube. | Couple the jacket to a wider field unit. Step the outside diameter and recess its inner edge. |
 | L10 | 702,302 | Cyan ring pair | Effect | Two slim turquoise hoops separated by a darker ribbed strip. | Indicate an energized sleeve. Restrict light to the insets and retain the dark strip. |
-| L11 | 736,319 | Collar housing | Module | A second thick bronze-edged housing repeats behind the first. | A removable acceleration or cooling stage. Register the halves along the same axis. |
+| L11 | 736,319 | Collar housing | Module | Three bronze-edged housings appear to bound two dark gaps, each crossed by two cyan rings. | A removable acceleration or cooling stage. Register the halves along the same axis. |
 | L12 | 660,354 | Lower collar row | Module | Similar blue pairs repeat lower and farther left. | Give every bore its own collar train. Use the same physical spacing despite perspective. |
 | L13 | 814,342 | Near gold chamber | Module | Two broad amber facets, pale edges, irregular yellow patches and no distinct plate bolts. | Candidate honey hydraulic recoil cylinder with a square outer jacket. Give the liquid a luminous depth gradient. |
 | L14 | 750,373 | Middle gold chamber | Module | Second gold run in partial shade, bounded by thin straight rails. | A separate damper for the middle tube. Its housing can share a service manifold. |

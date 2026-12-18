@@ -7,11 +7,17 @@ description: Turn concept art into reusable editable 3D models and cinematic sce
 
 Deliver an editable scene, review renders, evidence for the geometry and a comparison against the original. A request for analysis alone stops at the report. Use any capable 3D application, image viewer and text editor. Preserve existing source assets and the user's requested checkpoints.
 
+Work on one reference and its corresponding model at a time. Keep the camera, landmarks, viewer and findings specific to that pair. Start with full-frame proportions, then assemblies, then small details. Finish with a list of unresolved differences and respect the requested review order. Never advance to a second subject because the first ran out of numbered parts.
+
 ## Choose the entry point
 
 - **From scratch** — Inventory the painting first. Make an initial model and use its review frame as the first candidate.
 - **Reconstruction** — Inspect the existing scene, cameras, materials and earlier findings. Preserve useful assemblies, replace incompatible geometry and check the saved model against its published frame.
 - **Audit only** — Compare the supplied materials without modifying the model. Identify any missing view or unavailable file.
+
+## Start with the large shapes
+
+After confirming the sources and before inventorying fittings, use the [proportion and comparison procedure](references/proportions.md). Trace the hull or structure in the full frame, fit a plain blockout, and compare length, width, depth, taper and the placement of each major volume in separate views. Record uncertain dimensions as ranges or alternatives. Keep the silhouette review separate from the detail counts. Stop adding fittings while a large shape still needs a camera or geometry correction. Repeat this check after assembly and grading.
 
 ## Establish the evidence
 
@@ -19,14 +25,6 @@ Deliver an editable scene, review renders, evidence for the geometry and a compa
 2. Review each entire frame before details. Mark the horizon, extreme points, near and far anchors, overlaps, negative space, subject size, light direction and shadow groups. Compare silhouettes and depth layers including background, atmosphere, effects and scale cues. A shifted camera can alter every apparent length.
 3. Freeze a numbered inventory from the original. Reuse existing IDs. Scan overlapping tiles left to right, then follow each physical system end to end. Include small fittings, seams, repeated instances, hidden interfaces and light sources. Record count and exceptions for repeated families. Assign new IDs to uncovered features and list candidate-only additions separately. Keep unresolved identities visible.
 4. Locate each item independently in both frames. Record top-left-origin points or boxes with the grid size. Mark the expected region for an absent part. Inspect the whole assembly, a close pair at comparable scale and native pixels. Use 2–4× enlargement for small cues. Zoom cannot recover hidden detail. Avoid generated reconstructions as evidence. If a point lands on a neighbor, correct it and recheck before scoring.
-
-## Trace edge directions before choosing primitives
-
-Make a separate pass that ignores part names and color. For each prominent contour and interior stripe, mark its endpoints, neighboring faces, interruptions and repeats. Draw the local longitudinal axis between two corresponding centers. Compare edges with that axis and the local vertical. An entire tilted box, a clipped corner and stair steps can all look diagonal at thumbnail size. Follow the change of plane across a lit face, a shadowed face and the next repeat. Use an end view and a raking light to test the interpretation. Record uncertainty when perspective hides a corner.
-
-For each repeated family, record a small profile sketch or ordered face list, pitch, number of repeats and treatment at both ends. Check the first, middle and last instance at native size and enlarged. Trace contrasting lines through the gaps. Note whether each line sits on a face, crosses it, disappears behind another part or belongs to a reflection. Mark **Partial** if the mass matches but an identifying slope or stripe is lost. Keep an explicit exception for every intentional departure from the broad style. Test the check by substituting the wrong profile in a scratch copy.
-
-For example, S47 has a broad top, a diagonal shoulder, a vertical side and a lower diagonal. S48 follows those planes in red. S49 runs longitudinally on two visible levels and disappears under the gold. Compare the lit and shaded sides of the bevel. A square-only check would approve the very error this pass should catch.
 
 ## Decide what the image supports
 
@@ -79,9 +77,9 @@ Record units, pivots, attachment faces, material slots, reusable modules, motion
 ## Project Neutron application
 
 - Begin with the [numbered original inventory](../../../docs/design/ship-anatomy.md), [comparison](../../../docs/design/ship-comparison.md), [design intent](../../../docs/design/vision.md) and [model conventions](../../../docs/design/assets-and-models.md). Review S01–S60 and L01–L64 for the two current frames. The method also applies to new scenes with their own inventories.
-- From the repository root run `just ship-audit` to validate the recorded pairs and generate a local offline viewer. Open the printed HTML file, select each ID and switch between detail and context. A failed digest means the old comparison cannot describe the current images. Inspect the new frames independently before updating coordinates, findings, counts and digests. The validator checks structure and identity only.
-- For alternative frames use `just compare-blender --render-dir .agent-tmp/blender-preview` for a first look. Those twelve regions alone do not cover the inventory. If a new shot changes framing, remap points. Use the repository's scratch and LFS rules. No Blender session is needed to inspect the saved images.
+- The three comparison commands default to Skybattle. Append `--scene super-cannon` for a separate Leviathan review. From the repository root run `just ship-audit` to validate the recorded pairs and generate a local offline viewer. Open the printed HTML file, select each ID and switch between detail and context. Use the 64 and 32 pixel windows to inspect the smallest features. Click either pane to center on a neighboring detail, then recenter both to check the recorded pairing. A failed digest means the old comparison cannot describe the current images. Inspect the new frames independently before updating coordinates, findings, counts and digests. The validator checks structure and identity only.
+- For alternative frames use `just compare-blender --render-dir .agent-tmp/blender-preview` for a first look. Those six regions alone do not cover the inventory. If a new shot changes framing, remap points. Use the repository's scratch and LFS rules. No Blender session is needed to inspect the saved images.
 
-- With Blender and the two saved LFS scenes, run `just ship-inspect`. The CSV files under `.agent-tmp/ship-audit/` list object names, parents, 1344 × 756 grid projections of object origins, camera depth and ship-local positions. Match by assembly and position. Check the visible pixels before selecting a crop, especially for parts behind the hull. Reproject after a camera change. A preview PNG alone cannot update the saved camera. This check tests the fixed firing pose, reports gaps in the crane bounds and distinguishes chamfered accelerator bands from square or stepped machinery and checks the packed terrain tiles. The local-face check alone cannot prove the part reads well at a distance.
+- With Blender and the selected LFS scene, run `just ship-inspect`. Review the equal-scale plan and side profiles in `.agent-tmp/ship-audit/<scene>-hull.png` and the per-block limits in `*-hull.csv`. These cover the Citadel mesh alone. The scene CSV under `.agent-tmp/ship-audit/` lists object names, parents, 1344 × 756 grid projections of object origins, camera depth and ship-local positions. Match by assembly and position. Check the visible pixels before selecting a crop, especially for parts behind the hull. Reproject after a camera change. A preview PNG alone cannot update the saved camera. This check tests the fixed firing pose, reports gaps in the crane bounds and distinguishes chamfered accelerator bands from square or stepped machinery and checks the packed terrain tiles. The local-face check alone cannot prove the part reads well at a distance.
 
 - Generate a draft with `just render-blender --scene skybattle --preview --samples 10 --width 1344 --height 756` or substitute `super-cannon`. Keep `--save-blend` off for scratch previews. When the candidate is selected, `just render-blender --scene skybattle --save-blend --samples 112` replaces the published frame and studio scene. Check Git LFS for the scene. Update the comparison only after inspecting the final frame and regenerate the viewer.

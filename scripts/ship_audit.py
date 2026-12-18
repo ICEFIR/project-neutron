@@ -1,4 +1,5 @@
-"""Validate the two ship reports and make an offline viewer of the actual pixels."""
+"""Validate a ship report and make an offline viewer of the actual pixels."""
+import argparse
 import base64
 import hashlib
 import json
@@ -24,22 +25,25 @@ def point(value):
     return [x, y]
 
 
-def table(markdown, columns):
+def table(markdown, columns, selected):
     rows = {}
     for line in markdown.splitlines():
         if not re.match(r"^\|\s*[A-Z]+\d+", line):
             continue
         key, *fields = (field.strip() for field in line.strip("|").split("|"))
+        if selected and not key.startswith(selected):
+            continue
         if key in rows or len(fields) != columns or not all(fields):
             raise ValueError(f"Duplicate or malformed row: {line}")
         rows[key] = fields
     return rows
 
 
-def validate(inventory, comparison):
-    original = table(inventory, 5)
-    audit = table(comparison, 6)
-    expected = [f"{prefix}{i:02d}" for prefix, (_, count, *_) in SHOTS.items()
+def validate(inventory, comparison, selected=None):
+    shots = {selected: SHOTS[selected]} if selected else SHOTS
+    original = table(inventory, 5, selected)
+    audit = table(comparison, 6, selected)
+    expected = [f"{prefix}{i:02d}" for prefix, (_, count, *_) in shots.items()
                 for i in range(1, count + 1)]
     for name, rows in (("inventory", original), ("audit", audit)):
         delta = set(rows).symmetric_difference(expected)
@@ -53,7 +57,7 @@ def validate(inventory, comparison):
             raise ValueError(f"Check part name, reference point or result for {key}")
         pairs.append(dict(id=key, name=name, kind=kind, cue=cue, role=role, result=result,
                           observed=observed, check=check, points=[point(source), point(render)]))
-    for prefix, (title, total, *_) in SHOTS.items():
+    for prefix, (title, total, *_) in shots.items():
         counts = Counter(p["result"] for p in pairs if p["id"].startswith(prefix))
         summary = [title, *(str(counts[r]) for r in RESULTS), str(total)]
         if comparison.splitlines().count("| " + " | ".join(summary) + " |") != 1:
@@ -61,9 +65,10 @@ def validate(inventory, comparison):
     return pairs
 
 
-def images(comparison):
+def images(comparison, selected=None):
+    shots = {selected: SHOTS[selected]} if selected else SHOTS
     encoded = {}
-    for prefix, (_, _, *files) in SHOTS.items():
+    for prefix, (_, _, *files) in shots.items():
         encoded[prefix] = []
         for name in files:
             data = (ART / name).read_bytes()
@@ -76,13 +81,19 @@ def images(comparison):
 
 
 def main():
+    scenes = {"skybattle": "S", "super-cannon": "L"}
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--scene", choices=scenes, default="skybattle")
+    scene = parser.parse_args().scene
+    selected = scenes[scene]
+    output = OUTPUT if selected == "S" else OUTPUT.with_name(f"{scene}.html")
     comparison = (DESIGN / "ship-comparison.md").read_text()
-    pairs = validate((DESIGN / "ship-anatomy.md").read_text(), comparison)
-    payload = json.dumps(dict(rows=pairs, images=images(comparison))).replace("<", r"\u003c")
+    pairs = validate((DESIGN / "ship-anatomy.md").read_text(), comparison, selected)
+    payload = json.dumps(dict(rows=pairs, images=images(comparison, selected))).replace("<", r"\u003c")
     page = Path(__file__).with_name("ship_audit.html").read_text()
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    OUTPUT.write_text(page.replace("/*AUDIT*/", payload))
-    print(f"Validated {len(pairs)} pairs across {len(SHOTS)} shots. Open {OUTPUT.as_uri()}")
+    output.write_text(page.replace("/*AUDIT*/", payload))
+    print(f"Validated {len(pairs)} pairs for {scene}. Open {output.as_uri()}")
 
 
 if __name__ == "__main__":

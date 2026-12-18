@@ -11,19 +11,19 @@ OUT = ROOT / ".agent-tmp/blender-detail"
 # 16:9 aspect ratio with the source frames. Recalibrate after camera changes.
 SHOTS = {
     "skybattle": ("banner-skybattle", [
-        ("Breech, copper bus bars and feed", (307, 493, 287), (332, 455, 280)),
-        ("Windings and beam origin", (458, 401, 236), (476, 369, 236)),
-        ("Gears, casing and propellers", (393, 771, 276), (440, 707, 288)),
+        ("Breech, copper bus bars and feed", (307, 493, 287), (303, 505, 275)),
+        ("Windings and beam origin", (458, 401, 236), (454, 405, 236)),
+        ("Gears, casing and propellers", (393, 771, 276), (420, 719, 292)),
         ("Winch, exhaust and transom", (149, 706, 263), (179, 686, 283)),
         ("Chase guns and bow", (490, 550, 243), (530, 523, 226)),
         ("Shield contacts and salvos", (743, 496, 500), (746, 496, 500)),
     ]),
     "super-cannon": ("concept-super-cannon", [
         ("Muzzle flash and shock fronts", (188, 239, 373), (187, 231, 370)),
-        ("Barrel rails and flux collars", (444, 341, 308), (431, 318, 297)),
-        ("Honey hydraulic recoil cylinders", (566, 439, 226), (594, 413, 229)),
-        ("Elevation wheel and carriage", (712, 499, 244), (711, 462, 252)),
-        ("Truss, hoists and chains", (731, 311, 293), (721, 300, 292)),
+        ("Barrel rails and flux collars", (444, 341, 308), (443, 362, 302)),
+        ("Honey hydraulic recoil cylinders", (566, 439, 226), (533, 453, 244)),
+        ("Elevation wheel and carriage", (712, 499, 244), (656, 497, 282)),
+        ("Truss, hoists and chains", (731, 311, 293), (718, 367, 304)),
         ("Lanterns, steam lines and armor", (573, 762, 391), (595, 734, 400)),
     ]),
 }
@@ -56,9 +56,8 @@ def compare(shot, folder):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--scene", choices=SHOTS)
+    parser.add_argument("--scene", choices=SHOTS, default="skybattle")
     parser.add_argument("--render-dir", type=Path, default=ART, help="Directory containing candidate PNGs")
     args = parser.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
-    for scene in [args.scene] if args.scene else SHOTS:
-        compare(scene, args.render_dir)
+    compare(args.scene, args.render_dir)

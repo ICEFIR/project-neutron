@@ -1,0 +1,50 @@
+# Proportions before fittings
+
+## 1. Establish comparable geometry
+
+Work from an unmarked source and an ungraded candidate with a fixed aspect ratio. Record the reference resolution and which edges leave frame. Isolate the structural mass from attached equipment. Exclude flares, smoke, searchlights, sails, spars and weapon overhangs from hull length. Measure the rigged envelope separately. For a building, use the load-bearing footprint, then include eaves and projections in a second pass.
+
+1. Sketch the outer contour and the largest empty spaces as flat shapes. Mark frame coordinates for both ends, top edge, lowest point, changes of slope, widest section and each major setback. Draw the deck line or ground plane. Use the same landmarks in the candidate. Mark hidden endpoints as estimates with a visible interval.
+2. Estimate camera orientation using families of parallel lines on different faces. Fit the horizon, convergence and roll first. Pick a near and a far scale cue such as paired deck tiles or rail bays. Check whether they are the same physical size before comparing their apparent size. Count repeated units along each face and include partial end units. A large detail plate may span several building blocks.
+3. Build a plain solid for the hull, superstructure, weapon and crane. For buildings use the base, storeys, roof and major voids. Compare full-frame masks with a fixed camera. Then align just the two hull endpoints using translation, rotation and uniform scale. Keep the original framing comparison. Never stretch one axis to make the overlay agree.
+4. Compare model-space length, maximum transverse width and height on one scale in plan, side and end views. Sample width and depth at the ends, 25%, 50%, 75% and every major transition. Check the shape between the stations. Note the first and last full-width bay. Compare the center of the deepest region against the main load.
+5. A single perspective view rarely determines beam. Fit a narrower and a wider blockout with the same camera and compare the visible deck strip, front face, far rail and overlaps. If both work, report the alternatives and the physical constraint used to choose one. Use another reference if available. Leave the dimension uncertain if the evidence cannot distinguish them.
+
+Measure at least one internal interval independently of overall span. For example, Skybattle fills about 52% of both frames while its stern post to rear pilot interval contracts from 240 to 197 horizontal pixels. Record which end moved and test the camera before stretching the mesh. For repeated parts, identify the bank, position along the bank and visible face before setting the marker. A near stack paired with a far stack can resemble a good match even at high magnification.
+
+## 2. Compare before refining
+
+| Measurement | Source | Blockout | Difference | Confidence and action |
+|---|---|---|---|---|
+| Visible hull span / frame width | Endpoints and fraction | Same | Percentage points | Check camera distance |
+| Deck to keel at main load | Pixels / hull span | Same | Fraction | Verify local depth |
+| Beam / length | Evidence or range | Model units and ratio | Within range or unknown | Check end view |
+| Bridge start and end | Projected positions | Same | Along-hull offset | Move or resize mass |
+| Clear deck between structures | Local tile count | Same | Tiles | Check nearest overlap |
+
+To compare a projected landmark P use the fraction dot(P−A, B−A) / dot(B−A, B−A) between endpoints A and B. Record perpendicular displacement separately. These are image measurements. Perspective prevents treating them as physical fractions of the model. A shortfall at both ends suggests framing. A matching total with a misplaced pivot suggests incorrect station spacing. If all far-side features drift together, revisit lens and yaw before moving individual parts.
+
+Define the acceptable range from the visible edge thickness, occlusion and intended fidelity. A silhouette mismatch cannot be averaged away by many matching rivets. Keep a separate verdict for framing, proportions, materials and local detail. Save the reference, unlit blockout, orthographic views and final frame for comparison. Document any retrospective review as such.
+
+## Audit scale on two axes
+
+Draw a station map from the nose to the tail before modeling secondary detail. Mark the gun pivot, frame edges, mast, gallery ends, last window and stern. Record the length and depth of each large mass relative to a repeated feature nearby. Compare the forward and aft lengths separately. Foreshortening makes a short stern look plausible at one camera angle. Check the footprint in plan and the storey heights in elevation. State which dimensions are inferred. Carry the station map through every camera change.
+
+Write the ordered sequence of contrasting bands along a repeated assembly. Count the gaps independently of the boundaries. On Leviathan three bronze housings bound two dark bays, each with a pair of cyan bands. Count each row in isolation to avoid duplicating bands from a neighboring bore.
+
+## Compare the space around each part
+
+Pair a crop of the assembly with at least one neighboring block course visible on every side. Match scale using the same local landmark in both images. Preserve a second unscaled pair for the true proportions. Temporarily ignore the individual fittings. Compare the top outline, exposed deck, dark gaps, overlap order and number of distinct rows. Then compare the width of seams, repetition of texels, shadow under each lip and where the brightest highlight falls. Check whether the light makes the material read as painted iron, wood, glass or polished metal.
+
+Use the native files directly for fine crops. Do not enlarge a thumbnail or a reduced contact sheet. Compare 64 × 36 and 32 × 18 painting pixels against the corresponding native render regions with nearest sampling. Record the actual dimensions of each source. Return to the larger assembly to interpret any ambiguous pixels.
+
+Keep a verdict for the group alongside the individual rows. A part can be present while the group reads incorrectly. For S08–S10 compare the low bank to the height of the cargo, separate near and far outlets, and check for sky between the nearest stack and breech. For S39–S42 locate the horizontal foot, stepped webs, dark recess and inset pin before judging the gauges. If one detail dominates its supporting mass or a gap closes, record the mismatch and render another pass. Retain the previous frame in the comparison so a local improvement cannot conceal a regression.
+
+
+## Trace edge directions before choosing primitives
+
+Make a separate pass that ignores part names and color. For each prominent contour and interior stripe, mark its endpoints, neighboring faces, interruptions and repeats. Draw the local longitudinal axis between two corresponding centers. Compare edges with that axis and the local vertical. An entire tilted box, a clipped corner and stair steps can all look diagonal at thumbnail size. Follow the change of plane across a lit face, a shadowed face and the next repeat. Use an end view and a raking light to test the interpretation. Record uncertainty when perspective hides a corner.
+
+For each repeated family, record a small profile sketch or ordered face list, pitch, number of repeats and treatment at both ends. Check the first, middle and last instance at native size and enlarged. Trace contrasting lines through the gaps. Note whether each line sits on a face, crosses it, disappears behind another part or belongs to a reflection. Mark **Partial** if the mass matches but an identifying slope or stripe is lost. Keep an explicit exception for every intentional departure from the broad style. Test the check by substituting the wrong profile in a scratch copy.
+
+For example, S47 has a broad top, a diagonal shoulder, a vertical side and a lower diagonal. S48 follows those planes in red. S49 runs longitudinally on two visible levels and disappears under the gold. Compare the lit and shaded sides of the bevel. A square-only check would approve the very error this pass should catch.

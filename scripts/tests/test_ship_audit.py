@@ -17,6 +17,13 @@ class ShipAuditTests(unittest.TestCase):
         self.assertEqual(len(pairs), 124)
         self.assertEqual(set(audit.images(self.report)), {"S", "L"})
 
+    def test_one_scene_at_a_time(self):
+        for prefix, count, other in (("S", 60, "concept-super-cannon.jpg"), ("L", 64, "banner-skybattle.jpg")):
+            report = self.report.replace(other, "unavailable")
+            rows = audit.validate(self.inventory, report, prefix)
+            self.assertEqual([r["id"] for r in rows], [f"{prefix}{n:02d}" for n in range(1, count+1)])
+            self.assertEqual(set(audit.images(report, prefix)), {prefix})
+
     def test_invalid_pairings(self):
         row = next(line for line in self.report.splitlines() if line.startswith("| L01 |"))
         fields = row.split("|")

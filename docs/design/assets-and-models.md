@@ -13,7 +13,7 @@ Project Neutron aligns with **Create 6.0+**'s riveted brass, oxidized copper, an
 
 ## Concept Art Reference
 
-Use the [concept art to 3D skill](../../.agents/skills/concept-art-to-3d/SKILL.md) to build an editable scene and compare its [individual parts](ship-comparison.md). Run `just ship-inspect` to reopen both packed studio files and write projected origins and local positions to `.agent-tmp/ship-audit/`. The coordinates guide crop selection. An origin may be hidden or outside its own silhouette, so verify the point in the actual frame.
+Use the [concept art to 3D skill](../../.agents/skills/concept-art-to-3d/SKILL.md) to build an editable scene and compare its [individual parts](ship-comparison.md). Run `just ship-inspect` to reopen the packed Skybattle file and write projected origins and local positions to `.agent-tmp/ship-audit/`. The coordinates guide crop selection. An origin may be hidden or outside its own silhouette, so verify the point in the actual frame.
 
 The [ship anatomy report](ship-anatomy.md) pairs enlarged reference views with 124 numbered details, the job of each assembly and a mechanical audit. Use the numbered keys to check silhouettes, connections, wear and materials before adjusting the lighting.
 
@@ -48,8 +48,8 @@ Defined centrally in `scripts/generate_assets.py` (`PALETTE`) and enforced for b
 The Minecraft block is the scale reference for the entire shot. Keep long straight armor courses, stepped keels, squared cargo, chunky turrets and terraced mountain silhouettes visible at trailer size. Allow diagonals where the machinery needs them. A pitched barrel carries its own local cross-section with it.
 
 - **Large forms.** Start with full blocks, slabs and stairs. Use flat broad faces on receivers, housings, ammunition and engines. A large shaft can suggest a circle with a stair cut at each corner. The opening through a jacket stays square and centered. Keep the teeth, paddles and outer steps readable against the sky.
-- **Diagonal faces.** The skyship accelerator has four flat sides and four broad 45° shoulders. Continue the copper windings across these planes. Run a cyan line along each upper shoulder as well as the side and interrupt both with gold clamps. Keep the siege battery square with stepped coils.
-- **Landscape.** Generate original 16×16 tiles for the alpine valley with nearest sampling. Grass has a jagged fringe on its dirt sides. Dark trunks and tiered leaves break up the ridges. Use light shoals against gravel and a darker reflective channel with horizontal ripple marks. Water is opaque in these distance shots. The terrain uses 1.75 scene units per cell for staging.
+- **Diagonal faces.** The skyship accelerator has four flat sides and four broad 45° shoulders. Continue the copper windings across these planes. Run a cyan line along each upper shoulder as well as the side and interrupt both with gold clamps. Keep the siege bores square. Cut the four outer corners of the bronze housings and cyan rings. Three housings bound two pairs of rings on each tube.
+- **Landscape.** Generate original 16×16 tiles for the alpine valley with nearest sampling. Grass has a jagged fringe on its dirt sides. Dark trunks and tiered leaves break up the ridges. Use light shoals against gravel and a darker reflective channel with horizontal ripple marks. Water is opaque in these distance shots. The terrain uses 1.25 scene units per cell for staging. Group oak crowns and layered conifers over moss patches. Alpha gaps break up the leaf edges.
 - **Fine detail.** Reserve fractional geometry for ledges, clips, copper ribs, seals, guides and fasteners. Use hard pixel transitions for material patterns. Keep highlights narrow on brass, red-brown turns distinct on copper and a few broad yellow-orange patches inside the honey sleeves. Sample the sleeves in one ship-local grid so the pattern continues across joints.
 - **Effects.** Keep a shield dome and beam physically coherent in space. Give contact rings, compression fronts, missile bodies and exhaust fragments visible square cells. Use soft sun shafts, bounce, smoke and haze to separate depth. Watch for bloom that merges the stairs into smooth hoops.
 
@@ -96,7 +96,7 @@ Generate a still with `just render-blender --scene skybattle --samples 112`. Sub
 
 1. Run `just render-blender --scene super-cannon --preview --width 1152 --height 648 --samples 10` for a scratch render. Substitute `skybattle` for the other ship. Preview mode writes to `.agent-tmp/blender-preview/` and excludes `--save-blend`.
 2. Run `just compare-blender --scene super-cannon --render-dir .agent-tmp/blender-preview` with Pillow installed. Open the paired panels in `.agent-tmp/blender-detail/`. Each scene has six pairs, with separate crop centers for the painting and camera. Update the regions in `scripts/compare_blender.py` if the composition changes.
-3. Check the [mechanical audit](ship-anatomy.md#mechanical-audit) in orthographic views before accepting a close match in perspective. Run `just compare-blender` after the full renders to inspect both committed image paths.
+3. Check the [mechanical audit](ship-anatomy.md#mechanical-audit) in orthographic views before accepting a close match in perspective. Run `just compare-blender` after rendering Skybattle. All three comparison commands default to Skybattle. Select Leviathan separately with `--scene super-cannon`.
 
 ## Generated In-Game Resources & Blockbench Mockups
 

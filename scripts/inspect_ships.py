@@ -1,5 +1,6 @@
 """Reopen the published Blender sets without saving and project assembly origins for crop review."""
 from collections import Counter
+import argparse
 import csv
 from pathlib import Path
 import sys
@@ -25,10 +26,39 @@ def check_path(parts, source, start, direction, length):
             raise ValueError(f"{source.name} path from {start} crosses {part.name}")
 
 
+def check_shoulders(obj, face_count):
+    slopes, flats = set(), set()
+    for face in obj.data.polygons:
+        x, y, z = face.normal
+        if abs(x) > .00001:
+            continue
+        if max(abs(y), abs(z)) > .99999:
+            flats.add((round(y), round(z)))
+        elif abs(abs(y) - abs(z)) < .00001:
+            slopes.add((y > 0, z > 0))
+    if len(slopes) != 4 or len(flats) != 4 or len(obj.data.polygons) != face_count:
+        raise ValueError(f"Restore four diagonal shoulders and four flats on {obj.name}")
+
+
+def check_siege_scale(parts):
+    hull, = [p for p in parts if p.name == "Citadel"]
+    decks = [p for p in parts if p.name.split(".")[0] == "Bridge deck"]
+    if abs(hull.dimensions.x-81) > .001 or len(decks) != 6 or max(p.dimensions.x for p in decks) < 24:
+        raise ValueError("Check Leviathan hull length and six bridge setbacks")
+    for bore in (p for p in parts if p.name.split(".")[0] == "Bore"):
+        labels = {"Coil", "Jacket", "Flux ring"}
+        sections = [p for p in bore.children if p.name.split(".")[0] in labels]
+        for section in sections:
+            check_shoulders(section, 48)
+        order = [p.name.split(".")[0] for p in sorted(sections, key=lambda p: p.location.x)]
+        if order != ["Coil", "Flux ring", "Jacket", "Flux ring"]*2 + ["Coil"]:
+            raise ValueError(f"Expected two cyan pairs between three bronze collars on {bore.name}")
+
+
 def check_profiles(parts, sky):
     """Test the local surfaces, allowing each parent assembly to rotate in the shot."""
     required = {"End bell", "Turbine", "Rotor boss"} if sky else {
-        "Coil", "Jacket", "Flux ring", "Muzzle frame", "Load", "Honey hydraulic recoil cylinder"
+        "Muzzle frame", "Load", "Honey hydraulic recoil cylinder"
     }
     if sky:
         # S47–49. A square-only rule erases the painted diagonals on the accelerator.
@@ -40,21 +70,12 @@ def check_profiles(parts, sky):
             if label not in {"Field winding", "Copper winding", "Insulator", "Terminal"}:
                 continue
             counts[label] += 1
-            slopes = set()
-            flats = set()
-            for face in obj.data.polygons:
-                x, y, z = face.normal
-                if abs(x) > .00001:
-                    continue
-                if max(abs(y), abs(z)) > .99999:
-                    flats.add((round(y), round(z)))
-                elif abs(abs(y) - abs(z)) < .00001:
-                    slopes.add((y > 0, z > 0))
-            if len(slopes) != 4 or len(flats) != 4 or len(obj.data.polygons) != 10:
-                raise ValueError(f"Restore four diagonal shoulders and four flats on {obj.name}")
+            check_shoulders(obj, 10)
         if counts != {"Field winding": 15, "Insulator": 15, "Copper winding": 36,
                       "Terminal": 1, "Shoulder filament": 4}:
             raise ValueError(f"Accelerator repetition changed: {counts}")
+    else:
+        check_siege_scale(parts)
     seen = set()
     for obj in parts:
         label = obj.name.split(".")[0]
@@ -70,6 +91,27 @@ def check_profiles(parts, sky):
         raise ValueError(f"Missing profile groups: {sorted(required - seen)}")
 
 
+def hull_stations(parts, directory, name):
+    """Measure the voxel hull alone in ship axes, one transverse slice per unit."""
+    hull, = [p for p in parts if p.name == "Citadel"]
+    points = [hull.matrix_local @ v.co for v in hull.data.vertices]
+    sections = {}
+    for face in hull.data.polygons:
+        corners = [points[i] for i in face.vertices]
+        x = min(v.x for v in corners)
+        if max(v.x for v in corners) == x:
+            continue  # End caps sit on the boundary between stations.
+        sections.setdefault(round(x), []).extend(corners)
+    length, beam, depth = hull.dimensions
+    print(f"{name} Citadel in blocks: {length:g} long, {beam:g} wide, {depth:g} deep")
+    with (directory / f"{name}-hull.csv").open("w", newline="") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(("x_start", "y_min", "y_max", "z_min", "z_max"))
+        for x, vertices in sorted(sections.items()):
+            writer.writerow((x, min(v.y for v in vertices), max(v.y for v in vertices),
+                             min(v.z for v in vertices), max(v.z for v in vertices)))
+
+
 def inspect_scene(name, camera):
     bpy.ops.wm.open_mainfile(filepath=str(ROOT / "studio" / f"{name}.blend"))
     bpy.context.view_layer.update()
@@ -83,7 +125,7 @@ def inspect_scene(name, camera):
     tiles = {node.image.name for material in valley.materials for node in material.node_tree.nodes
              if node.type == "TEX_IMAGE" and node.image and node.image.packed_file
              and node.interpolation == "Closest" and tuple(node.image.size) == (16, 16)}
-    for tile in ("turf", "sod", "bank", "slate", "ice", "bark", "needles", "fir", "shingle", "stream", "shoal"):
+    for tile in ("turf", "sod", "bank", "slate", "ice", "bark", "oak", "moss", "needles", "fir", "shingle", "stream", "shoal"):
         if "alpine_" + tile not in tiles:
             raise ValueError(f"Missing packed nearest-neighbor terrain tile {tile}")
     ship = Ship.from_scene(name)
@@ -120,6 +162,7 @@ def inspect_scene(name, camera):
         print("27 bore samples clear. Both hoists connected by bounding boxes")
     output = ROOT / ".agent-tmp/ship-audit" / f"{name}.csv"
     output.parent.mkdir(parents=True, exist_ok=True)
+    hull_stations(parts, output.parent, name)
     with output.open("w", newline="") as stream:
         writer = csv.writer(stream)
         writer.writerow(("part", "parent", "grid_x", "grid_y", "camera_depth", "ship_x", "ship_y", "ship_z"))
@@ -133,5 +176,8 @@ def inspect_scene(name, camera):
 
 
 if __name__ == "__main__":
-    inspect_scene("super-cannon", "Siege")
-    inspect_scene("skybattle", "Sky Duel")
+    sets = {"skybattle": "Sky Duel", "super-cannon": "Siege"}
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--scene", choices=sets, default="skybattle")
+    args = parser.parse_args(sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else [])
+    inspect_scene(args.scene, sets[args.scene])
