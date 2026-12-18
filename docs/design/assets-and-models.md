@@ -39,6 +39,14 @@ Defined centrally in `scripts/generate_assets.py` (`PALETTE`) and enforced for b
 - **EMP & disruption:** Deep/mid/glow violet (`#4A1C7A`–`#D698FF`)
 - **Viscous honey & thermal buffers:** Deep/mid/glow amber (`#9C560E`–`#FCCE48`)
 
+## Real GPU Renders (Blender Cycles OptiX & Rust `wgpu`, D-015)
+
+| Blender Cycles OptiX — Actual Minecraft JSON Models | Rust `wgpu` — Live `neutron-sim` AC6 Battle |
+|---|---|
+| ![Blender Cycles Block Showcase](../../docs/assets/concept/render-blender-showcase.png) | ![Rust wgpu Live Sim Battle](../../docs/assets/concept/render-wgpu-live-battle.png) |
+
+![Blender Cycles Exact-Aim 3D Battle](../../docs/assets/concept/render-blender-kinetic-battle.png)
+
 ## Generated In-Game Resources & Blockbench Mockups
 
 ![Texture Atlas Preview](../../docs/assets/concept/texture-atlas-preview.png)
@@ -60,5 +68,7 @@ Defined centrally in `scripts/generate_assets.py` (`PALETTE`) and enforced for b
 
 - **Regenerate assets & previews:** `just assets-gen` (requires Pillow).
 - **Validate all references & PNG dimensions:** `just assets-check` (pure Python stdlib; runs in `just gates` and CI).
+- **Render real 3D Cycles OptiX scenes:** `just render-blender --scene all` (requires Blender on PATH).
+- **Render live `neutron-sim` battle via Rust `wgpu`:** `just render-sim` (runs on host Vulkan/DX12/Metal GPU).
 - **Quantize concept art to Create palette:** `python3 scripts/generate_assets.py --quantize <in.png> <out.png> --size 16`.
 - Every blockstate must resolve to an existing model, every model texture reference in `neutron:` must resolve to a valid 16×16 or 32×32 PNG, and every `.bbmodel` must parse with non-empty cube geometry.

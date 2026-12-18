@@ -99,8 +99,10 @@ Minecraft + Create assets have strict visual conventions (16x/32x pixel-art text
    - Optional AI text-to-3D concept/mesh generators (e.g., Tripo 3D / Meshy) can produce high-detail references or voxelized meshes for organic crystals or exo-armor silhouettes before final Blockbench cleanup.
 2. **2D Textures & Pixel Art:**
    - Use concept generation (built-in `image-generator`) followed by a deterministic Python/Pillow post-processing script: palette quantization to Create's material ramps (brass, zinc, andesite, honey amber, neutron cyan/violet), nearest-neighbor downscaling to 16×16 / 32×32, seamless tiling verification, and emissive/glow mask generation.
-3. **Shaders & VFX:**
-   - Custom GLSL / Iris-friendly shaders and Flywheel instanced renderers for animated energy shield hex-grids, impact ripples, additive crystal beams, and animated fluid surfaces.
+3. **Three-Tier Real Rendering Architecture (D-015):**
+   - **In-Game Minecraft (Rust-Packed GPU Buffers → Single-Draw OpenGL / Flywheel):** Avoid brittle Vulkan↔OpenGL cross-API compositing. Instead, `neutron-sim` packs GPU-ready flat binary arrays (`MissileInstance`, pre-triangulated AC6 ribbon vertices, crystal beam quads, shield impact uniforms, brass rail shells) directly into a reusable direct `ByteBuffer` so Java issues **1 instanced draw call per layer** (<0.1 ms, zero JVM GC, native Z-buffer occlusion, full Iris/Sodium/Flywheel shader compatibility).
+   - **Standalone Live Sim & Debug Renderer (`sim/neutron-render`, Rust `wgpu`):** Renders live `neutron-sim` battles (AC6 missile trails, shields, broadsides, fleet formations) directly on the host GPU via `wgpu` without launching Minecraft, supporting instant headless PNG/MP4 visual debugging (`just render-sim`).
+   - **Hero Stills & Cinematics (Headless Blender Cycles OptiX, `scripts/render_blender.py`):** Imports our real Minecraft JSON models & nearest-neighbor 16×16 textures with exact mathematical 3D aim vectors (`aim_dir = normalize(target - muzzle)`) and raytraces studio block showcases & battle cinematics (`just render-blender`).
 
 ## Invariants
 

@@ -83,6 +83,22 @@ flowchart LR
 
 ---
 
+## Real GPU Rendering: Blender Cycles (OptiX) & Rust `wgpu` Live Sim
+
+In-game Minecraft rendering uses **Rust-packed GPU buffers → single-draw OpenGL/Flywheel instancing** (zero JVM allocations, full Z-buffer & Iris/Sodium shader compatibility), paired with two real GPU renderers (`D-015`):
+
+| Blender 5.x Cycles OptiX — Real Minecraft JSON Models (`just render-blender`) | Rust `wgpu` Vulkan — Live `neutron-sim` 56-Missile AC6 Battle (`just render-sim`) |
+| :---: | :---: |
+| <img src="docs/assets/concept/render-blender-showcase.png" alt="Real Blender Cycles OptiX raytraced studio render of Project Neutron's actual Minecraft 1.21.1 JSON block models and 16x16 pixel textures" width="100%" /> | <img src="docs/assets/concept/render-wgpu-live-battle.png" alt="Real Rust wgpu Vulkan GPU render of a live neutron-sim battle with 56 Proportional-Navigation AC6 missiles, cyan and violet shield domes, and an exact-aim accelerator beam" width="100%" /> |
+| *Headless Blender Cycles OptiX raytracing our actual `.json` models & 16×16 textures* | *Real-time `sim/neutron-render` (`wgpu`) visualizing live `neutron-sim` PN missile curves & shields* |
+
+<div align="center">
+<img src="docs/assets/concept/render-blender-kinetic-battle.png" alt="Real Blender Cycles OptiX 3D voxel battle render with mathematically exact turret aim vectors for twin-rail railgun, starboard rotary Gatling, and triple naval cannon" width="100%" />
+<em>Mathematically Exact-Aim 3D Cycles Render — Every Turret Barrel, Plasma Beam & Gatling Tracer Strictly Aligned Along <code>normalize(target - muzzle)</code></em>
+</div>
+
+---
+
 ## In-Game Resources, Pixel Textures & 3D Blockbench Mockups
 
 Generated and validated deterministically via `just assets-gen` / `just assets-check` ([`docs/design/assets-and-models.md`](docs/design/assets-and-models.md)):
