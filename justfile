@@ -47,6 +47,10 @@ assets-check:
 
 # --- Real 3D Rendering (Blender Cycles OptiX & Rust wgpu live battle viewer, D-015) ---
 
+# Check the packed studio files and project part origins into the audit grid.
+ship-inspect:
+    PATH=/usr/bin:/bin:$PATH blender --background --factory-startup --python-exit-code 1 --python scripts/inspect_ships.py
+
 # Validate every numbered reference and build the offline paired crop viewer.
 ship-audit:
     python3 scripts/ship_audit.py

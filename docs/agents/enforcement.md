@@ -11,6 +11,8 @@ Prose-only rules drift across sessions. Whenever a defect repeats, add a check w
 | Rule | Enforced by |
 |---|---|
 | Every numbered ship comparison has one matching reference, in-frame points and the reviewed image bytes | **Active** via `just ship-audit` in `scripts/ship_audit.py`. Visual judgments require direct inspection. |
+| Accelerator bands retain diagonal shoulders. Siege jackets, rings and loads retain square or stepped faces. Alpine tiles stay packed at 16×16 | **Active** via `check_profiles` in `just ship-inspect`. Check the visual scale with the [concept art to 3D skill](../../.agents/skills/concept-art-to-3d/SKILL.md). |
+| The crane posts and lifting assemblies have continuous bounding boxes back to the girders | **Active** via `Ship.check_hoists` during siege generation and `just ship-inspect` on saved scenes. This checks separation in the static pose. |
 | The Leviathan triple mount has three evenly spaced, level and parallel bore centerlines with aligned muzzle faces | **Active:** `battery_axes` in `scripts/cinematic_ships.py` checks the cradle and modeled sleeves during `just render-blender --scene super-cannon` |
 | Skyship rotor discs clear the gears and siege gantry supports clear the gears and ammunition | **Active:** `Ship.check_clearance` in `scripts/cinematic_ships.py` during `just render-blender --scene skybattle` and `--scene super-cannon` |
 | Docs follow caps, frontmatter, valid links, unexpired plans, valid decision IDs, and no root `CLAUDE.md`/`GEMINI.md` | **Active:** `just docs-check` (`scripts/docs-check.py`, `config/docs-check.toml`) + CI |

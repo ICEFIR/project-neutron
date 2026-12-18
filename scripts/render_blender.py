@@ -617,8 +617,10 @@ class VoxelGrid:
         materials: dict[str, bpy.types.Material],
         world_matrix: Matrix | None = None,
         voxel_size: float = 1.0,
+        side_materials: dict[str, str] | None = None,
     ) -> bpy.types.Object:
-        mat_keys = sorted(set(self.cells.values()))
+        sides = side_materials or {}
+        mat_keys = sorted(set(self.cells.values()).union(sides.values()))
         mat_idx = {k: i for i, k in enumerate(mat_keys)}
 
         bm = bmesh.new()
@@ -628,12 +630,13 @@ class VoxelGrid:
 
         for (x, y, z), mkey in cells.items():
             mi = mat_idx[mkey]
+            side = mat_idx[sides.get(mkey, mkey)]
             for (dx, dy, dz), corners in self._FACES:
                 if (x + dx, y + dy, z + dz) in cells:
                     continue
                 verts = [bm.verts.new(((x + cx) * s, (y + cy) * s, (z + cz) * s)) for cx, cy, cz in corners]
                 face = bm.faces.new(verts)
-                face.material_index = mi
+                face.material_index = side if dz == 0 else mi
                 for loop, uv in zip(face.loops, self._UVS):
                     loop[uv_layer].uv = uv
 
