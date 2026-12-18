@@ -1,0 +1,73 @@
+---
+kind: design
+area: gameplay
+status: draft
+last_verified: 2026-12-17
+---
+
+# Project Neutron — Gameplay Vision & Systems
+
+## Summary
+
+Project Neutron is a **Create 6.0+ / Create: Aeronautics** expansion for **Minecraft 1.21.1 (NeoForge)** combining kinetic engineering, resonant crystal energy, fluid thermodynamics, vehicle-mounted energy shields, EMP warfare, beams, reactors, heavy ordnance, exo-armor, and blueprint fabrication. Everything is built for multiplayer airship, vehicle, and fortress engineering on moving physics contraptions.
+
+## Core Resource Loop
+
+**Kinetic Power (Create SU/RPM) + Simulated Fluids (Honey, Water, Cryo, Molten) → Resonant Crystal Energy (Neutron Flux) → Shields, Beams, Weapons, Propulsion, and Exo-Gear.**
+
+## Systems & Mod Ideas
+
+### 1. Crystals & Resonance
+- **Resonant Crystals** grown naturally or refined via Create sequenced assembly.
+- Crystal cut, purity, and frequency tune subsystem behavior: higher flux storage, tighter beam focus, harder shield resonance, EMP resistance, or unstable high-yield payloads.
+
+### 2. Liquid & Fluid Simulation (Energy Generation, Cooling & Sloshing)
+- Physically simulated fluids powered by the native Rust solver (viscosity, pressure, flow rate, thermal capacity, boiling/condensing, and tank sloshing mass shift on Sable contraptions).
+- **Viscous Bio-Fluid Energy (Honey & Dense Fluids):** Honey and high-viscosity fluids drive **Viscous Turbines / Hydraulic Torque Converters** (high torque, thermal buffering, viscous recoil/shock damping, and sticky bio-flux extraction).
+- **Thermal Cooling & Power Cycles:** Water/steam loops, cryogenic coolants, molten metals, and liquid neutron moderators flow through radiators, heat exchangers, and reactor cores. Low-viscosity coolants circulate fast; dense fluids absorb massive heat spikes.
+- **Breaches & Leaks:** Punctured pipes or tanks on a flying ship vent pressurized steam, leak coolant/honey, and shift center-of-mass dynamically.
+
+### 3. Generators & Gears
+- **Kinetic Flux Generators:** Convert Create SU/RPM into Neutron Flux; scale with resonant crystal cores and fluid cooling.
+- **Neutron Gears & Magnetic Couplings:** High-torque, high-RPM transmission components, slip-clutches for rapid turret slewing, and hydraulic couplings driven by simulated fluid pressure.
+
+### 4. Reactors
+- Modular **Crystal / Neutron Reactors** ranging from compact airship cores to multi-block base reactors.
+- Simulates neutron flux density, core temperature, coolant flow/phase change, and containment field load.
+- Overdriving yields huge surge output for shields or siege beams; losing coolant or containment triggers localized EMP shockwaves or meltdowns.
+
+### 5. Energy Shields & EMP Counterplay
+- Inspired by *Trailmakers: Spacebound* vehicle combat ([ScrapMan showcase](https://www.youtube.com/watch?v=s7872bEwJMQ)):
+  - **Directional Panel Projectors** and **Bubble Shield Projectors** mountable on both bases and moving Aeronautics craft.
+  - Shields intercept ballistic rounds, explosives, and continuous beams using a finite **integrity pool** backed by reactor flux, rendering directional hex-grid impact ripples.
+  - Sustained fire overloads and shatters shields into a recharge cooldown; multiple emitters can overlap or pool capacity at high flux draw.
+- **EMP Weapons & Counterplay:**
+  - **EMP Launchers & EMP Bombs** deal heavy overload damage to active shields.
+  - Direct EMP hits on unshielded craft temporarily scramble Create/Aeronautics controls, thrusters, turrets, and redstone logic.
+  - Counterplay rewards layered shield coverage, crystal hardening, and mechanical/control redundancy.
+
+### 6. Guns, Bombs, AC6-Style Missiles & Interception
+- **Mounted Turrets & Cannons:** Autocannons, kinetic railguns, crystal blasters, and EMP launchers. Every shot feeds real **recoil impulse and torque** back into the host Sable physics body.
+- **AC6-Style Missiles & Energy Missiles:**
+  - Multi-lock targeting (both whole-craft lock and subsystem lock on large ships) with staggered **ripple-fire salvos** that cold-launch cleanly off moving Sable ships into blooming arcs.
+  - Distinct flight profiles: **Direct High-G**, **Vertical Lofting (VLS)**, **Split Missiles** (bursting mid-flight into micro-munition rings), **Energy / Plasma Missiles** (capacitor-powered curving arcs leaving lingering thermal/shield-drain clouds), and **EMP Missiles**.
+  - **Proportional Navigation (PN)** clamped by lateral G-limits so nimble fighters and Exo-Armor players can dodge heavy salvos with sharp maneuvers while large ships must rely on layered defenses.
+- **Layered Interception & Electronic Warfare:**
+  - **Hard-Kill:** CIWS rotary flak turrets, Point-Defense (PD) crystal beams (thermal dwell cook-off, saturable by split swarms), and agile Counter-Missiles (ABM) with coordinated ship-wide threat assignment so friendly turrets don't waste fire on the same missile.
+  - **Soft-Kill:** Thermal flares, resonant crystal chaff, and EMP jammers that blind or decoy seekers.
+- **Physics Ordnance & Bombs:** Dropped from Aeronautics bays inheriting craft momentum—HE/bunker-buster, EMP, implosion/gravity, and configurable high-tier Neutron warheads (with server-configurable blast/grief caps).
+
+### 7. Beams
+- Continuous **Crystal Beams** routed through **Focusing Lenses, Mirrors, Prisms, and Splitters** across both static terrain and moving Sable sub-levels.
+- Dual-purpose: long-range **wireless power transfer** between ships/bases and **continuous thermal/siege weapons** that carve armor or burn down shields.
+
+### 8. Armor & Exosuits
+- Modular **Crystal-Weave Exo-Armor** fueled by backtank/crystal cells: personal micro-shield, thruster assist for mid-air boarding of Aeronautics ships, EMP/radiation hardening, and HUD goggles for flux, thermal, and shield telemetry.
+
+### 9. Contraptions & Blueprints
+- **Neutron Blueprints** extending Create Schematics: capture and project full weaponized ships/installations—preserving frequency channels, shield projector configs, and fluid/reactor plumbing—for holographic construction previews and automated fabrication.
+
+## Invariants
+
+- Every block, weapon, shield, pipe, and reactor must work identically on static world grids and moving Create: Aeronautics / Sable sub-levels.
+- Destructive mechanics (meltdowns, neutron bombs, siege beams) expose server-side config caps for multiplayer balance.

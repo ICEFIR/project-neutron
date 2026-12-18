@@ -1,0 +1,33 @@
+# just docs-check (scripts/docs-check.py): enforce docs/agents/docs-format.md.
+enforce = ["size", "links", "retired", "frontmatter", "plans", "decisions", "generated", "tool-files", "repeats"]
+
+exempt = [
+  "**/target/**",
+  "**/build/**",
+  "**/node_modules/**",
+  "**/CHANGELOG.md",
+]
+
+# Retired names: any doc outside docs/decisions/ naming one fails docs-check.
+retired = []
+
+[[cap]]
+glob = "AGENTS.md"
+fail = 12288
+
+[[cap]]
+glob = "docs/agents/*.md"
+fail = 12288
+
+[[cap]]
+glob = "**/SKILL.md"
+fail = 16384
+lines = 500
+
+[[cap]]
+glob = ".agents/skills/*/references/**"
+fail = 15360
+
+[[cap]]
+glob = ".agents/rules/*.md"
+fail = 800

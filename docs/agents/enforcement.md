@@ -1,0 +1,19 @@
+---
+kind: rule
+area: platform
+last_verified: 2026-12-17
+---
+
+# Rules and what enforces them
+
+Prose-only rules drift across sessions. Whenever a defect repeats, add a check whose error names the fix and record it here.
+
+| Rule | Enforced by |
+|---|---|
+| Docs follow caps, frontmatter, valid links, unexpired plans, valid decision IDs, and no root `CLAUDE.md`/`GEMINI.md` | **Active:** `just docs-check` (`scripts/docs-check.py`, `config/docs-check.toml`) + CI |
+| Simulation math, fluid/thermal solvers, AC6 missiles, interception, and shield/EMP physics stay deterministic, bounded, and leak-free | **Active:** `just sim-test` + `just sim-soak` (500-missile × 2000-tick battle soak asserting <5 ms step budget, zero `NaN`/`Inf`, bit-identical deterministic hash) + CI |
+| Rust FFI ABI matches Java `ByteBuffer` layout and never panics across FFI | **Active:** `sim/neutron-ffi` unit tests + live Java ↔ Rust `FfiRoundTripTest` (`just mod-build`) + CI |
+| Multiplayer stability holds under salvo saturation, packet loss, jitter, late-joins, chunk unloads, and ship disassembly | **Active (budgeting):** `just mod-nettest` (`NetStabilityTest`); **Planned (chaos):** multi-client rejoin & ship-disassembly harness + `/neutron perf` & `/neutron stress` |
+| Cross-platform native binaries build for Linux/Windows/macOS | **Active (build check):** GitHub Actions matrix (`ubuntu-latest`, `windows-latest`, `macos-latest`); **Planned:** `aarch64` release packaging into `META-INF/natives/` |
+| Gameplay code uses Sable sub-level adapter instead of raw world lookups | **Active (boundary):** `SubLevelAdapter` interface; **Planned:** ArchUnit / Checkstyle static check + moving sub-level GameTest |
+| No server-only or native-loader leaks on dedicated server/client sides | Planned: NeoForge `runGameTestServer` + `runClient` smoke checks |

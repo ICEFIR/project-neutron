@@ -1,0 +1,104 @@
+---
+kind: design
+area: sim
+status: draft
+last_verified: 2026-12-17
+---
+
+# Project Neutron — Technical Architecture
+
+## Summary
+
+Project Neutron pairs a **Minecraft 1.21.1 NeoForge + Create 6.0+ + Sable (Create: Aeronautics)** mod layer (`mod/`) with a **native Rust SIMD simulation engine** (`sim/`) shipped as bundled cross-platform binaries inside the mod JAR. The Rust engine eliminates JVM GC pauses on fluid, thermal, beam, shield, and ballistic workloads while keeping deterministic server-authoritative multiplayer.
+
+## Target Stack
+
+- **Minecraft / Loader:** Minecraft 1.21.1, NeoForge (ModDevGradle), Java 21 toolchain.
+- **Create & Physics Ecosystem:** Create 6.0+, **Sable** (`ryanhcode/sable`, Rapier-backed sub-levels), **Sable Companion** (`ryanhcode/sable-companion`), and **Create: Simulated / Create: Aeronautics** (`Creators-of-Aeronautics/Simulated-Project`) · D-001.
+- **Simulation Core:** Rust (`sim/neutron-sim`, `sim/neutron-ffi`) compiled as a `cdylib` and loaded via JNI with zero-copy batched direct `ByteBuffer` slabs · D-002.
+
+## Native Rust Simulation Engine (`sim/`)
+
+### Why Rust + SIMD (and How GPU Fits)
+- **Zero JVM GC pressure:** Fluid cells, thermal nodes, shield impact ripples, EMP propagation fields, and sub-stepped ballistic/beam raycasts run in flat **Struct-of-Arrays (SoA)** buffers in Rust.
+- **CPU SIMD as Server Authority:** Hot loops use explicit SIMD (`wide` / `glam` / target-feature vectorization) with deterministic fixed-timestep stepping so dedicated headless servers (which rarely have GPUs) stay fast, reproducible, and desync-free · D-003.
+- **Optional GPU Acceleration (`wgpu`):** Structured behind a compute backend trait (`SimBackend`). CPU SIMD is always the default authoritative path; `wgpu` compute shaders can accelerate opt-in dense fluid/particle grids on GPU-equipped hosts and power client-side visual fluid splashes, shield hex-ripple shaders, and beam volumetrics · D-003.
+
+### Simulation Modules (`neutron-sim`)
+1. **Fluid & Thermal Solver:**
+   - **Pipe/Vessel Network Solver:** Pressure, viscosity (honey vs water vs cryo vs steam), flow rate, head pressure, heat transport, and phase change (liquid ↔ gas).
+   - **Vessel Sloshing & Local Grid Solver:** Compact 3D/2.5D cell grids for reactor coolant channels and open/sloshing tanks, exporting live center-of-mass offsets and impulse vectors back to Sable rigid bodies · D-005.
+2. **Energy Shield & EMP Solver:**
+   - Analytical & mesh-bounded shield volumes (spheres, ellipsoids, oriented panels) in local sub-level coordinates, ray-shield intersection, integrity drain, overload/cooldown state machines, and EMP disruption radius/falloff.
+3. **AC6 Missiles, Ballistics, Interception & Beam Raycasting:**
+   - All active missiles, split sub-munitions, flak shells, counter-missiles, flares, and chaff live in Rust SoA slots (**never** vanilla Minecraft `Entity` objects) · D-007.
+   - Multi-phase guidance (cold-launch ejection, lofting/splitting, G-limited Proportional Navigation), seeker-cone decoy/EMP logic, coordinated multi-turret CIWS/PD threat assignment by Time-to-Impact (TTI), continuous sub-stepped ballistic integration, recoil impulses, and multi-bounce optical beam routing across world + sub-level transforms.
+4. **Mirrored Voxel Occupancy Cache (Shared Native Collision):**
+   - Java streams compact dirty `16×16×16` sub-chunk occupancy bitmasks (~512 bytes/section) and Sable ship hull bitmasks into Rust on load/change · D-007.
+   - Rust runs native SIMD DDA ray/swept-sphere collision against terrain and rotated ship hulls with **zero per-projectile JNI callbacks**, shared across missiles, beams, explosion occlusion, and fluid hull breaches.
+5. **Reactor & Flux Network Solver:**
+   - Coupled neutron-flux / temperature / coolant-heat-exchange ODE steps with stability/meltdown thresholds.
+
+### Zero-Copy Batched JNI Boundary (`neutron-ffi`)
+- Never call JNI per block, per fluid cell, or per projectile.
+- Each simulation tick (20 Hz fixed, with internal Rust sub-steps as needed):
+  1. Java writes dirty inputs (craft poses from Sable, new shots, valve/pump RPM changes, shield power budgets) into a pre-allocated direct `ByteBuffer`.
+  2. One JNI call: `stepWorld(worldHandle, inputBuf, inputLen, outputBuf, outputCap)`.
+  3. Rust steps all solvers in parallel (Rayon / SIMD) and writes compact binary delta events (shield hits, recoil impulses, fluid mass shifts, reactor telemetry, beam endpoints, EMP triggers) into `outputBuf`.
+  4. Java applies deltas to NeoForge/Sable entities and broadcasts chunk/sub-level-scoped network packets.
+
+### Cross-Platform Native Binary Packaging (Rapier / Sable Model)
+- Mirror Sable's native distribution pattern: bundle compiled libraries inside the mod JAR under `META-INF/natives/<os>-<arch>/`:
+  - `linux-x86_64/libneutron_ffi.so`
+  - `linux-aarch64/libneutron_ffi.so`
+  - `windows-x86_64/neutron_ffi.dll`
+  - `macos-aarch64/libneutron_ffi.dylib`
+  - `macos-x86_64/libneutron_ffi.dylib`
+- On mod startup, a tiny loader verifies OS/arch, extracts the matching library into a content-hashed cache directory, and calls `System.load(...)`.
+- CI builds all targets via a GitHub Actions matrix (or `cargo-zigbuild` for Linux cross-builds) and packages a single universal JAR.
+
+## Create: Aeronautics / Sable Integration
+
+- All spatial queries, beam rays, shield volumes, and fluid-tank mass offsets pass through a thin **Sub-Level Adapter** backed by `SableCompanion`.
+- Weapons, shields, and fluid tanks mounted on a Sable ship transform seamlessly between ship-local space and world space; recoil, explosions, and liquid sloshing apply forces/torques back to the Sable rigid body · D-001.
+
+## Multiplayer Stability & Networking Architecture
+
+- **Server-authoritative with client Rust prediction:** Rust sim runs authoritatively on the server; clients run the same bundled native library for smooth local missile/beam interpolation and VFX, smoothly reconciling when server drift exceeds threshold (e.g. >0.25 blocks) · D-004, D-008.
+- **Ship-local anchoring:** Shields, turrets, fluid vessels, and missile launch origins anchor to Sable sub-level local coordinates + sub-level ID so ship systems never visually trail behind moving craft under latency · D-008.
+- **Prioritized per-player bandwidth budgets:** NeoForge `CustomPacketPayload` sync uses a 4-tier per-tick byte budget so massive AC6 salvos never trigger Netty overflows or client disconnects:
+  - **P0 (Immediate reliable):** Shield breaks, EMP triggers, interceptions, detonations, meltdowns.
+  - **P1 (Reliable):** Compact salvo spawn descriptors (one packet spawns an entire staggered salvo via deterministic seed/params), lock-on updates, fluid breaches.
+  - **P2 (Coalesced 2–5 Hz):** Quantized drift corrections for live missiles.
+  - **P3 (Best-effort, shed first):** Cosmetic fluid sloshing ripples and distant VFX.
+- **Generational handles & clean lifecycle:** Every Rust sim slot uses `(index, generation)` handles to reject stale packets. Players joining or entering range receive a compact active-battle snapshot; chunk unloads, disconnects, and Sable ship disassembly deterministically free Rust handles · D-008.
+- **FFI crash isolation & tick watchdog:** Every `neutron-ffi` entry wraps in `std::panic::catch_unwind` with `NaN`/`Inf` output guards so a solver fault quarantines cleanly instead of crashing the JVM server. Configurable per-craft/chunk/world caps and tick-budget shedding protect server TPS · D-008.
+
+### Automated Multiplayer Stability Tooling
+- **Rust battle soak (`just sim-soak`):** Headless multi-ship stress test (hundreds of AC6 missiles, CIWS, PD beams, shields, EMP, breaching fluid reactors) asserting p99 step budget, zero heap growth after warmup, zero `NaN`/`Inf`, and deterministic replay hashes.
+- **Netcode chaos harness (`just mod-nettest`):** Headless multi-client suite injecting packet loss, jitter, mid-salvo join/rejoin, chunk unloads, and Sable ship disassembly to prove zero ghost state and bounded per-player KB/s.
+- **In-game server diagnostics:** `/neutron perf`, `/neutron status`, and `/neutron stress` for live Rust `us/tick`, slot counts, per-player bandwidth, and synthetic staging stress runs.
+
+## Build & Verification Environment
+
+- **Local-first execution:** All `just` build, test, and soak recipes run locally by default (`cargo`, ModDevGradle with JDK 21 toolchain) · D-009.
+- **Future dev-farm readiness:** Keep build/test commands encapsulated behind `just` recipes with no host-specific paths so remote dev-farm offload can plug in cleanly once farm capacity is available · D-009.
+
+## 2D & 3D Asset Generation Pipeline
+
+Minecraft + Create assets have strict visual conventions (16x/32x pixel-art textures, brass/andesite/copper/crystal palette, Blockbench cube-based models with Flywheel partials for spinning parts) · D-006:
+
+1. **3D Models (Primary — Blockbench + Programmatic JSON):**
+   - Author blocks, turrets, shield projectors, gears, and Flywheel rotating partials in **Blockbench** (`.bbmodel` → Minecraft JSON / OBJ) using **Blockbench MCP** (`sosadly/blockbench-mcp`) for AI-assisted modeling + live viewport screenshot inspection.
+   - Generate parametric/repetitive parts (gears, lenses, crystal clusters, pipes) via deterministic scripts emitting clean Minecraft JSON models and blockstates.
+   - Optional AI text-to-3D concept/mesh generators (e.g., Tripo 3D / Meshy) can produce high-detail references or voxelized meshes for organic crystals or exo-armor silhouettes before final Blockbench cleanup.
+2. **2D Textures & Pixel Art:**
+   - Use concept generation (built-in `image-generator`) followed by a deterministic Python/Pillow post-processing script: palette quantization to Create's material ramps (brass, zinc, andesite, honey amber, neutron cyan/violet), nearest-neighbor downscaling to 16×16 / 32×32, seamless tiling verification, and emissive/glow mask generation.
+3. **Shaders & VFX:**
+   - Custom GLSL / Iris-friendly shaders and Flywheel instanced renderers for animated energy shield hex-grids, impact ripples, additive crystal beams, and animated fluid surfaces.
+
+## Invariants
+
+- `neutron-sim` compiles and passes `cargo test` with zero JVM or Minecraft dependencies.
+- FFI buffer structs share a single versioned binary layout tested by automated Rust + Java round-trip tests.
+- Headless server mode runs with zero GPU requirements.
