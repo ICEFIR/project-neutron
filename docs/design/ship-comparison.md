@@ -54,7 +54,7 @@ Both scenes use original 16×16 textures on a culled valley mesh. A close camera
 
 **Aft deck.** The horizontal interval from S03 to S43 measures 240 pixels in the painting and 206 in the render, up from 197. Moving the stern post back one block by itself would put it about 0.44 blocks beyond the previous dome. Recheck the shield after any taper changes. The tall near stack at 309,440 is a different outlet from the marked far stack.
 
-**Skybattle group verdict — partial.** The hull span agrees, yet the stern and bow both sit farther right. The aft gun face almost shares its painted position, squeezing the chimney bay. The two rows of flues and the aisle between them are clear from above. In the shot the forward outlet nearly touches the breech silhouette. The squared toes and stepped edges establish the two triangular supports. The rear bell reads narrower and the new wear marks are more evenly distributed than the painted highlights. The shield crown is closer, though the right limb extends farther across the valley.
+**Skybattle group verdict — partial.** The hull span agrees, yet the stern and bow both sit farther right. The aft gun face almost shares its painted position, squeezing the chimney bay. The two rows of flues and the aisle between them are clear from above. In the shot the forward outlet nearly touches the breech silhouette. Each triangular support now has one inclined plane, a recessed panel and a square foot. At full frame the feet still read as blocks. The rear bell reads narrower and the new wear marks are more evenly distributed than the painted highlights. The shield crown is closer, though the right limb extends farther across the valley.
 
 [Original painting](../assets/concept/banner-skybattle.jpg) · [Numbered key](../assets/concept/anatomy/sky-key.jpg) · [Cycles still](../assets/concept/render-blender-skybattle.png)
 
@@ -127,9 +127,9 @@ Both scenes use original 16×16 textures on a culled valley mesh. A close camera
 | ID | Part | Art | Render | Result | Comparison | Mechanical or visual follow-up |
 |---|---|---|---|---|---|---|
 | S39 | Foundation | 399,453 | 412,453 | Close | Dark paving rests on a tiled red skirt with a thin projecting lip. The two runners and red blocks behind the bearing remain darker than the painted plinth. | Anchor the three feet into the deck while preserving passage along the bed. |
-| S40 | Cheek brace | 441,423 | 445,423 | Close | Broad braces run down both sides of the instrument to square feet. Stepped caps meet a lighter diagonal edge. The red inserts have narrow gold seams. | Check cheek clearance through elevation before rotating the gun. |
+| S40 | Cheek brace | 441,423 | 445,423 | Close | The upper edge of each thick plate runs straight down from the post. A narrow dark rim frames a lighter triangular inset. The red inserts have narrow gold seams. | Check cheek clearance through elevation before rotating the gun. |
 | S41 | Trunnion | 475,387 | 476,382 | Close | A dark inset surrounds a square gold head inside nested frames. Its center moved from 454,373 to 476,382. The cap projects farther than in the painting. | Keep the shafts centered at the common local mount height of 7.69. |
-| S42 | Vertical instrument | 472,418 | 472,418 | Close | Two blue-green scales are interrupted by dark ticks inside a bronze surround. The crossbars appear more regular than painted. | Retain the dark channel between the scales after bloom. |
+| S42 | Vertical instrument | 472,418 | 472,418 | Close | A bronze divider separates two dark channels. Short cyan ticks replace the exposed ladder. Their spacing is more regular than painted. | Keep the scale marks separate after bloom. |
 | S43 | Rear face | 320,402 | 322,404 | Close | Stepped dark caps narrow toward a bright square pilot. The face is more foreshortened than painted even though its center matches. | Keep the rear pilot dimmer than the active muzzle. |
 | S44 | Breech bands | 353,395 | 363,399 | Close | Two polygonal collars have dark pads across the gold faces and a short illuminated rail between them. | Check the key withdrawal direction against adjacent rings. |
 | S45 | Crown plumbing | 404,332 | 388,338 | Close | The raised return turns through angled bends and four brass straps. A narrow brass line crosses the front of the junctions. The painted clips appear darker. | Preserve the return bends at both ends as the gun elevates. |
@@ -265,6 +265,6 @@ Both scenes use original 16×16 textures on a culled valley mesh. A close camera
 The viewer checks these SHA-256 digests before pairing crops. Reinspect changed images before replacing their digests.
 
 - `banner-skybattle.jpg` `41f1af29d37059a67d5eafbfb3ea273475de42b22940e94683fca8963b25f69a`
-- `render-blender-skybattle.png` `9a744975e55b0e1e1ebdf18efb804f5179dca1a3aeb26a828d500bb76515ce45`
+- `render-blender-skybattle.png` `d15d330f9093a5ff30d1ec5bd73ddc434027c862ffa8f51fd7ece5e82d1d43f7`
 - `concept-super-cannon.jpg` `6aa930ca0fe680e1d2c9ba2c488a8da56ccddfe5f5a63370b4b775900f7c8e1e`
 - `render-blender-super-cannon.png` `d0dd3b3e41f474e6d1cc05520cb030e0b8a7e9814cf01a39b8637dd7ccae7807`

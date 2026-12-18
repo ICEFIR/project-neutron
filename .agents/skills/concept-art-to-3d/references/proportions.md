@@ -38,7 +38,7 @@ Pair a crop of the assembly with at least one neighboring block course visible o
 
 Use the native files directly for fine crops. Do not enlarge a thumbnail or a reduced contact sheet. Compare 64 × 36 and 32 × 18 painting pixels against the corresponding native render regions with nearest sampling. Record the actual dimensions of each source. Return to the larger assembly to interpret any ambiguous pixels.
 
-Keep a verdict for the group alongside the individual rows. A part can be present while the group reads incorrectly. For S08–S10 compare the low bank to the height of the cargo, separate near and far outlets, and check for sky between the nearest stack and breech. For S39–S42 locate the horizontal foot, stepped webs, dark recess and inset pin before judging the gauges. If one detail dominates its supporting mass or a gap closes, record the mismatch and render another pass. Retain the previous frame in the comparison so a local improvement cannot conceal a regression.
+Keep a verdict for the group alongside the individual rows. A part can be present while the group reads incorrectly. For S08–S10 compare the low bank to the height of the cargo, separate near and far outlets, and check for sky between the nearest stack and breech. For S39–S42 locate the horizontal foot, continuous triangular plates, dark recess and inset pin before judging the gauges. If one detail dominates its supporting mass or a gap closes, record the mismatch and render another pass. Retain the previous frame in the comparison so a local improvement cannot conceal a regression.
 
 
 ## Trace edge directions before choosing primitives
@@ -54,3 +54,9 @@ For example, S47 has a broad top, a diagonal shoulder, a vertical side and a low
 For a pivoted assembly, mark the two ends and pivot independently. Log each signed error in the same frame. A correct total length can hide a misplaced pivot. Check the base footprint, diagonal shoulder, square foot, inset and exposed deck around it. Trace each pipe through bends, unions and supports. Record when a clamp, shadow or reflection hides the joint. Recheck the physical connection in the model even when the projected error is small.
 
 For a translucent field, separate the dome silhouette, cell size, edge steps and impact marks. Compare the pitch near the crown and the limb. Inspect the near and far surfaces separately for doubled lines, then check the combined result at delivery size. When moving the dome, reproject all contacts and test coverage again.
+
+## Distinguish a flat slope from steps
+
+Trace the outer boundary, the edge of the inset and the break at the foot independently. Compare both sides at native resolution and a nearest enlargement. A one-pixel staircase can come from sampling a straight line. Look for separate horizontal surfaces, vertical faces and recurring shadows consistent with the light. Look for changes in the direction of the grain. Record uncertainty when the evidence is sparse.
+
+For an ambiguous silhouette, compare a stepped version and a solid wedge with the same camera, lighting and footprint. Inspect the supporting surface in profile. A diagonal strip laid over stacked blocks can leave treads visible behind the strip. A continuous cut should have a single planar incline across the plate thickness. Use flat normals and a crisp rim. Keep the square seat, inset and surrounding block courses. In Skybattle S40 the paired plates read as wedges. S36 retains distinct steps at the blade tips, and S55 uses square samples along a curved field.

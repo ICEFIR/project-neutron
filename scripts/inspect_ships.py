@@ -137,6 +137,38 @@ def check_block_finish(parts):
     print(f"{len(materials)} matte Skybattle finishes checked")
 
 
+def check_cheek_plates(parts):
+    """Require a single uninterrupted incline over each squared foot in the cradle."""
+    braces = [p for p in parts if p.name.split(".")[0] == "Diagonal cheek"]
+    if len(braces) != 2 or any(p.name.startswith("Cheek tread") for p in parts):
+        raise ValueError("Expected two solid cheek plates without stair caps")
+    bed = bpy.data.objects["Accelerator cradle"]
+    directions = set()
+    for brace in braces:
+        if brace.parent != bed or brace.hide_render:
+            raise ValueError("Attach both visible cheek plates to the cradle")
+        points = [brace.matrix_local @ v.co for v in brace.data.vertices]
+        slopes = []
+        for face in brace.data.polygons:
+            verts = [points[i] for i in face.vertices]
+            extent = [max(axis)-min(axis) for axis in zip(*verts)]
+            if extent[0] > 1.5 and extent[1] > .6 and extent[2] > 2:
+                slopes.append(verts)
+        if len(slopes) != 1:
+            raise ValueError(f"Restore the continuous sloped face on {brace.name}")
+        top = max(slopes[0], key=lambda v: v.z)
+        toe = min(slopes[0], key=lambda v: v.z)
+        if len(slopes[0]) != 4 or any(
+                abs((v.x-top.x)*(toe.z-top.z) - (v.z-top.z)*(toe.x-top.x)) > .001
+                for v in slopes[0]):
+            raise ValueError(f"Keep the full width of {brace.name} on a single incline")
+        if abs(top.x) > .9 or abs(toe.x) < 2.4 or top.x*toe.x <= 0:
+            raise ValueError(f"Check the slope from the post to the foot of {brace.name}")
+        directions.add(toe.x > 0)
+    if len(directions) != 2:
+        raise ValueError("Cheek plates must flank the center post")
+
+
 def check_sky_mount(scene, parts):
     """Lock the three independent landmarks to the painted shot at the review pose."""
     for name, x, y in (("End bell.003", 320, 402), ("Pin head", 475, 387), ("Terminal", 697, 295)):
@@ -160,13 +192,7 @@ def check_sky_mount(scene, parts):
             delta = p.matrix_world.translation - gun.matrix_world.translation
             if abs(delta.x) + abs(delta.z) > .001:
                 raise ValueError(f"{p.name} misses the elevation axis")
-    braces = [p for p in parts if p.name.split(".")[0] == "Diagonal cheek"]
-    if len(braces) != 4:
-        raise ValueError("Both diagonal braces need a solid web and a cap")
-    for brace in braces:
-        axis = brace.matrix_world.to_3x3() @ Vector((0, 0, 1))
-        if abs(axis.x) < 1 or abs(axis.z) < 1 or axis.x * brace.location.x < 0:
-            raise ValueError(f"Check the diagonal from the post to the foot of {brace.name}")
+    check_cheek_plates(parts)
     field = bpy.data.objects["Hex field"]
     if field.modifiers or not field.data.polygons or any(
             max(map(abs, face.normal)) < .99999 for face in field.data.polygons):

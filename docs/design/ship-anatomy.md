@@ -105,7 +105,7 @@ The silhouette has three long lines. The timber deck rises gently toward a fine 
 | ID | Point | Assembly | Class | Visible evidence | Proposed function and treatment |
 |---|---|---|---|---|---|
 | S39 | 399,453 | Foundation | Block | Red-brown and black slabs form a wide plinth below the breech. | Transfer the weapon load into longitudinal girders. Keep deck clearance on both sides. |
-| S40 | 441,423 | Cheek brace | Module | Dark triangular staircase rises from the base to the barrel. | Support the pivot. Give the brace a solid stepped web and a contrasting edge. |
+| S40 | 441,423 | Cheek brace | Module | A triangular plate rises from a square foot to the center post. A dark edge follows the incline. | Support the pivot. Interpret the incline as one flat cut with a recessed panel. The pixels alone leave the exact profile uncertain. |
 | S41 | 475,387 | Trunnion | Moving | Gold square inset inside a much darker square cheek. | Likely elevation bearing. Align the far bearing on the same transverse axis. Traverse is unclear. |
 | S42 | 472,418 | Vertical instrument | Fine | Two thin cyan lines inside a tall copper and black recess. | Possible charge indicator or service connection. Keep the housing stationary as the tube elevates. |
 | S43 | 320,402 | Rear face | Module | Nested dark faceted disks around a small cyan square. | Read as a rear closure or charge indicator. Keep the concentric depth and central glow distinct from the firing end. |

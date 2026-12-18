@@ -494,6 +494,45 @@ def build_skyship(ship):
     return build_accelerator(ship)
 
 
+def cheek_plate(ship, bed, sign):
+    """Solid triangular gusset with a continuous sloping edge and a recessed panel."""
+    # X and Z are local to the cradle. The bottom edge seats on the square foot.
+    outline = ((.76, 2.59), (2.63, 2.59), (.76, 4.66))
+    inset = ((.91, 2.74), (2.32, 2.74), (.91, 4.25))
+    vertices = [(sign*x, y, z) for profile, y in (
+        (outline, -2.62), (outline, -3.42), (inset, -3.42), (inset, -3.32)
+    ) for x, z in profile]
+    faces = [(2, 1, 0)]
+    for start in (0, 3, 6):
+        for i in range(3):
+            a, b = start+i, start+(i+1) % 3
+            faces.append((a, b, b+3, a+3))
+    faces.append((9, 10, 11))
+    if sign < 0:
+        faces = [tuple(reversed(face)) for face in faces]
+    mesh = bpy.data.meshes.new("Cheek plate")
+    mesh.from_pydata(vertices, [], faces)
+    for key in ("gunmetal", "iron", "pewter"):
+        mesh.materials.append(ship.mats[key])
+    uv = mesh.uv_layers.new().data
+    for face in mesh.polygons:
+        face.material_index = 2 if face.index == 10 else 1 if 7 <= face.index <= 9 else 0
+        for loop, index in zip(face.loop_indices, face.vertices):
+            x, y, z = vertices[index]
+            u = (abs(x)-.76)/1.87
+            v = (z-2.59)/2.33
+            depth = (y+3.42)/.8
+            if abs(face.normal.y) < .5:
+                if abs(face.normal.x) > .99:
+                    u = depth
+                else:
+                    v = depth
+            uv[loop].uv = (u, v)
+    obj = bpy.data.objects.new("Diagonal cheek", mesh)
+    bpy.context.collection.objects.link(obj)
+    obj.parent = bed
+
+
 def build_cradle(ship):
     # Author the plinth relative to the deck datum. Keep the pivot coaxial with the gun.
     bed = group("Accelerator cradle", ship.root, (MOUNT_X, 0, 3))
@@ -529,13 +568,18 @@ def build_cradle(ship):
     block("Feed housing", (-4, -2.94, 5.86), (1.6, .33, 3.96), "iron")
     for dx in (-.69, .69):
         block("Feed runner", (-4 + dx, -3.15, 6.11), (.2, .18, 3.53), "bronze")
-    for i in range(8):
-        block("Feed link", (-4, -3.15, 4.85 + i * .37), (1, .14, .09), "bronze")
+    # Two dark instrument wells share a narrow divider under the bearing.
+    block("Gauge back", (-4, -3.2, 6.14), (1.26, .22, 3.42), "iron")
+    block("Gauge divider", (-4, -3.41, 6.14), (.17, .25, 3.42), "bronze")
+    block("Gauge lintel", (-4, -3.41, 7.75), (1.6, .26, .23), "bronze")
     for y in (-2.23, 2.23):
         for x in (-7, -6.03, -5.06):
             block("Slide keeper", (x, y, 5.05), (.92, .61, .88), "gunmetal")
-    for x in (-4.22, -3.78):
-        block("Pressure gauge", (x, -3.25, 6.17), (.064, .07, 2.78), "gauge")
+    for x in (-4.33, -3.67):
+        block("Pressure gauge", (x, -3.33, 6.09), (.17, .06, 2.78), "gunmetal")
+        for i in range(10):
+            block("Instrument tick", (x, -3.37, 4.89+i*.26),
+                  (.19 if i % 3 else .26, .05, .11), "gauge")
     # Chunky base blocks terminate in a broad diagonal cut, with a second inset face.
     for sign in (-1, 1):
         x = -4 + sign*1.7
@@ -543,20 +587,9 @@ def build_cradle(ship):
         block("Cheek inset", (x, -3.31, 5.05), (1.57, .18, .81), "bronze")
         block("Cheek enamel", (x, -3.41, 5.05), (1.33, .06, .52), "red")
         block("Cheek piping", (x, -3.46, 5.28), (1.29, .075, .09), "gold")
-        for i in range(3):
-            h = 2.46 - i*.56
-            block("Cheek", (-4+sign*(1.08+i*.48), -2.92, 4.59+h/2), (.5, .64, h), "iron")
-        for y, width, finish in ((-3.08, .54, "gunmetal"), (-3.37, .15, "pewter")):
-            ship.spar("Diagonal cheek", (sign*.86, y, 4.29), (sign*2.43, y, 2.5),
-                      width, finish, bed)
-        for i in range(6):
-            # Square treads cover the outside of a continuous load-bearing diagonal.
-            block("Cheek tread", (-4+sign*(.96+i*.27), -3.16, 7.41-i*.31),
-                  (.29, .43, .4), "gunmetal" if i % 2 else "iron")
-        block("Cheek end", (-4+sign*2.46, -3.09, 5.25), (.42, .76, 1.36), "gunmetal")
-        block("Instrument border", (-4+sign*.84, -3.39, 6.14), (.15, .15, 3.41), "bronze")
-    for i in range(6):
-        block("Instrument tick", (-4, -3.31, 5.04+i*.43), (.77, .09, .09), "gunmetal")
+        cheek_plate(ship, bed, sign)
+        block("Cheek end", (-4+sign*2.46, -3.09, 5.09), (.42, .76, 1), "gunmetal")
+        block("Instrument border", (-4+sign*.84, -3.39, 6.14), (.24, .3, 3.41), "bronze")
     for i in range(5):
         block("Bed tie", (-7.56+i*1.76, -3.429, 4.14), (.16, .09, .52), "bronze")
     block("Bed flashing", (-4, -3.45, 4.42), (7.51, .28, .16), "pewter")
@@ -571,7 +604,7 @@ def build_cradle(ship):
     block("Key slot", (-4, -3.76, 8.45), (.12, .05, .31), "bronze")
     block("Foundation", (-4, 0, 3.64), (7.25, 6.2, 1.28), "iron")
     for y in (-1.86, 1.86):
-        block("Recoil slide", (-4, y, 6), (2.54, 1, 4), "copper")
+        block("Recoil slide", (-4, y, 6), (2.54, 1, 4), "iron")
         for dx in (-.78, .78):
             block("Guide", (-4 + dx, y * 1.3, 6), (.23, .24, 4.2), "brass")
 
