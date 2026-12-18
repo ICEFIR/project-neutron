@@ -7,8 +7,20 @@ _gradle := 'if [ -z "${JAVA_HOME:-}" ] && [ -d /usr/lib/jvm/java-21-openjdk ]; t
 default:
     @just --list
 
-# Full local verification gate (docs + Rust sim + soak + NeoForge mod & live JNI/netcode tests)
-check: docs-check sim-test sim-soak sim-build mod-build
+# Full local verification gate (docs + workflow tests + Rust sim + soak + NeoForge mod & live JNI/netcode tests)
+check: docs-check workflow-test sim-test sim-soak sim-build mod-build
+
+# Run multiple verification gates in parallel and record immutable `.rc` + `.log` evidence under .agent-tmp/gates/
+gates *args:
+    python3 scripts/gates.py {{args}}
+
+# Compute stable Git patch-id and review record path for the current diff against origin/main
+review-id *args:
+    python3 scripts/verify-loop.py review-id {{args}}
+
+# Verify clean working tree, green gates at HEAD, and a `Verdict: ready` review record before push
+verify-patch *args:
+    python3 scripts/verify-loop.py verify-patch {{args}}
 
 # Validate docs format, caps, links, frontmatter, and decision IDs
 docs-check *args:
@@ -17,6 +29,10 @@ docs-check *args:
 # Regenerate docs/README.md and docs/decisions/index.md, then validate
 docs-check-write:
     python3 scripts/docs-check.py --write
+
+# Unit-test the workflow & verification scripts (`gates.py`, `verify-loop.py`, `docs-check.py`)
+workflow-test:
+    python3 -m unittest discover -s scripts/tests -v
 
 # --- Simulation (Rust, local-first) ---
 

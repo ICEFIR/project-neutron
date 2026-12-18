@@ -33,7 +33,9 @@ Decisions: [docs/decisions](docs/decisions/index.md). Doc format: [docs-format](
 
 | Task | Command |
 |---|---|
-| Validate docs & regenerate indexes | `just docs-check` / `just docs-check-write` |
+| Validate docs & workflow tooling | `just docs-check` / `just docs-check-write` / `just workflow-test` |
+| Run parallel verification gates (`.rc` + `.log`) | `just gates docs-check workflow-test sim-test sim-soak mod-build` |
+| Patch-ID & pre-push review verification | `just review-id` / `just verify-patch` |
 | Rust sim unit, SIMD & soak tests | `just sim-test` / `just sim-soak` |
 | Build native library for host | `just sim-build` |
 | Java/NeoForge build, FFI/netcode tests & GameTests | `just mod-build` / `just mod-nettest` / `just mod-gametest` |
@@ -46,8 +48,9 @@ Decisions: [docs/decisions](docs/decisions/index.md). Doc format: [docs-format](
 |---|---|
 | Gameplay ideas, crystals, shields, fluids, weapons | [vision.md](docs/design/vision.md) |
 | Rust SIMD/GPU sim, JNI FFI, Sable, multiplayer, assets | [architecture.md](docs/design/architecture.md) |
-| Agent process, reviews, handoffs | [worker.md](docs/agents/worker.md), [handoff.md](docs/agents/handoff.md) |
+| Agent process, loop, reviews, handoffs | [worker.md](docs/agents/worker.md), [coordinator.md](docs/agents/coordinator.md), [handoff.md](docs/agents/handoff.md) |
+| Testing layers & verification loop | [testing-strategy.md](docs/testing-strategy.md) |
 | Doc rules, size caps, frontmatter | [docs-format.md](docs/agents/docs-format.md), [enforcement.md](docs/agents/enforcement.md) |
 | Architectural & design decisions | [docs/decisions/index.md](docs/decisions/index.md) |
 | Active milestone plan | [m0-foundation.md](docs/plans/m0-foundation.md) |
-| Domain review skills | `.agents/skills/neutron-sim-review`, `neutron-sable-compat`, `neutron-netcode-review` |
+| Domain & loop skills | `.agents/skills/neutron-loop`, `neutron-sim-review`, `neutron-sable-compat`, `neutron-netcode-review` |

@@ -1,0 +1,192 @@
+#!/usr/bin/env python3
+"""Unit tests for Project Neutron's verification loop tooling (`gates.py`, `verify-loop.py`, `docs-check.py`)."""
+from __future__ import annotations
+
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+SCRIPTS_DIR = Path(__file__).resolve().parent.parent
+ROOT_DIR = SCRIPTS_DIR.parent
+
+
+def run_cmd(cmd: list[str], cwd: Path) -> subprocess.CompletedProcess:
+    return subprocess.run(cmd, cwd=str(cwd), capture_output=True, text=True, check=False)
+
+
+class WorkflowToolingTests(unittest.TestCase):
+    def _init_temp_repo(self, tmp: Path) -> Path:
+        run_cmd(["git", "init", "-b", "main"], tmp)
+        run_cmd(["git", "config", "user.email", "test@example.com"], tmp)
+        run_cmd(["git", "config", "user.name", "Test"], tmp)
+        (tmp / ".gitignore").write_text(".agent-tmp/\n", encoding="utf-8")
+        (tmp / "justfile").write_text(
+            "ok-task:\n    @echo ok\n\nfail-task:\n    @echo boom; exit 2\n",
+            encoding="utf-8",
+        )
+        (tmp / "app.txt").write_text("v1\n", encoding="utf-8")
+        run_cmd(["git", "add", "."], tmp)
+        run_cmd(["git", "commit", "-m", "init"], tmp)
+        return tmp
+
+    def test_gates_records_pass_fail_and_status(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            repo = self._init_temp_repo(Path(td))
+
+            ok = run_cmd([sys.executable, str(SCRIPTS_DIR / "gates.py"), "--root", str(repo), "ok-task"], repo)
+            self.assertEqual(ok.returncode, 0, ok.stdout + ok.stderr)
+
+            status_ok = run_cmd(
+                [sys.executable, str(SCRIPTS_DIR / "gates.py"), "--root", str(repo), "--status", "ok-task"], repo
+            )
+            self.assertEqual(status_ok.returncode, 0, status_ok.stdout)
+
+            fail = run_cmd(
+                [sys.executable, str(SCRIPTS_DIR / "gates.py"), "--root", str(repo), "ok-task", "fail-task"], repo
+            )
+            self.assertEqual(fail.returncode, 1, fail.stdout)
+            self.assertIn("1/2 passed", fail.stdout)
+
+            # Duplicate task keys must be rejected upfront to avoid racing on the same log/rc files.
+            dup = run_cmd(
+                [sys.executable, str(SCRIPTS_DIR / "gates.py"), "--root", str(repo), "ok-task", "ok-task"], repo
+            )
+            self.assertNotEqual(dup.returncode, 0)
+            self.assertIn("duplicate task key", dup.stderr)
+
+    def test_verify_loop_rejects_docs_only_on_code_and_uses_merge_base(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            repo = self._init_temp_repo(Path(td))
+            # Create a feature branch before main advances.
+            run_cmd(["git", "checkout", "-b", "wip/feature"], repo)
+            (repo / "feature.txt").write_text("feat\n", encoding="utf-8")
+            run_cmd(["git", "add", "feature.txt"], repo)
+            run_cmd(["git", "commit", "-m", "feat: branch work"], repo)
+            rid_before = run_cmd(
+                [sys.executable, str(SCRIPTS_DIR / "verify-loop.py"), "--root", str(repo), "review-id", "--base", "main"],
+                repo,
+            )
+            pid_before = [ln.split(":", 1)[1].strip() for ln in rid_before.stdout.splitlines() if ln.startswith("patch-id:")][0]
+
+            # Advance main independently; feature patch-id must stay identical via merge-base.
+            run_cmd(["git", "checkout", "main"], repo)
+            (repo / "main_only.txt").write_text("main\n", encoding="utf-8")
+            run_cmd(["git", "add", "main_only.txt"], repo)
+            run_cmd(["git", "commit", "-m", "chore: advance main"], repo)
+            run_cmd(["git", "checkout", "wip/feature"], repo)
+
+            rid_after = run_cmd(
+                [sys.executable, str(SCRIPTS_DIR / "verify-loop.py"), "--root", str(repo), "review-id", "--base", "main"],
+                repo,
+            )
+            pid_after = [ln.split(":", 1)[1].strip() for ln in rid_after.stdout.splitlines() if ln.startswith("patch-id:")][0]
+            self.assertEqual(pid_before, pid_after)
+
+            # Passing --docs-only when code changed must fail.
+            g = run_cmd([sys.executable, str(SCRIPTS_DIR / "gates.py"), "--root", str(repo), "ok-task"], repo)
+            self.assertEqual(g.returncode, 0, g.stdout + g.stderr)
+            bypass = run_cmd(
+                [
+                    sys.executable,
+                    str(SCRIPTS_DIR / "verify-loop.py"),
+                    "--root",
+                    str(repo),
+                    "verify-patch",
+                    "--base",
+                    "main",
+                    "--docs-only",
+                    "--gates",
+                    "ok-task",
+                ],
+                repo,
+            )
+            self.assertEqual(bypass.returncode, 1)
+            self.assertIn("--docs-only rejected", bypass.stdout)
+
+    def test_verify_loop_requires_green_gates_and_ready_review(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            repo = self._init_temp_repo(Path(td))
+            # Create a second commit with code changes so base HEAD~1 has a real code diff.
+            (repo / "app.txt").write_text("v2\n", encoding="utf-8")
+            run_cmd(["git", "add", "app.txt"], repo)
+            run_cmd(["git", "commit", "-m", "feat: change app"], repo)
+
+            # Fails before gates & review exist.
+            pre = run_cmd(
+                [
+                    sys.executable,
+                    str(SCRIPTS_DIR / "verify-loop.py"),
+                    "--root",
+                    str(repo),
+                    "verify-patch",
+                    "--base",
+                    "HEAD~1",
+                    "--gates",
+                    "ok-task",
+                ],
+                repo,
+            )
+            self.assertEqual(pre.returncode, 1)
+            self.assertIn("has no recorded result", pre.stdout)
+            self.assertIn("missing review record", pre.stdout)
+
+            # Run gate.
+            g = run_cmd([sys.executable, str(SCRIPTS_DIR / "gates.py"), "--root", str(repo), "ok-task"], repo)
+            self.assertEqual(g.returncode, 0, g.stdout + g.stderr)
+
+            # Compute review-id.
+            rid = run_cmd(
+                [sys.executable, str(SCRIPTS_DIR / "verify-loop.py"), "--root", str(repo), "review-id", "--base", "HEAD~1"],
+                repo,
+            )
+            self.assertEqual(rid.returncode, 0, rid.stdout + rid.stderr)
+            patch_id = [ln.split(":", 1)[1].strip() for ln in rid.stdout.splitlines() if ln.startswith("patch-id:")][0]
+            review_file = repo / ".agent-tmp" / "reviews" / f"{patch_id}.md"
+
+            # Not ready must still fail.
+            review_file.write_text("Found 1 bug.\nVerdict: not ready\n", encoding="utf-8")
+            not_ready = run_cmd(
+                [
+                    sys.executable,
+                    str(SCRIPTS_DIR / "verify-loop.py"),
+                    "--root",
+                    str(repo),
+                    "verify-patch",
+                    "--base",
+                    "HEAD~1",
+                    "--gates",
+                    "ok-task",
+                ],
+                repo,
+            )
+            self.assertEqual(not_ready.returncode, 1)
+            self.assertIn("Verdict: not ready", not_ready.stdout)
+
+            # Ready must pass.
+            review_file.write_text("All checks verified.\nVerdict: ready\n", encoding="utf-8")
+            ready = run_cmd(
+                [
+                    sys.executable,
+                    str(SCRIPTS_DIR / "verify-loop.py"),
+                    "--root",
+                    str(repo),
+                    "verify-patch",
+                    "--base",
+                    "HEAD~1",
+                    "--gates",
+                    "ok-task",
+                ],
+                repo,
+            )
+            self.assertEqual(ready.returncode, 0, ready.stdout + ready.stderr)
+            self.assertIn("OK:", ready.stdout)
+
+    def test_docs_check_passes_on_real_repo(self) -> None:
+        res = run_cmd([sys.executable, str(SCRIPTS_DIR / "docs-check.py")], ROOT_DIR)
+        self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()

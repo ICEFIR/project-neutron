@@ -7,11 +7,13 @@ Rules start at [`AGENTS.md`](../AGENTS.md); decisions live in [decisions](decisi
 
 | Doc | Kind | Path |
 |---|---|---|
+| [Coordinator & Autonomous Loop Rules](agents/coordinator.md) | rule | `agents/coordinator.md` |
 | [Docs format](agents/docs-format.md) | rule | `agents/docs-format.md` |
 | [Rules and what enforces them](agents/enforcement.md) | rule | `agents/enforcement.md` |
 | [Handoff format](agents/handoff.md) | rule | `agents/handoff.md` |
 | [Worker rules](agents/worker.md) | rule | `agents/worker.md` |
 | [M0 & M1 Execution Plan](plans/m0-foundation.md) | plan | `plans/m0-foundation.md` |
+| [Testing strategy](testing-strategy.md) | rule | `testing-strategy.md` |
 
 ## Gameplay
 
