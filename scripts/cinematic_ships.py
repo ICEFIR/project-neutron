@@ -40,15 +40,48 @@ class Ship:
         art.add_cogwheel("Reduction gear", Vector((x, y, z)), Vector((0, math.copysign(1, y), 0)),
                          radius, .55, 16, self.mats["brass"], self.mats["iron"], self.root)
 
+    def check_clearance(self, sky):
+        """Keep the outboard fittings beyond the moving gears on both flanks."""
+        bpy.context.view_layer.update()
+        parts = self.root.children_recursive
+        # Both vessels are built on world axes before positioning the collection.
+        midline = .5 if sky else 0
+        inboard = ("Reduction gear",) if sky else ("Reduction gear", "Round", "Ogive")
+        limit = max(abs((obj.matrix_world @ vertex.co).y - midline)
+                    for obj in parts if obj.type == "MESH" and obj.name.startswith(inboard)
+                    for vertex in obj.data.vertices)
+        for obj in parts:
+            if sky and obj.name.startswith("Blade"):
+                # Sweep the entire disc about local X, including the blade corners.
+                rotor = obj.parent
+                radius = max(math.hypot(point.y, point.z) for point in
+                             (obj.matrix_local @ vertex.co for vertex in obj.data.vertices))
+                clearance = abs(rotor.location.y - midline) - radius
+            elif not sky and obj.name.startswith(("Crane leg", "Gantry foot", "Brace")):
+                clearance = min(abs((obj.matrix_world @ vertex.co).y) for vertex in obj.data.vertices)
+            else:
+                continue
+            if clearance <= limit:
+                raise ValueError(f"Move {obj.name} outboard past {limit:.3f} blocks from the centerline")
+
     def hull(self, siege):
         grid = art.VoxelGrid()
         end = 28 if siege else 22
         for x in range(-18, end + 1):
             # The siege vessel faces -X. Its forecastle overhangs a stepped, deep keel.
             width = min(6 if siege else 4, 1 + (x + 18) // (2 if siege else 1), 1 + (end - x) // 2)
-            depth = min(9 if siege else 6, 1 + (x + 18) // 2 if siege else 3 + x + 18, 2 + end - x)
+            if siege:
+                depth = min(10, 1 + (x + 18) // 2, 2 + (end - x) // 3)
+            else:
+                depth = min(6, x + 21, 2 + end - x)
             for layer in range(depth):
                 beam = max(0, width - max(0, layer - 2) // 2)
+                if siege and layer >= 4:
+                    beam = max(0, min(beam, 10 - layer + (x // 2) % 2))
+                    for side in (-1, 1):
+                        if beam > 1 and (x + layer) % 3 == 0:
+                            pos = (x + .5, .5 + side * (beam + .6), 2.5 - layer)
+                            self.box("Bilge plate", pos, (.96, .38, .95), "andesite")
                 for y in range(-beam, beam + 1):
                     finish = "iron" if (x + layer) % 5 else "andesite"
                     if layer == 0:
@@ -194,7 +227,7 @@ def build_siege(ship):
                 ship.box("Battery band", (x, y, z), (3.55, 3.1, .23), "brass")
             for dx in (-.58, .58):
                 ship.spar("Broadside", (x + dx, y, 5), (x + dx + 3, y + side * 4.8, 5.7), .55, "iron")
-        for x in range(-9, 15, 3):
+        for x in range(-6, 15, 3):
             ship.box("Armor", (x, side * 5.95 + .5, -1.23), (2.74, 1.3, 1.66), "andesite")
             ship.box("Fender", (x, side * 6.62 + .5, -1.23), (.38, .28, 2.3), "iron")
             ship.box("Return pipe", (x, side * 6.9 + .5, -1.07), (3, .31, .31), "copper")
@@ -206,48 +239,56 @@ def build_siege(ship):
         ship.box("Forecastle line", (x, -4.55, 1.27), (4, .38, .4), "copper")
         ship.box("Valve", (x, -4.55, 1.27), (.64, .64, .64), "brass")
     ship.spar("Bow riser", (-14, -4.55, 1.27), (-14, -2, 1.27), .38, "copper")
+    for x in (-10, 0, 9, 14):
+        y = -5.24 if x == -10 else -6.96
+        z = -.7 if x == -10 else -.48
+        ship.box("Lantern bracket", (x, y + .67, z), (1.65, 1.68, 1.33), "iron")
+        ship.box("Deck lantern", (x, y - .22, z), (1.34, .4, .89), "lantern")
+        for dx in (-.72, 0, .72):
+            ship.box("Cage", (x + dx, y - .46, z), (.09, .1, 1.02), "copper")
+        light_name = f"Lantern pool {x}"
+        art.add_point_light(light_name, Vector((x, y - .63, z)), 56, (1, .37, .06), .7)
+        bpy.data.objects[light_name].parent = ship.root
     ship.box("Tower", (18, 0, 15), (.38, .38, 8), "iron")
     for z in (14, 16, 18):
         ship.box("Yard", (18, 0, z), (.24, 7, .24), "brass")
     for side in (-1, 1):
-        for x in range(-4, 21, 3):
-            # Tapering bilge strakes pick up reflected light under the deck.
-            for z in range(-3, -6 if -1 <= x <= 14 else -4, -1):
-                y = .5 + side * (6.55 - (-z) // 2 + .22 * (x % 2))
-                ship.box("Strake", (x, y, z + .5), (2.84, .44, .89), "iron")
-                ship.box("Dog", (x, y + side * .26, z + .5), (.27, .18, .71), "andesite")
         y = side * 5
-        ship.wheel(2, y, 7.2, 4.35)
+        ship.wheel(2, y, 8.3, 4.35)
         for i in range(12):
             a = i * math.tau / 12
-            ship.box("Wheel web", (2 + 2.3 * math.cos(a), y * 1.074, 7.2 + 2.3 * math.sin(a)),
+            ship.box("Wheel web", (2 + 2.3 * math.cos(a), y * 1.074, 8.3 + 2.3 * math.sin(a)),
                      (1.4, .3, .71), "iron", rotation=Euler((0, -a, 0)))
+        for i in range(16):
+            a = i * math.tau / 16
+            ship.box("Gear stud", (2 + 3.08 * math.cos(a), y * 1.071, 8.3 + 3.08 * math.sin(a)),
+                     (.28, .23, .28), "andesite")
         for dx in (-3, 3):
             ship.spar("Carriage", (2 + dx, y * 1.15, 3), (2, y * 1.15, 8.3), .85, "iron")
         ship.box("Axle", (2, y * 1.13, 8.3), (1.9, 2.6, 1.9), "copper")
-        for x in (7, 8.25, 9.5):
+        for x in (8.3, 9.4):
             ship.box("Round", (x, y, 4.35), (1, 1, 2.7), "brass")
             for i in range(4):
                 ship.box("Ogive", (x, y, 5.75 + .22 * i), (.9 - i * .19, .9 - i * .19, .23), "copper")
-        # A trussed portal crane straddles the battery.
-        for x in (4, 5):
+    # Leave room for the rotating gear teeth and both rows of shells.
+    for y in (-5.89, 5.89):
+        for x in (6.5, 7.5):
             ship.box("Crane leg", (x, y, 10), (.3, .35, 14), "brass")
         for i in range(14):
-            ship.spar("Brace", (4 + i % 2, y, 3 + i), (5 - i % 2, y, 4 + i), .15, "copper")
-        for z in (16, 17):
-            ship.box("Girder", (4.5, 0, z), (1.35, 14, .3), "brass")
-    for y in (-5, 5):
-        ship.spar("Stay", (4, y, 16), (18, 0, 18), .07, "iron")
-        ship.spar("Gantry foot", (4, y, 7), (6, y, 3), .38, "copper")
+            ship.spar("Brace", (6.5 + i % 2, y, 3 + i), (7.5 - i % 2, y, 4 + i), .15, "copper")
+        ship.spar("Stay", (6.5, y, 16), (18, 0, 18), .07, "iron")
+        ship.spar("Gantry foot", (6.5, y, 7), (8.5, y, 3), .38, "copper")
+    for z in (16, 17):
+        ship.box("Girder", (7, 0, z), (1.35, 14, .3), "brass")
     for i in range(14):
-        ship.spar("Truss", (3.95, -7 + i, 16 + i % 2), (3.95, -6 + i, 17 - i % 2), .2, "brass")
+        ship.spar("Truss", (6.45, -7 + i, 16 + i % 2), (6.45, -6 + i, 17 - i % 2), .2, "brass")
     for y in (-3, 2):
-        ship.box("Trolley", (4.5, y, 15.55), (1.6, 1.65, .72), "iron")
+        ship.box("Trolley", (7, y, 15.55), (1.6, 1.65, .72), "iron")
         for dy in (-.46, .46):
             for i in range(12):
-                ship.box("Chain", (4.5, y + dy, 12.64 + i * .25),
+                ship.box("Chain", (7, y + dy, 12.64 + i * .25),
                          (.13, .09 if i % 2 else .2, .27), "iron")
-        ship.axle("Load", 4.5, y, 12.6, .57, 2.45, "brass")
+        ship.axle("Load", 7, y, 12.6, .57, 2.45, "brass")
     for i in range(8):
         ship.box("Access tread", (-2, -4.68, 3.16 + i * .35), (1.1, .28, .13), "brass")
     for x in (-2.6, -1.4):
@@ -296,6 +337,10 @@ def siege_fire(mouths, axis, mats):
     rng = random.Random(63)
     fire = art.make_volumetric_fireball_material("Propellant", fire_intensity=82, smoke_density=1.6)
     smoke = art.make_volumetric_smoke_material("Soot", density=1.4)
+    flame_ramp = next(node for node in fire.node_tree.nodes if node.type == "VALTORGB")
+    for stop, color in zip(flame_ramp.color_ramp.elements, ((.5, .09, .001), (1, .3, .009),
+                                                             (1, .51, .04), (1, .8, .32))):
+        stop.color = (*color, 1)
     for mouth in mouths:
         art.add_beam_cylinder("Discharge", mouth, mouth + axis * 20, .088, mats["plasma"], taper_end=.03)
         for i in range(4):
@@ -450,6 +495,19 @@ def render_ship(shot, args):
     sky = shot == "skybattle"
     sun = (1, .19, .012) if sky else (.95, .31, .018)
     mats = art.prepare_cinematic_scene(args.samples, args.width, args.height, sun_direction=sun, sunset=True)
+    if not sky:
+        # Backlit storm layers sit above the low amber cloud deck.
+        world = bpy.context.scene.world.node_tree
+        cloud = next(node for node in world.nodes if node.type == "TEX_NOISE")
+        cloud.inputs["Scale"].default_value = 4.7
+        cloud.inputs["Roughness"].default_value = .58
+        cloud.inputs["Distortion"].default_value = .26
+        ramp = cloud.outputs["Fac"].links[0].to_node.color_ramp
+        for element, position, color in zip(ramp.elements, (.4, .505, .56, .66),
+                                            ((.012, .024, .064), (.07, .08, .16),
+                                             (.41, .225, .22), (2.05, .88, .36))):
+            element.position = position
+            element.color = (*color, 1)
     mats["soot"] = art.make_volumetric_smoke_material("Coal", (.24, .20, .18), .24, 3.4)
     mats["steam"] = art.make_volumetric_smoke_material("Steam", (.79, .72, .64), .33, 3.8)
     mats["vapor"] = art.make_translucent_energy_material("Pressure", (1, .87, .73), 1.85, .035, .35)
@@ -460,7 +518,7 @@ def render_ship(shot, args):
         output = next(node for node in tree.nodes if node.type == "GROUP_OUTPUT")
         image = output.inputs["Image"].links[0].from_socket
         saturation = tree.nodes.new("CompositorNodeHueSat")
-        saturation.inputs["Saturation"].default_value = 1.23
+        saturation.inputs["Saturation"].default_value = 1.23 if sky else 1.1
         tree.links.new(image, saturation.inputs["Image"])
         tree.links.new(saturation.outputs["Image"], output.inputs["Image"])
     ship = Ship(shot, mats)
@@ -469,7 +527,8 @@ def render_ship(shot, args):
         art.make_camera("Sky Duel", Vector((-36, -41, 17)), Vector((11, 0, 3.5)), 31)
     else:
         siege_fire(*build_siege(ship), mats)
-        art.make_camera("Siege", Vector((-35, -31, 1.5)), Vector((-8, 0, 6)), 30)
+        art.make_camera("Siege", Vector((-36, -31, 1.64)), Vector((-8, 0, 6)), 30)
+    ship.check_clearance(sky)
     art.add_point_light("Turret edge", Vector((-7, -8, 12)), 5600, (1, .72, .47), 4)
     art.add_point_light("Bow key", Vector((-24, -9, 7)), 4600, (1, .58, .33), 5)
     art.add_point_light("Side key", Vector((1, -14, 4)), 4100, (.56, .72, 1), 4)
@@ -485,7 +544,7 @@ def render_ship(shot, args):
     tree = art.ensure_nodes(mist)
     tree.nodes.clear()
     scatter = tree.nodes.new("ShaderNodeVolumeScatter")
-    scatter.inputs["Density"].default_value = .0023 if sky else .0014
+    scatter.inputs["Density"].default_value = .0023 if sky else .00058
     scatter.inputs["Anisotropy"].default_value = .38
     tree.links.new(scatter.outputs[0], tree.nodes.new("ShaderNodeOutputMaterial").inputs["Volume"])
     if sky:
@@ -498,14 +557,14 @@ def render_ship(shot, args):
         art.add_stepped_minecraft_cloud("Cloud", loc, [(-3, 1, 0, 1), (0, 4, 1, 2)],
                                        rng.uniform(1.5, 3.1), mats["cloud_low"])
     if not sky:
-        thunder = art.make_volumetric_smoke_material("Thunderhead", (.42, .46, .62), .105, 4)
+        thunder = art.make_volumetric_smoke_material("Thunderhead", (.42, .46, .62), .058, 4)
         for i in range(9):
             pos = Vector((rng.uniform(-16, 108), rng.uniform(45, 100), rng.uniform(23, 41)))
             puff("Storm", pos, (rng.uniform(15, 34), 18, rng.uniform(6, 12)), thunder)
     for name, center, angle, scale in (
         ("EnemyEscort", (79, 0, 8) if sky else (128, 6, 7), -.58, .59),
-        ("EnemyFlagship", (161, -16, 6) if sky else (7, 135, 2), -.4, .44),
-        ("EnemyCruiser", (125, 22, 18) if sky else (-3, 105, -5), -.9, .36),
+        ("EnemyFlagship", (161, -16, 6) if sky else (23, 135, 1), -.4, .44),
+        ("EnemyCruiser", (125, 22, 18) if sky else (1, 105, -7), -.9, .36),
     ):
         transform = Matrix.Translation(Vector(center)) @ Matrix.Rotation(angle, 4, "Z") @ Matrix.Scale(scale, 4)
         art.build_enemy_warship(name, mats, transform, .95)
