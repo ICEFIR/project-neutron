@@ -9,7 +9,7 @@ last_verified: 2026-12-18
 
 Use the original [Skybattle](../assets/concept/banner-skybattle.jpg) and [Super Cannon](../assets/concept/concept-super-cannon.jpg) paintings as the shape references. The [machine sheet](../assets/concept/concept-blocks-sheet.jpg) clarifies the honey, pipe and coil materials. The [turret sheet](../assets/concept/concept-naval-turrets-sheet.jpg) shows how smaller guns use similar bearings, collars, feed rails and dark bores. Follow the [weapons design](vision.md), [fleet roles](world-and-gameloop.md) and [material palette](assets-and-models.md) for interpretation.
 
-[Skybattle](#skybattle) · [Leviathan siege ship](#leviathan-siege-ship) · [Material interpretation](#material-interpretation) · [Review sequence](#review-sequence)
+[Skybattle](#skybattle) · [Leviathan siege ship](#leviathan-siege-ship) · [Mechanical audit](#mechanical-audit) · [Material interpretation](#material-interpretation) · [Review sequence](#review-sequence)
 
 ## Reading the drawings
 
@@ -283,6 +283,42 @@ The honey circuit would dissipate energy as heat and spread the impulse over tim
 - **Atmosphere.** The upper sky contains large blue-grey storm masses with copper undersides and pale gaps. Narrow shafts fan upward behind the crane. The cloud bank goes warm at the horizon. Thin white stepped slabs sit below the hull at several distances, with small escorts above them and snow-edged ridges below. The painted clouds establish weather. The slab clouds and mountain steps establish the world’s block scale.
 - **Light order.** The muzzle is the hottest point. The next strongest accents are the sunlit gaps and the blue ring edges. Honey is luminous but still has internal color. Lamp cages read as dark shapes against amber glass. The truss should retain its diagonal openings even against a bright patch. Let dark iron occupy much of the frame.
 - **Time.** The pale blue streaks lead away from the three mouths. Fire wraps the rims, short sparks scatter outward, and a few particles run back along the tube. The overlapping elliptical pressure fronts are broad, faint and broken. Their edges should fade into smoke. The low deck vapor, dark funnel plume and burning discharge each have a different origin and lifetime.
+
+## Mechanical audit
+
+A convincing view can hide a disconnected mechanism. Use the side, end and overhead views together. Treat the picture as evidence for what the viewer should see. Use a consistent physical arrangement to explain it.
+
+### Three bores on one elevation axis
+
+Look at the [muzzles](../assets/concept/anatomy/siege-fire.jpg) and [receiver ends](../assets/concept/anatomy/siege-dampers.jpg) together. In image coordinates, the near muzzle sits above and to the right of the far one. The near receiver also sits above and to the right of the far receiver. The separation is more pronounced at the muzzles, closer to the camera. This is consistent with viewing a side-by-side row from below. Those screen coordinates are insufficient to deduce three different heights in the ship.
+
+Adopt a common elevating cradle for this shot. Each bore has a separate longitudinal centerline. The three centerlines are parallel and meet the same transverse trunnion axis at equally spaced points. The array is centered between the cheeks. Rotating the whole cradle about its axle leaves all three tubes at the same elevation. The project's wider naval design can support independent elevation on other mounts.
+
+| Inspection | Required reading | Fault it exposes |
+|---|---|---|
+| Straight down the firing direction | Three openings in one horizontal row in the cradle frame, with matching gaps | A stair-step arrangement, roll error or shifted liner |
+| Overhead | Parallel rails with the three muzzle faces on one transverse line at rest | Toe-in, splayed tubes or a different length used to fake perspective |
+| Side | All three centerlines coincide in profile at equal recoil travel | Different mounting heights or an individually tilted tube |
+| Section through each barrel | One clear passage from the open receiver face to the muzzle, enclosed by the liner | A solid block behind a cosmetic hole or a glowing ring blocking its own bore |
+| Elevation sweep | The pivot stays fixed while the muzzle rises and the rear approaches the deck | A floating hinge, clipped deck or colliding crane load |
+| Recoil stroke | The inner tube can move along its own axis and return within the guide envelope | A rigid decorative rod locked between two fixed plates |
+
+If all three barrels overlap on screen, first move the camera lower or more toward the muzzle end. If the bores need more spacing, widen the receiver, bearings, side supports and working platform together. Do not change individual heights to reveal a hidden barrel. A full elevation sweep and recoil stroke require moving assemblies and limit tests. A still can establish only the posed clearances.
+
+### Which connections are plausible
+
+| Reading to challenge | Evidence and conflict | Mechanical interpretation or open test |
+|---|---|---|
+| The gold section is a solid piston on the firing axis | L13–L19 put it directly between the muzzle and receiver. A solid member there obstructs the projectile. | Use a hollow jacket around a dry liner. A visible amber window could expose an annular damper or a side reservoir. The moving seal, fluid path and return device remain unspecified. |
+| The big wheel drives itself | L23–L27 show a wheel, shaft and supports. The power input is hidden. | Anchor the bearings to both cheeks and couple the rotating member to the cradle. Leave room for a driven pinion, reduction stage and brake. The visible wheel alone proves no gearing ratio. |
+| A crane can feed a firing gun continuously | L29–L40 show an exposed hoist directly above the mechanism. A free load can swing through the elevation path. | Treat the pictured load as a handling study. For an operating shot show it latched in a parking cradle or grounded before firing. Prove the load path to each receiver separately. |
+| The rack identifies the rounds and their scale | L39 shows three pointed objects, while L38 is short and banded. Neither has a reliable size reference. | Treat rack contents and sling load separately. Check a proposed round against its bore, feed path, lift capacity and turning envelope before labeling it main ammunition. |
+| The mount can slew through a full circle | The forward barrels, rear tower, stays and bridge occupy overlapping sectors in plan. | Assume hull aiming with limited traverse until a sweep clears all fixed structures, including the rear of the breech. |
+| All visible wheels can mesh as drawn | S29–S30 show unequal diameters. Equal tooth counts on unequal wheels give unequal tooth spacing. | Use common tooth pitch, center spacing equal to the sum of pitch radii, complementary tooth phase and alternating rotation. A styled block gear still needs a full-cycle interference test. |
+| The outboard drive is mechanically complete | S31–S37 put the gear shafts across the ship and the propeller shafts along it. | Account for a right-angle drive or a separate motor in the nacelle. Give the bracket a load path to the hull and leave both blade discs clear. Two visible rotors do not prove counter-rotation. |
+| The stern fin alone steers a hovering craft | S18 suggests a rudder but gives no evidence of airflow at zero speed. | Provide prop wash, differential thrust or another control source. The angled pod could help, but the drawing does not establish that. |
+| A circular field drawn around the deck covers the ship | S54–S57 show a partial sphere. The stern post, underside and rotor tips can extend past the apparent edge. | Check the furthest point in three dimensions, then sweep the moving equipment. Place each impact on the same surface. A beam passing through it still needs a gameplay rule. |
+| Hot color identifies every pipe | Both paintings use orange on fluid, brass, copper, reflected fire and lamps. | Follow connections and compare shaded faces. Tag an unknown pipe by its endpoints until a consistent service loop identifies its contents. |
 
 ## Material interpretation
 
