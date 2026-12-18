@@ -33,3 +33,4 @@ Rules start at [`AGENTS.md`](../AGENTS.md); decisions live in [decisions](decisi
 | Doc | Kind | Path |
 |---|---|---|
 | [Assets, 3D Models & Visual Direction](design/assets-and-models.md) | design | `design/assets-and-models.md` |
+| [Ship anatomy and operating roles](design/ship-anatomy.md) | design | `design/ship-anatomy.md` |
