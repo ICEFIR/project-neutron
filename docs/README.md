@@ -21,6 +21,7 @@ Rules start at [`AGENTS.md`](../AGENTS.md); decisions live in [decisions](decisi
 |---|---|---|
 | [Project Neutron — Gameplay Vision & Systems](design/vision.md) | design | `design/vision.md` |
 | [Project Neutron — Sky-Empires Game Loop, Economy & Fleet Command](design/world-and-gameloop.md) | design | `design/world-and-gameloop.md` |
+| [Cannon assembly prototype](plans/cannon-assembly.md) | plan | `plans/cannon-assembly.md` |
 
 ## Sim
 

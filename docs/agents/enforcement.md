@@ -10,6 +10,7 @@ Prose-only rules drift across sessions. Whenever a defect repeats, add a check w
 
 | Rule | Enforced by |
 |---|---|
+| The Leviathan triple mount has three evenly spaced, level and parallel bore centerlines with aligned muzzle faces | **Active:** `battery_axes` in `scripts/cinematic_ships.py` checks the cradle and modeled sleeves during `just render-blender --scene super-cannon` |
 | Skyship rotor discs clear the gears and siege gantry supports clear the gears and ammunition | **Active:** `Ship.check_clearance` in `scripts/cinematic_ships.py` during `just render-blender --scene skybattle` and `--scene super-cannon` |
 | Docs follow caps, frontmatter, valid links, unexpired plans, valid decision IDs, and no root `CLAUDE.md`/`GEMINI.md` | **Active:** `just docs-check` (`scripts/docs-check.py`, `config/docs-check.toml`) + CI |
 | In-game textures are valid 16×16/32×32 PNGs, all blockstate/model/texture refs resolve, and `.bbmodel` mockups are valid | **Active:** `just assets-check` (`scripts/generate_assets.py --check`, pure stdlib) + `just workflow-test` + CI |

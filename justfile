@@ -47,6 +47,10 @@ assets-check:
 
 # --- Real 3D Rendering (Blender Cycles OptiX & Rust wgpu live battle viewer, D-015) ---
 
+# Pair close-ups of the concept art and Cycles output for visual review (Pillow).
+compare-blender *args:
+    python3 scripts/compare_blender.py {{args}}
+
 render-blender *args:
     PATH=/usr/bin:/bin:$PATH blender --background --python-exit-code 1 --python scripts/render_blender.py -- {{args}}
 

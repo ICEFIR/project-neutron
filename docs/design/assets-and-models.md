@@ -2,7 +2,7 @@
 kind: design
 area: assets
 status: current
-last_verified: 2026-12-17
+last_verified: 2026-12-18
 ---
 
 # Assets, 3D Models & Visual Direction
@@ -12,6 +12,8 @@ last_verified: 2026-12-17
 Project Neutron aligns with **Create 6.0+**'s riveted brass, oxidized copper, and dark andesite industrial aesthetic, contrasted against high-energy cyan resonant crystals, violet EMP arcs, and glowing golden honey fluid chambers (D-006). All in-game 16×16 textures, Minecraft 1.21.1 blockstates/models, and Blockbench `.bbmodel` mockups are generated and validated deterministically by `scripts/generate_assets.py`.
 
 ## Concept Art Reference
+
+The [ship anatomy report](ship-anatomy.md) pairs enlarged reference views with 124 numbered details, the job of each assembly and a mechanical audit. Use the numbered keys to check silhouettes, connections, wear and materials before adjusting the lighting.
 
 ![Skybattle Concept](../../docs/assets/concept/banner-skybattle.jpg)
 
@@ -39,6 +41,27 @@ Defined centrally in `scripts/generate_assets.py` (`PALETTE`) and enforced for b
 - **EMP & disruption:** Deep/mid/glow violet (`#4A1C7A`–`#D698FF`)
 - **Viscous honey & thermal buffers:** Deep/mid/glow amber (`#9C560E`–`#FCCE48`)
 
+## Sub-block detailing
+
+The [modular cannon design](vision.md#6-modular-big-cannons-customizable-kinetic-weapons-ammo-logistics-ac6-missiles--interception) gives players control over the machinery. A placed section supplies its own fine geometry. The same principle applies to selected ship parts such as engine nacelles, winches and armor edges. No player chiseling or inventory of individual rivets is required.
+
+| Part | Player choice | Automatic detail |
+|---|---|---|
+| Barrel | Caliber, length, number of bores | Recessed muzzle, stepped liner, locking pins, joint bands |
+| Accelerator | Coil count and coolant connections | Split collars, clamps, bus bars, connected pipe elbows |
+| Turret | Bed, elevation assembly and ammo feed | Bearings, gear teeth, recoil slides, shell guides |
+| Engine and hull | Nacelle, armor run and end pieces | Shaft bosses, access panels, corner trim and fasteners |
+
+**Art direction.** Keep the stepped silhouette legible across a valley. At deck distance, use modeled recesses and projecting edges to catch light. Put scratches and flush seams in the pixel texture. Keep the bore center, connection sockets and moving pivots aligned at every distance. The Blender sets use one unit per block and include fittings as thin as 1/16 block. They are visual studies with their own proportions, independent of gameplay caliber and collision.
+
+![Five-section cannon study with a recessed muzzle, two barrel sections and twin coils](../assets/concept/render-blender-module-study.png)
+
+**Editable study.** Align the [muzzle](../../assets-src/blockbench/study_muzzle.bbmodel), two copies of the [barrel](../../assets-src/blockbench/study_barrel.bbmodel) and two [coil](../../assets-src/blockbench/study_coil.bbmodel) sections along local +X, spaced 16 model units apart. The bore is centered at Y = Z = 8. The sleeve projects half a model unit (1/32 block) beyond the jacket. These standalone Blockbench studies use existing textures and have no registered gameplay blocks. Keep them separate from the generated in-game resources below.
+
+**Proposed game rendering.** Start with the existing generated cuboids and Blockbench workflow. [NeoForge 1.21.1 model elements](https://docs.neoforged.net/docs/1.21.1/resources/client/models/) use sixteenths of a block. Prototype 1/16-block geometry and test half-unit offsets for finer edges where useful. Texture resolution is independent of geometry precision. Use connected variants for exposed ends, joins and service ports. Instance repeated moving parts in the existing OpenGL/Flywheel path (D-015). Drop small fittings at distance while retaining the profile and lit rings.
+
+The server owns functional sections, occupied space, assembly cost and firing clearance in ship-local coordinates (D-001, D-010, D-013). Decorative detail stays within the reserved envelope and adds no separate blocks, collision bodies, ticking entities or network state. The [prototype plan](../plans/cannon-assembly.md) covers the open choices.
+
 ## Real GPU Renders (Blender Cycles OptiX & Rust `wgpu`, D-015)
 
 | Blender Cycles OptiX — Actual Minecraft JSON Models | Rust `wgpu` — Live `neutron-sim` AC6 Battle |
@@ -49,11 +72,17 @@ Defined centrally in `scripts/generate_assets.py` (`PALETTE`) and enforced for b
 
 | Skybattle | Super cannon |
 |---|---|
-| ![Shield intercepts and accelerator fire](../assets/concept/render-blender-skybattle.png) | ![Four-bore siege battery](../assets/concept/render-blender-super-cannon.png) |
+| ![Shield intercepts and accelerator fire](../assets/concept/render-blender-skybattle.png) | ![Triple-bore siege battery](../assets/concept/render-blender-super-cannon.png) |
 
 Run `git lfs pull` to fetch the packed sets in `studio/`. In Blender, append a ship collection into a shot file and move its root. The skyship has independent propeller and accelerator pivots. The siege battery elevates as a unit. The kinetic battle includes BattleCam, Broadside, Siege and Escort cameras. Effects are staged in world space for the stills.
 
 Generate a still with `just render-blender --scene skybattle --samples 112`. Substitute `super-cannon` or `battle` for the other sets. Adding `--save-blend` rebuilds the corresponding `skybattle.blend`, `super-cannon.blend` or `kinetic-battle.blend` from Python, overwriting manual edits in that set.
+
+### Close-up review
+
+1. Run `just render-blender --scene super-cannon --preview --width 1152 --height 648 --samples 10` for a scratch render. Substitute `skybattle` for the other ship. Preview mode writes to `.agent-tmp/blender-preview/` and excludes `--save-blend`.
+2. Run `just compare-blender --scene super-cannon --render-dir .agent-tmp/blender-preview` with Pillow installed. Open the paired panels in `.agent-tmp/blender-detail/`. Each scene has six pairs, with separate crop centers for the painting and camera. Update the regions in `scripts/compare_blender.py` if the composition changes.
+3. Check the [mechanical audit](ship-anatomy.md#mechanical-audit) in orthographic views before accepting a close match in perspective. Run `just compare-blender` after the full renders to inspect both committed image paths.
 
 ## Generated In-Game Resources & Blockbench Mockups
 

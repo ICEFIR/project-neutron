@@ -52,7 +52,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--samples", type=int, default=96)
     parser.add_argument("--width", type=int, default=1920)
     parser.add_argument("--height", type=int, default=1080)
-    parser.add_argument("--save-blend", action="store_true", help="Pack the selected cinematic sets for trailer work")
+    output = parser.add_mutually_exclusive_group()
+    output.add_argument("--preview", action="store_true", help="Write stills under .agent-tmp/blender-preview/")
+    output.add_argument("--save-blend", action="store_true", help="Pack the selected cinematic sets for trailer work")
     return parser.parse_args(argv)
 
 
@@ -978,7 +980,7 @@ def add_mach_shock_ring(
     return obj
 
 
-def build_showcase_scene(samples: int, width: int, height: int) -> Path:
+def build_showcase_scene(samples: int, width: int, height: int, output_dir: Path) -> Path:
     """Scene 1: Real Cycles OptiX studio render of all 6 actual Minecraft JSON block models."""
     reset_scene()
     _MAT_CACHE.clear()
@@ -1043,7 +1045,7 @@ def build_showcase_scene(samples: int, width: int, height: int) -> Path:
 
     make_camera("ShowcaseCam", Vector((0.0, -9.8, 5.8)), Vector((0.0, 0.2, 0.75)), lens=40.0)
 
-    out_path = OUT_DIR / "render-blender-showcase.png"
+    out_path = output_dir / "render-blender-showcase.png"
     bpy.context.scene.render.filepath = str(out_path)
     bpy.ops.render.render(write_still=True)
     return out_path
@@ -1810,7 +1812,7 @@ def prepare_cinematic_scene(samples, width, height, **sky_settings):
     return mats
 
 
-def build_exact_battle_scene(samples: int, width: int, height: int, save_blend: bool = False) -> Path:
+def build_exact_battle_scene(samples: int, width: int, height: int, save_blend: bool, output_dir: Path) -> Path:
     """Scene 2: Grand multi-voxel Cycles OptiX sky-dreadnought battle with real volumetrics & exact aim."""
     mats = prepare_cinematic_scene(samples, width, height)
     mat_exp_fire = make_volumetric_fireball_material("VolFireHero", fire_intensity=45.0, smoke_density=4.0, noise_scale=5.4)
@@ -2091,7 +2093,7 @@ def build_exact_battle_scene(samples: int, width: int, height: int, save_blend: 
         make_camera(name, transform @ Vector(eye), transform @ Vector((0, 0, 5)), lens=36)
     make_camera("BattleCam", Vector((1, -24, 12.5)), Vector((3.15, 0, 5.45)), lens=22.0)
 
-    return render_set("kinetic-battle", save_blend, flagship)
+    return render_set("kinetic-battle", save_blend, flagship, output_dir)
 
 
 def collect_ship(root: bpy.types.Object) -> None:
@@ -2103,7 +2105,7 @@ def collect_ship(root: bpy.types.Object) -> None:
         scene.collection.objects.unlink(obj)
 
 
-def render_set(name: str, save_blend: bool, flagship: bpy.types.Object) -> Path:
+def render_set(name: str, save_blend: bool, flagship: bpy.types.Object, output_dir: Path) -> Path:
     if save_blend:
         collect_ship(flagship)
         for ship in ("EnemyFlagship", "EnemyCruiser", "EnemyEscort"):
@@ -2117,7 +2119,7 @@ def render_set(name: str, save_blend: bool, flagship: bpy.types.Object) -> Path:
         bpy.context.scene.render.filepath = f"//frames/{name}-"
         bpy.ops.file.pack_all()
         bpy.ops.wm.save_as_mainfile(filepath=str(studio / f"{name}.blend"), compress=True)
-    out_path = OUT_DIR / f"render-blender-{name}.png"
+    out_path = output_dir / f"render-blender-{name}.png"
     bpy.context.scene.render.filepath = str(out_path)
     bpy.ops.render.render(write_still=True)
     return out_path
@@ -2125,19 +2127,20 @@ def render_set(name: str, save_blend: bool, flagship: bpy.types.Object) -> Path:
 
 def main() -> int:
     args = parse_args()
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    output_dir = ROOT / ".agent-tmp/blender-preview" if args.preview else OUT_DIR
+    output_dir.mkdir(parents=True, exist_ok=True)
     if args.scene in ("all", "showcase"):
-        p = build_showcase_scene(args.samples, args.width, args.height)
+        p = build_showcase_scene(args.samples, args.width, args.height, output_dir)
         print(f"[render_blender] wrote {p}")
     if args.scene in ("all", "battle"):
-        p = build_exact_battle_scene(args.samples, args.width, args.height, args.save_blend)
+        p = build_exact_battle_scene(args.samples, args.width, args.height, args.save_blend, output_dir)
         print(f"[render_blender] wrote {p}")
     if args.scene in ("all", "skybattle", "super-cannon"):
         sys.path.insert(0, str(ROOT / "scripts"))
         from cinematic_ships import render_ship
         for shot in ("skybattle", "super-cannon"):
             if args.scene in ("all", shot):
-                print(f"[render_blender] wrote {render_ship(shot, args)}")
+                print(f"[render_blender] wrote {render_ship(shot, args, output_dir)}")
     return 0
 
 
