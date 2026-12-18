@@ -112,6 +112,31 @@ def hull_stations(parts, directory, name):
                              min(v.z for v in vertices), max(v.z for v in vertices)))
 
 
+def check_block_finish(parts):
+    """Audit the materials actually assigned to the ship, including shared block textures."""
+    materials = {slot.material for obj in parts if obj.type == "MESH" for slot in obj.material_slots}
+    if not materials or None in materials:
+        raise ValueError("Missing Skybattle material")
+    for mat in materials:
+        nodes = mat.node_tree.nodes
+        output = next(n for n in nodes if n.type == "OUTPUT_MATERIAL" and n.is_active_output)
+        surface = output.inputs["Surface"]
+        if not surface.is_linked or surface.links[0].from_node.type != "BSDF_PRINCIPLED":
+            raise ValueError(f"Check the active block shader on {mat.name}")
+        shader = surface.links[0].from_node
+        for name, low, high in (("Metallic", 0, 0), ("Roughness", .8, 1),
+                                ("Specular IOR Level", 0, .2), ("Coat Weight", 0, 0)):
+            socket = shader.inputs[name]
+            if socket.is_linked or not low <= socket.default_value <= high:
+                raise ValueError(f"Check {name} on {mat.name}")
+        if shader.inputs["Normal"].is_linked:
+            raise ValueError(f"Keep flat face normals on {mat.name}")
+        for node in nodes:
+            if node.type == "TEX_IMAGE" and node.interpolation != "Closest":
+                raise ValueError(f"Keep nearest sampling on {mat.name}")
+    print(f"{len(materials)} matte Skybattle finishes checked")
+
+
 def check_sky_mount(scene, parts):
     """Lock the three independent landmarks to the painted shot at the review pose."""
     for name, x, y in (("End bell.003", 320, 402), ("Pin head", 475, 387), ("Terminal", 697, 295)):
@@ -170,6 +195,7 @@ def inspect_scene(name, camera):
     check_profiles(parts, sky)
     ship.check_clearance(sky)
     if sky:
+        check_block_finish(parts)
         check_sky_mount(scene, parts)
         guns = [p for p in parts if p.name.split(".")[0] == "Chase gun"]
         if len(guns) != 8:

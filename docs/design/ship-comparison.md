@@ -54,13 +54,15 @@ Both scenes use original 16×16 textures on a culled valley mesh. A close camera
 
 **Aft deck.** The horizontal interval from S03 to S43 measures 240 pixels in the painting and 206 in the render, up from 197. Moving the stern post back one block by itself would put it about 0.44 blocks beyond the previous dome. Recheck the shield after any taper changes. The tall near stack at 309,440 is a different outlet from the marked far stack.
 
-**Skybattle group verdict — partial.** The hull span agrees, yet the stern and bow both sit farther right. The aft gun face almost shares its painted position, squeezing the chimney bay. The two rows of flues and the aisle between them are clear from above. In the shot the forward outlet nearly touches the breech silhouette. The squared toes and stepped edges establish the two triangular supports. The rear bell reads narrower and the metal has less mottling than the painting. The shield crown is closer, though the right limb extends farther across the valley.
+**Skybattle group verdict — partial.** The hull span agrees, yet the stern and bow both sit farther right. The aft gun face almost shares its painted position, squeezing the chimney bay. The two rows of flues and the aisle between them are clear from above. In the shot the forward outlet nearly touches the breech silhouette. The squared toes and stepped edges establish the two triangular supports. The rear bell reads narrower and the new wear marks are more evenly distributed than the painted highlights. The shield crown is closer, though the right limb extends farther across the valley.
 
 [Original painting](../assets/concept/banner-skybattle.jpg) · [Numbered key](../assets/concept/anatomy/sky-key.jpg) · [Cycles still](../assets/concept/render-blender-skybattle.png)
 
 **Composition.** The projected accelerator axis measures about 392 pixels in the painting and 384 in the render. On the same camera the local pivot moved 1.25 blocks forward and 0.76 down. A longer receiver and 1.78-block forward collar pitch compensate for the shift. Compare the pilot, bearing and terminal separately. Their signed screen errors are (+2, +2), (+1, −5) and (−6, +4) on the review grid. These are projected object centers. The brightest point of the flare lies beyond the terminal.
 
-**Light and distance.** The glancing gold bands, copper ribs, cyan threads and warm cut across the valley separate at shot scale. The stepped clouds read as long shelves. The original has finer breakup, more individual trees, a softer backlit missile fan and deeper orange in the mist. The brighter lower valley and the isolated cooling echo are staging choices.
+**Material study.** The first Skybattle trial held the lights, camera and grade fixed. Removing metalness, bump and shader bevels softened the shine on S22 and S47. The repeated triangular highlights on S13 remained. They came from a diagonal split in the color tile. The final belt carries a faint two-texel accent over mottled ochre. The cannon shoulders retain their actual diagonal faces. The collar and dark gears use separate palettes. Compare the belt and stove plates with the shaded iron beside them before adding more fill.
+
+**Light and distance.** The warm gold bands, copper ribs, cyan threads and warm cut across the valley separate at shot scale. The stepped clouds read as long shelves. The original has finer breakup, more individual trees, a softer backlit missile fan and deeper orange in the mist. The brighter lower valley and the isolated cooling echo are staging choices.
 
 ### Stern and cargo
 
@@ -73,7 +75,7 @@ Both scenes use original 16×16 textures on a culled valley mesh. A close camera
 | S05 | Crate stack | 159,493 | 173,484 | Close | A raised strapped wood box sits on the cargo stack. The two low braces of the fence frame the lighter crates below. | Keep the lift path clear of the neighboring stack and locker lid. |
 | S06 | Brass chest | 225,480 | 230,477 | Close | A separate gold lid and dark clasp stand above the russet case. The body sits partly behind it, as painted. | A future lid hinge should open away from the red case. |
 | S07 | Red case | 231,504 | 248,502 | Close | The small warm red box has its own projecting lip and breaks the group of tan stores. | Preserve its separate footprint. Color provides no evidence of explosives. |
-| S08 | Machinery bank | 286,480 | 317,495 | Close | Two rows of five grey plates frame two recessed dark sockets with a gold fitting between them. The seams are heavier than the painted joints. | Keep a service aisle in front of the two sockets when dressing the deck. |
+| S08 | Machinery bank | 286,480 | 317,495 | Close | Two rows of five grey plates frame two recessed dark sockets with a gold fitting between them. The plates now have a mottled grey face. The seams are heavier than the painted joints. | Keep a service aisle in front of the two sockets when dressing the deck. |
 | S09 | Short funnels | 252,433 | 247,424 | Close | The foreground pair has a short open lip and a taller banded outlet. The second bank rises behind the cargo across the central aisle. Both pairs sit on stepped seats. | Keep the plume origins aligned with the individual rims. |
 | S10 | Exhaust | 257,413 | 262,418 | Partial | Two pale plumes drift aft. The light catches a broader, smoother ribbon than the diffuse wisps in the painting. | Check common wind direction with the trails when animating. |
 
@@ -83,7 +85,7 @@ Both scenes use original 16×16 textures on a culled valley mesh. A close camera
 |---|---|---|---|---|---|---|
 | S11 | Deck edge | 321,518 | 319,521 | Partial | The three boards extend under the service bank. The side still reads as a continuous strip of dark brown at shot size. | Maintain the cap over each step and keep the post feet supported. |
 | S12 | Armor course | 301,545 | 311,552 | Close | Broad charcoal squares have dark seams and occasional pale dots around the service equipment. | Retain this plate size at distance and keep port sockets proud of the face. |
-| S13 | Brass belt | 265,584 | 312,580 | Close | Warm diagonal-shaded panels wrap the stern and follow the setbacks. Narrow straps interrupt the course locally. | Keep the gold line at a consistent structural layer through width changes. |
+| S13 | Brass belt | 265,584 | 312,580 | Close | Warm mottled panels wrap the stern and follow the setbacks. A faint diagonal crosses the flat brass faces. Narrow straps interrupt the course locally. | Keep the gold line at a consistent structural layer through width changes. |
 | S14 | Inspection ring | 235,563 | 285,560 | Close | A tiny dark center and warm raised rim are distinct on the armor. The outline is square at this scale. | Keep it separate from lit ports and reserve the opening for inspection. |
 | S15 | Paired boxes | 366,562 | 387,514 | Close | Two square boxes project on deep dark bases and have individual framed insets above the short return. | Keep the sockets in reach of the same service position. |
 | S16 | Pipe beneath boxes | 359,581 | 392,550 | Close | A short red U with two end unions bridges the pair. The lowest bend is in deep shade against the gold. | Keep both drops attached whenever the housing spacing changes. |
@@ -185,7 +187,7 @@ Both scenes use original 16×16 textures on a culled valley mesh. A close camera
 | L10 | Cyan ring pair | 702,302 | 642,279 | Close | Two slim cyan lines wrap the chamfered corners around three dark raised ribs. The edges are cleaner and brighter than painted. | Preserve separate emissive paths and four flat clamp faces. |
 | L11 | Collar housing | 736,319 | 667,284 | Close | The center bronze housing has recessed-looking inset plates. Three housings separate and terminate two cyan pairs per bore. | Keep the housing independent of its neighboring coil and end seal. |
 | L12 | Lower collar row | 660,354 | 522,336 | Close | Two pairs of bands repeat on each lower tube. The overlap hides some of their top surfaces. | Retain equal coil pitch on all three runs and verify the far row after exposure changes. |
-| L13 | Near gold chamber | 814,342 | 763,324 | Partial | Square amber chambers carry pale patches across both faces. The patches are flatter and the rails darker than the painted translucent gold. | Keep the seals metallic and the fill continuous across all seven sleeves. Honey is a proposed medium. |
+| L13 | Near gold chamber | 814,342 | 763,324 | Partial | Square amber chambers carry pale patches across both faces. The patches are flatter and the rails darker than the painted translucent gold. | Keep the dark metal seals distinct from the continuous amber fill across all seven sleeves. Honey is a proposed medium. |
 | L14 | Middle gold chamber | 750,373 | 688,347 | Partial | The middle run remains visible below the top barrel but a bank of steam masks its rear color and seam. | Keep the sleeve variation aligned with the ship and the guides attached to this receiver. |
 | L15 | Far gold chamber | 663,392 | 611,366 | Close | The low orange strip is partly overlapped by the middle row and loses contrast toward the smoke. | Check the last joint against its own receiver in the overhead view. |
 | L16 | Chamber edge | 826,364 | 781,345 | Partial | Dark metal separates the amber panels. The painted longitudinal edges catch more yellow light. | Check the full slide path against both end glands before assigning a recoil distance. |
@@ -263,6 +265,6 @@ Both scenes use original 16×16 textures on a culled valley mesh. A close camera
 The viewer checks these SHA-256 digests before pairing crops. Reinspect changed images before replacing their digests.
 
 - `banner-skybattle.jpg` `41f1af29d37059a67d5eafbfb3ea273475de42b22940e94683fca8963b25f69a`
-- `render-blender-skybattle.png` `acd600cc7dd8c1fe3296ea8a59da4669df5135dce72f0ea282fefcc1c332bd7b`
+- `render-blender-skybattle.png` `9a744975e55b0e1e1ebdf18efb804f5179dca1a3aeb26a828d500bb76515ce45`
 - `concept-super-cannon.jpg` `6aa930ca0fe680e1d2c9ba2c488a8da56ccddfe5f5a63370b4b775900f7c8e1e`
 - `render-blender-super-cannon.png` `d0dd3b3e41f474e6d1cc05520cb030e0b8a7e9814cf01a39b8637dd7ccae7807`

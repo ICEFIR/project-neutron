@@ -1400,6 +1400,47 @@ def honey_glass(root):
     return mat
 
 
+def painted_plate(name, color, *, trim=False, diagonal=False):
+    """Flat 16-pixel faces with a broken highlight and a few clustered wear marks."""
+    rng = random.Random(name)
+    shades = [[rng.choice((.86, .92, .96, 1, 1.05)) for _ in range(16)] for _ in range(16)]
+    for _ in range(18):
+        x, y = rng.randrange(1, 13), rng.randrange(1, 15)
+        value = rng.choice((.77, .83, 1.07, 1.13))
+        shades[y][x:x+3] = [value] * 3
+    pixels = []
+    for y, row in enumerate(shades):
+        for x, shade in enumerate(row):
+            if y == 0 or x == 15:
+                shade *= .62
+            elif y == 15 or x == 0:
+                shade *= 1.19
+            elif diagonal and y-x in (0, 1):
+                shade *= 1.12
+            elif trim and y in (2, 13):
+                shade *= .77 if y == 2 else 1.16
+            elif not trim and x in (2, 13) and y in (2, 13):
+                shade = .52
+            pixels.append((*[min(1, v*shade) for v in color], 1))
+    return art.make_voxel_material(name, art.make_pixel_image(name, pixels), metallic=0,
+                                   roughness=.86, bevel_radius=0, bump_strength=0)
+
+
+def apply_block_finish(root):
+    """Keep the ship's pixel art readable under the sunset key and local lights."""
+    materials = {mat for obj in root.children_recursive if obj.type == "MESH"
+                 for mat in obj.data.materials}
+    for material in materials:
+        nodes = material.node_tree.nodes
+        shader = next(node for node in nodes if node.type == "BSDF_PRINCIPLED")
+        shader.inputs["Metallic"].default_value = 0
+        shader.inputs["Roughness"].default_value = .86
+        shader.inputs["Specular IOR Level"].default_value = .14
+        for node in list(nodes):
+            if node.type in {"BEVEL", "BUMP"}:
+                nodes.remove(node)
+
+
 def render_ship(shot, args, output_dir):
     sky = shot == "skybattle"
     sun = (1, .105, .016) if sky else (1, .57, .019)
@@ -1409,10 +1450,6 @@ def render_ship(shot, args, output_dir):
     scene.view_settings.exposure = -.8
     bpy.data.objects["StormSkyFill"].data.energy = 2.1
     if sky:
-        # Soften the reflected sun stripe on the transom.
-        brass = next(node for node in mats["brass"].node_tree.nodes if node.type == "BSDF_PRINCIPLED")
-        brass.inputs["Roughness"].default_value = .48
-        brass.inputs["Metallic"].default_value = .62
         # Lift the visible faces of the engine and accelerator, keeping the keel dark.
         art.add_point_light("Engine glint", Vector((-6, -17, 5)), 3600, (1, .78, .56), 5)
         art.add_point_light("Deck lantern fill", Vector((-12, -7, 7)), 960, (1, .86, .68), 4.2)
@@ -1461,9 +1498,6 @@ def render_ship(shot, args, output_dir):
         saturation.inputs["Saturation"].default_value = .94 if sky else .92
         tree.links.new(image, saturation.inputs["Image"])
         tree.links.new(saturation.outputs["Image"], output.inputs["Image"])
-    mats["gold"] = plate_material("Burnished brass", (.72, .56, .25) if sky else (.66, .445, .173))
-    mats["bronze"] = plate_material("Cast bronze", (.54, .35, .14))
-    mats["red"] = plate_material("Annealed copper", (.31, .076, .049))
     mats["wire"] = art.solid_material("Winding wire", (.34, .071, .026, 1), .5, .38)
     mats["pilot"] = art.solid_material("Pilot light", (.02, .36, .48, 1),
                                        emission=(.085, .78, 1), emission_strength=4.5)
@@ -1471,8 +1505,12 @@ def render_ship(shot, args, output_dir):
                                       emission=(1, .143, .003), emission_strength=4.8)
     ship = Ship(shot, mats)
     if sky:
-        mats["pewter"] = plate_material("Stove plates", (.35, .335, .315))
-        mats["gunmetal"] = plate_material("Cradle iron", (.235, .21, .2))
+        mats["gold"] = painted_plate("Collar gold", (.69, .51, .205), trim=True)
+        mats["bronze"] = painted_plate("Cast bronze", (.53, .35, .17))
+        mats["red"] = painted_plate("Annealed copper", (.39, .115, .068), trim=True)
+        mats["pewter"] = painted_plate("Stove plates", (.36, .34, .31))
+        mats["gunmetal"] = painted_plate("Cradle iron", (.245, .22, .205))
+        mats["brass"] = painted_plate("Gear brass", (.52, .365, .194))
         mats["gauge"] = art.solid_material("Sight markings", (.01, .13, .15, 1),
                                            emission=(.026, .39, .43), emission_strength=.84)
         grain = []
@@ -1481,14 +1519,15 @@ def render_ship(shot, args, output_dir):
             grain.append((.29*shade, .17*shade, .094*shade, 1))
         mats["plank"] = art.make_voxel_material("Quarterdeck oak", art.make_pixel_image("Quarterdeck grain", grain),
                                                 metallic=0, roughness=.84, bevel_radius=.012)
-        mats["belt"] = plate_material("Satin brass", (.63, .49, .25))
-        for key in ("belt", "pewter", "crate", "red", "bronze", "wire", "gold"):
-            shader = next(n for n in mats[key].node_tree.nodes if n.type == "BSDF_PRINCIPLED")
-            shader.inputs["Roughness"].default_value = .55 if key == "gold" else .76
-            shader.inputs["Metallic"].default_value = 0 if key == "crate" else .38
-        sky_fire(build_skyship(ship), mats)
+        mats["belt"] = painted_plate("Belt brass", (.59, .455, .21), trim=True, diagonal=True)
+        gun = build_skyship(ship)
+        apply_block_finish(ship.root)
+        sky_fire(gun, mats)
         art.make_camera("Sky Duel", Vector((-36, -43, 18)), Vector((17.8, 0, 4.25)), 27.25)
     else:
+        mats["gold"] = plate_material("Burnished brass", (.66, .445, .173))
+        mats["bronze"] = plate_material("Cast bronze", (.54, .35, .14))
+        mats["red"] = plate_material("Annealed copper", (.31, .076, .049))
         mats["gunmetal"] = plate_material("Gallery tiles", (.26, .237, .21))
         mats["glass"] = art.solid_material("Bridge glass", (.025, .054, .071, 1), .15, .2)
         mats["damper"] = honey_glass(ship.root)

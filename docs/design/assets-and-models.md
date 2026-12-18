@@ -43,6 +43,14 @@ Defined centrally in `scripts/generate_assets.py` (`PALETTE`) and enforced for b
 - **EMP & disruption:** Deep/mid/glow violet (`#4A1C7A`–`#D698FF`)
 - **Viscous honey & thermal buffers:** Deep/mid/glow amber (`#9C560E`–`#FCCE48`)
 
+## Matte block surfaces
+
+For Project Neutron, brass, copper and iron describe the color, construction and wear of a block. Keep opaque blocks matte. A brass collar should remain recognizable in shadow from its ochre face, pale edge and dark joint. Give copper a red-brown body and iron a charcoal face. Use clustered marks and short edge accents in nearest-sampled 16×16 tiles. A bright diagonal repeated across every tile can make a flat wall look like a row of pyramids.
+
+Use sunlight, sky fill, contact shadows and warm bounce to separate the planes. Model the broad cut on a cannon collar. Keep its face flat and preserve square steps in the brace. Reserve emission for sources such as pilot lights and active conductors. Review water reflections, glass transmission, honey and energy fields separately. Keep contrast in neighboring solid blocks when bloom is enabled.
+
+In the Skybattle studio file, ship materials use Metallic 0, Roughness 0.86, Specular IOR Level 0.14, zero coat and unmodified normals. These are Blender settings for this style. Other saved shots retain their own settings until reviewed individually. Compare the [material study](ship-comparison.md#skybattle) before adopting a new finish. The gameplay prototype should carry the same palette and silhouette with ordinary block textures.
+
 ## Block silhouettes in cinematic shots
 
 The Minecraft block is the scale reference for the entire shot. Keep long straight armor courses, stepped keels, squared cargo, chunky turrets and terraced mountain silhouettes visible at trailer size. Allow diagonals where the machinery needs them. A pitched barrel carries its own local cross-section with it.
@@ -50,7 +58,7 @@ The Minecraft block is the scale reference for the entire shot. Keep long straig
 - **Large forms.** Start with full blocks, slabs and stairs. Use flat broad faces on receivers, housings, ammunition and engines. A large shaft can suggest a circle with a stair cut at each corner. The opening through a jacket stays square and centered. Keep the teeth, paddles and outer steps readable against the sky.
 - **Diagonal faces.** The skyship accelerator has four flat sides and four broad 45° shoulders. Continue the copper windings across these planes. Run a cyan line along each upper shoulder as well as the side and interrupt both with gold clamps. Keep the siege bores square. Cut the four outer corners of the bronze housings and cyan rings. Three housings bound two pairs of rings on each tube.
 - **Landscape.** Generate original 16×16 tiles for the alpine valley with nearest sampling. Grass has a jagged fringe on its dirt sides. Dark trunks and tiered leaves break up the ridges. Use light shoals against gravel and a darker reflective channel with horizontal ripple marks. Water is opaque in these distance shots. The terrain uses 1.25 scene units per cell for staging. Group oak crowns and layered conifers over moss patches. Alpha gaps break up the leaf edges.
-- **Fine detail.** Reserve fractional geometry for ledges, clips, copper ribs, seals, guides and fasteners. Use hard pixel transitions for material patterns. Keep highlights narrow on brass, red-brown turns distinct on copper and a few broad yellow-orange patches inside the honey sleeves. Sample the sleeves in one ship-local grid so the pattern continues across joints.
+- **Fine detail.** Reserve fractional geometry for ledges, clips, copper ribs, seals, guides and fasteners. Use hard pixel transitions for material patterns. Paint short, narrow highlights on brass, red-brown turns distinct on copper and a few broad yellow-orange patches inside the honey sleeves. Sample the sleeves in one ship-local grid so the pattern continues across joints.
 - **Effects.** Keep a shield dome and beam physically coherent in space. Give contact rings, compression fronts, missile bodies and exhaust fragments visible square cells. Use soft sun shafts, bounce, smoke and haze to separate depth. Watch for bloom that merges the stairs into smooth hoops.
 
 Run the [thumbnail, end-view and enlarged-crop checks](../../.agents/skills/concept-art-to-3d/SKILL.md#lock-the-visual-language-before-adding-detail) before accepting a change to the art direction.

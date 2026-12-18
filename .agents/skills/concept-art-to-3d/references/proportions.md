@@ -34,7 +34,7 @@ Write the ordered sequence of contrasting bands along a repeated assembly. Count
 
 ## Compare the space around each part
 
-Pair a crop of the assembly with at least one neighboring block course visible on every side. Match scale using the same local landmark in both images. Preserve a second unscaled pair for the true proportions. Temporarily ignore the individual fittings. Compare the top outline, exposed deck, dark gaps, overlap order and number of distinct rows. Then compare the width of seams, repetition of texels, shadow under each lip and where the brightest highlight falls. Check whether the light makes the material read as painted iron, wood, glass or polished metal.
+Pair a crop of the assembly with at least one neighboring block course visible on every side. Match scale using the same local landmark in both images. Preserve a second unscaled pair for the true proportions. Temporarily ignore the individual fittings. Compare the top outline, exposed deck, dark gaps, overlap order and number of distinct rows. Then compare the width of seams, repetition of texels, shadow under each lip and where the brightest highlight falls. Check how the light separates iron, wood, brass and glass. Use the [material review](materials.md) to trace apparent bevels to their geometry, texture or shading before changing a silhouette.
 
 Use the native files directly for fine crops. Do not enlarge a thumbnail or a reduced contact sheet. Compare 64 × 36 and 32 × 18 painting pixels against the corresponding native render regions with nearest sampling. Record the actual dimensions of each source. Return to the larger assembly to interpret any ambiguous pixels.
 
