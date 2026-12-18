@@ -35,6 +35,14 @@ class ShipAuditTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 audit.add_materials(rows, bad)
 
+    def test_siege_materials(self):
+        rows = audit.validate(self.inventory, self.report, "L")
+        materials = (audit.DESIGN / "ship-materials.md").read_text()
+        audit.add_materials(rows, materials)
+        self.assertIn("honey", rows[12]["material"])
+        with self.assertRaises(ValueError):
+            audit.add_materials(rows, materials.replace("| L64 |", "| L65 |"))
+
     def test_invalid_pairings(self):
         row = next(line for line in self.report.splitlines() if line.startswith("| L01 |"))
         fields = row.split("|")

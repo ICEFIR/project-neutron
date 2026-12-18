@@ -1,6 +1,8 @@
 """Reopen the published Blender sets without saving and project assembly origins for crop review."""
 from collections import Counter
 import argparse
+from base64 import b64encode
+from html import escape
 import csv
 from pathlib import Path
 import sys
@@ -60,9 +62,12 @@ def check_breech_steps(obj):
 def check_siege_scale(parts):
     hull, = [p for p in parts if p.name == "Citadel"]
     decks = [p for p in parts if p.name.split(".")[0] == "Bridge deck"]
-    if abs(hull.dimensions.x-81) > .001 or len(decks) != 6 or max(p.dimensions.x for p in decks) < 24:
+    if abs(hull.dimensions.x-96) > .001 or len(decks) != 6 or max(p.dimensions.x for p in decks) < 26:
         raise ValueError("Check Leviathan hull length and six bridge setbacks")
     for bore in (p for p in parts if p.name.split(".")[0] == "Bore"):
+        modules = Counter(obj.name.split(".")[0] for obj in bore.children)
+        if modules["Barrel"] != 14 or modules["Honey hydraulic recoil cylinder"] != 7:
+            raise ValueError(f"Check iron and honey sections on {bore.name}")
         labels = {"Coil", "Jacket", "Flux ring"}
         sections = [p for p in bore.children if p.name.split(".")[0] in labels]
         for section in sections:
@@ -133,12 +138,13 @@ def hull_stations(parts, directory, name):
                              min(v.z for v in vertices), max(v.z for v in vertices)))
 
 
-def check_breech_gold(parts):
-    """Read the connected swatch on the rear rings and lugs in the packed file."""
+def check_gold(parts, sky):
+    """Read the connected swatch on the specified fittings in the packed file."""
+    expected = {"Field winding": 3, "Lug": 12} if sky else {"Cylinder rail": 12, "Sight glass joint": 9}
     counts = Counter()
     for obj in parts:
         label = obj.name.split(".")[0]
-        if label not in {"Field winding", "Lug"} or obj.location.x >= 1:
+        if label not in expected or (sky and obj.location.x >= 1):
             continue
         counts[label] += 1
         mat = obj.active_material
@@ -151,15 +157,15 @@ def check_breech_gold(parts):
         red, green, blue = (sum(pixels[i::4])/256 for i in range(3))
         if not (red > .56 and .66*red < green < .85*red and blue < .2*green):
             raise ValueError(f"Expected yellow gold on {obj.name}, check against gear brass")
-    if counts != {"Field winding": 3, "Lug": 12}:
-        raise ValueError(f"Check breech gold coverage: {counts}")
+    if counts != expected:
+        raise ValueError(f"Check gold coverage: {counts}")
 
 
 def check_block_finish(parts):
     """Audit the materials actually assigned to the ship, including shared block textures."""
     materials = {slot.material for obj in parts if obj.type == "MESH" for slot in obj.material_slots}
     if not materials or None in materials:
-        raise ValueError("Missing Skybattle material")
+        raise ValueError("Missing ship material")
     for mat in materials:
         nodes = mat.node_tree.nodes
         output = next(n for n in nodes if n.type == "OUTPUT_MATERIAL" and n.is_active_output)
@@ -177,8 +183,8 @@ def check_block_finish(parts):
         for node in nodes:
             if node.type == "TEX_IMAGE" and node.interpolation != "Closest":
                 raise ValueError(f"Keep nearest sampling on {mat.name}")
-    check_breech_gold(parts)
-    print(f"{len(materials)} matte Skybattle finishes checked")
+
+    print(f"{len(materials)} matte ship finishes checked")
 
 
 def check_cheek_plates(parts):
@@ -213,15 +219,32 @@ def check_cheek_plates(parts):
         raise ValueError("Cheek plates must flank the center post")
 
 
-def check_sky_mount(scene, parts):
-    """Lock the three independent landmarks to the painted shot at the review pose."""
-    for name, x, y in (("Rear pilot", 320, 402), ("Pin head", 475, 387), ("Terminal", 697, 295)):
+def check_framing(scene, parts, sky):
+    """Check independent landmarks in the published camera pose on the concept grid."""
+    if sky:
+        tolerance = 10
+        targets = (("Rear pilot", 320, 402), ("Pin head", 475, 387), ("Terminal", 697, 295))
+    else:
+        tolerance = 20
+        targets = (("Muzzle frame", 325, 154), ("Muzzle frame.001", 267, 224),
+                   ("Muzzle frame.002", 210, 276), ("Reduction gear hub", 960, 401),
+                   ("Pilot window.049", 1083, 422), ("Load", 1036, 347))
+        # A correctly projected origin may still be hidden behind the elevation gear.
+        for load in (obj for obj in parts if obj.name.split(".")[0] == "Load"):
+            start = scene.camera.matrix_world.translation
+            ray = load.matrix_world.translation - start
+            blockers = (obj for obj in parts if obj.parent != load.parent)
+            check_path(blockers, load, start, ray.normalized(), ray.length)
+    for name, x, y in targets:
         obj = bpy.data.objects[name]
         u, v, depth = world_to_camera_view(scene, scene.camera, obj.matrix_world.translation)
         point = round(1344*u), round(756*(1-v))
         print(f"{name} projects to {point}")
-        if depth <= 0 or max(abs(point[0]-x), abs(point[1]-y)) > 10:
+        if depth <= 0 or max(abs(point[0]-x), abs(point[1]-y)) > tolerance:
             raise ValueError(f"Recheck {name} against painted station {(x, y)}")
+
+
+def check_sky_mount(parts):
     collar = bpy.data.objects["Terminal"]
     seal = bpy.data.objects["Terminal seal"]
     if ((collar.matrix_world @ Vector((.5, 0, 0))) -
@@ -267,6 +290,33 @@ def check_sky_shadows(scene, parts):
         check_breech_steps(cover)
 
 
+def tile_sheet(parts, path):
+    """Show the packed base tiles before sunset, fog, emission or color grading."""
+    page = ['<meta charset="utf-8"><title>Ship materials</title>',
+            '<style>body{background:#12212e;color:#ddd;font:17px sans-serif;margin:3em}'
+            'figure{display:inline-block;vertical-align:top;width:218px;margin:16px 0}'
+            'img{image-rendering:pixelated}figcaption{margin-top:8px}</style>',
+            f'<h1>{escape(path.stem)} / Packed base colors</h1>',
+            '<p>Each square shows a 16 × 16 tile enlarged 10×. Lighting, emission and procedural surfaces are excluded.</p>']
+    for group, objects in (("Ship", parts), ("Landscape", [bpy.data.objects["Alpine river"]])):
+        page.append(f'<h2>{group}</h2>')
+        materials = {mat for obj in objects if obj.type == "MESH" for mat in obj.data.materials}
+        for mat in sorted(materials, key=lambda m: m.name):
+            surface = next(n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+            for link in surface.inputs["Base Color"].links:
+                if link.from_node.type != "TEX_IMAGE":
+                    continue
+                image = link.from_node.image
+                if tuple(image.size) != (16, 16):
+                    continue
+                if not image.packed_file or not image.packed_file.data.startswith(b"\x89PNG"):
+                    raise ValueError(f"Pack the 16px tile {image.name} as PNG")
+                data = b64encode(image.packed_file.data).decode("ascii")
+                page.append(f'<figure><img width="160" height="160" src="data:image/png;base64,{data}">'
+                            f'<figcaption>{escape(mat.name)}</figcaption></figure>')
+    path.write_text("\n".join(page), encoding="utf-8")
+
+
 def inspect_scene(name, camera):
     bpy.ops.wm.open_mainfile(filepath=str(ROOT / "studio" / f"{name}.blend"))
     bpy.context.view_layer.update()
@@ -288,9 +338,11 @@ def inspect_scene(name, camera):
     sky = name == "skybattle"
     check_profiles(parts, sky)
     ship.check_clearance(sky)
+    check_block_finish(parts)
+    check_gold(parts, sky)
+    check_framing(scene, parts, sky)
     if sky:
-        check_block_finish(parts)
-        check_sky_mount(scene, parts)
+        check_sky_mount(parts)
         check_sky_shadows(scene, parts)
         guns = [p for p in parts if p.name.split(".")[0] == "Chase gun"]
         if len(guns) != 8:
@@ -320,6 +372,7 @@ def inspect_scene(name, camera):
         print("27 bore samples clear. Both hoists connected by bounding boxes")
     output = ROOT / ".agent-tmp/ship-audit" / f"{name}.csv"
     output.parent.mkdir(parents=True, exist_ok=True)
+    tile_sheet(parts, output.with_name(f"{name}-materials.html"))
     hull_stations(parts, output.parent, name)
     with output.open("w", newline="") as stream:
         writer = csv.writer(stream)

@@ -7,7 +7,7 @@ last_verified: 2026-12-18
 
 # Ship comparison by component
 
-Compare the [numbered anatomy, construction and proposed roles](ship-anatomy.md) with one selected still. Start with Skybattle. Run `just ship-audit` for a local HTML report with the paired crops, the reference description, role and suggested test for every ID in that shot. The Skybattle viewer includes [material targets and evidence](ship-materials.md). Use 6× to locate a face and 10× to compare its edges and grain. Click each pane separately to refine the patch. The viewer starts at full frame and stops at the last part. For a later Leviathan session append `--scene super-cannon` to each inspection command. The [concept art to 3D skill](../../.agents/skills/concept-art-to-3d/SKILL.md) defines how to repeat the inspection.
+Compare the [numbered anatomy, construction and proposed roles](ship-anatomy.md) with one selected still. Start with Skybattle. Run `just ship-audit` for a local HTML report with the paired crops, the reference description, role and suggested test for every ID in that shot. Each viewer includes [material targets and evidence](ship-materials.md). Use 6× to locate a face and 10× to compare its edges and grain. Click each pane separately to refine the patch. The viewer starts at full frame and stops at the last part. For a later Leviathan session append `--scene super-cannon` to each inspection command. The [concept art to 3D skill](../../.agents/skills/concept-art-to-3d/SKILL.md) defines how to repeat the inspection.
 
 [Skybattle](#skybattle) · [Leviathan](#leviathan) · [Mechanical findings](#mechanical-findings) · [Image identity](#image-identity)
 
@@ -20,7 +20,7 @@ Each point uses a 1344 × 756 grid from the upper left. Multiply the render coor
 | Shot | Close | Partial | Missing | Obscured | Reviewed |
 |---|---|---|---|---|---|
 | Skybattle | 52 | 8 | 0 | 0 | 60 |
-| Leviathan | 49 | 14 | 0 | 1 | 64 |
+| Leviathan | 46 | 17 | 0 | 1 | 64 |
 
 ## Check the hull first
 
@@ -32,11 +32,11 @@ Run `just ship-inspect` for the plan and side profiles in `.agent-tmp/ship-audit
 
 Use [the scene generator](../../scripts/cinematic_ships.py) and [inspection script](../../scripts/inspect_ships.py) alongside the [reference interpretation](ship-anatomy.md#mechanical-audit). The checks below describe an authored firing pose. They establish neither gameplay behavior nor a working reload cycle.
 
-1. **Hoists (L29–L40).** The two carriages hang from the lower chord at ship X = 19. Each has two linked falls, a transverse spreader, two sling eyes above the bands and two rigid transit locks for this pose. The bounds check follows each assembly back to the beam and checks both upper chain posts against the top chord. It catches separated parts. Overlapping boxes alone cannot prove mesh contact, load capacity or safe travel. Three upright rounds sit on each shelf. A route from that shelf to a loading tray remains a design question.
-2. **Battery (L01–L28).** The three parallel bores share a transverse pivot at X = 2 and Z = 8.3 with Y = −5.15, 0 and +5.15. Each uses eleven iron sections, two pairs of cyan rings between three bronze collars and seven amber sleeves. Nine sample rays per tube pass from just forward of the breech through the lip. The alignment check compares every sleeve with its parent bore and all three mouths with the shared station. The modeled breech closes behind the samples. These checks cannot establish a full open volume, a recoil stroke, clearance throughout elevation or ammunition transfer.
+1. **Hoists (L29–L40).** The two carriages hang from the lower chord at ship X = 19. The inner and outer falls span seven and eighteen link intervals respectively. Each hoist has two linked falls, a transverse spreader, two sling eyes above the bands and two rigid transit locks for this pose. The bounds check follows each assembly back to the beam and checks both upper chain posts against the top chord. It catches separated parts. Overlapping boxes alone cannot prove mesh contact, load capacity or safe travel. An initial view passed the connection test but hid the short load behind the wheel. Rays from the camera to both load centers now check for blocking ship meshes outside each hoist. They ignore smoke and cannot certify full visibility. Three upright rounds sit on each shelf. A route from that shelf to a loading tray remains a design question.
+2. **Battery (L01–L28).** The three parallel bores share a transverse pivot at X = 2 and Z = 8.3 with Y = −5.15, 0 and +5.15. Each uses fourteen iron sections, two pairs of cyan rings between three bronze collars and seven amber sleeves. Nine sample rays per tube pass from just forward of the breech through the lip. The alignment check compares every sleeve with its parent bore and all three mouths with the shared station. The modeled breech closes behind the samples. These checks cannot establish a full open volume, a recoil stroke, clearance throughout elevation or ammunition transfer.
 3. **Drive and trim (S18–S20, S29–S38).** Neighboring centers are 3.6 and 2.6 blocks apart for pitch radii 2, 1.6 and 1. The middle gear feeds a transverse coupling into a boxed right-angle drive. The exterior shows where direction changes. Internal bevel teeth, engagement, propeller thrust, lift and yaw control remain unmodeled. The rotor check compares the swept radius of every blade corner against the outermost gear extent.
 4. **Skyship weapon and field (S26–S28, S39–S60).** Eight chase tubes rise over the tiered deck. Each forward centerline is sampled to 30 blocks. These rays leave traverse and projectile width unresolved. Aiming the accelerator precedes fitting the sphere to the outermost hull vertex plus 0.45 blocks. Four contacts and eight incoming rounds share the frame with a separate cooling echo. Permission for the outgoing beam to cross the shield remains a gameplay question.
-5. **Materials and connections (S15–S16, S22, S48, L13–L16, L47–L54).** Plate faces use a bordered pixel pattern. The profiled shafts use UVs on caps and sides. The accelerator has four diagonal shoulders between four broad flats. The siege collars have cut corners around a square opening. The three copper ribs in each accelerator bay are geometry. Amber variation follows a shared noise field sampled on a sixteenth-block grid across the segmented jackets. Honey remains a design interpretation. The lower return at Z = −1.07 meets vertical risers at X = −6, 3, 15, 25, 36 and 48 with inlets at Z = 1.27. The internal fluid circuit is unspecified.
+5. **Materials and connections (S15–S16, S22, S48, L13–L16, L47–L54).** Plate faces use a bordered pixel pattern. The profiled shafts use UVs on caps and sides. The accelerator has four diagonal shoulders between four broad flats. The siege collars have cut corners around a square opening. The three copper ribs in each accelerator bay are geometry. Amber variation follows a shared noise field sampled on a sixteenth-block grid across the segmented jackets. Honey remains a design interpretation. The lower return at Z = −1.07 meets vertical risers at X = 15, 25, 36 and 48 with inlets at Z = 1.27. The internal fluid circuit is unspecified.
 
 ### Additional details in the models
 
@@ -177,21 +177,21 @@ The first haze test flattened the river. A separate volume now starts behind the
 
 ## Leviathan
 
-**Hull.** Plating spans approximately x = 423–1288 in the painting and 415–1281 in the render, about 64% of the frame. The model measures 81 × 13 × 12 blocks with a length to beam ratio of 6.23. Increasing beam at fixed camera would widen the visible underside.
+**Hull.** The painting spans roughly x = 423–1288. The new hull fills x ≈ 421–1294. The voxel core measures 96 × 13 × 10 blocks, a length to beam ratio of 7.38. The previous 81 × 13 × 12 hull filled nearly the same width. Its bridge and gear crowded the gun. The extra stations allow a longer run from the gun to the aft batteries. The closer viewpoint makes the bow look deep even with two fewer layers.
 
-**Leviathan group verdict — partial.** The bottom of the keel reaches about y = 725 against 716. The elevation wheel center sits around x = 878 against 960. The near crane leg is around x = 1075 against 1120. Matching total hull span leaves the machinery too far forward in projection. The bridge steps from a 24-block foundation at X = 18–42 to a six-block upper room. Its lit decks are distinguishable from the open lattice, but the inner hoist overlaps the windows. Check the wheel, rack and suspended loads together before moving any one station.
+**Leviathan group verdict — partial.** The keel reaches y ≈ 718 against 716. The wheel center moved from about 878 to 941 against 960. The near post crosses x ≈ 1105 against 1105 at mid-height. The bridge rises from a 26-block foundation at X = 30–56 to a six-block upper room. The outer load separates from the tower. The smaller load now clears the gear but sits 53 pixels farther right than painted. The crane still overlaps the mast. The foredeck pipes are too continuous, the valley is flatter and the discharge trails look too straight.
 
 [Original painting](../assets/concept/concept-super-cannon.jpg) · [Numbered key](../assets/concept/anatomy/siege-key.jpg) · [Cycles still](../assets/concept/render-blender-super-cannon.png)
 
-**Composition.** The near lip projects near 362,152 against 325,154 in the painting. The far lip is higher and farther right. Keep the common pivot. The stair under the bow and the lowered camera leave less landscape below the keel than in the painting.
+**Composition.** The muzzle frame centers project to (338,166), (272,217) and (220,257). The painted openings are near (325,154), (267,224) and (210,276). The far muzzle still sits high. Keep the common trunnion and parallel bores. The outer trolley projects to (1032,272) and the load to (1039,348), within ten pixels per axis of their targets.
 
-**Light and distance.** Warm reflected streaks under the dark tubes, two cyan pairs and amber pooling separate the stages. The painting has a denser plume, deeper shadow under the clouds and more distant terrain beneath the ship. Haze at the stern separates the secondary tubes from the tower, but reduces contrast on the aft pipes.
+**Light and distance.** Five completed studies tested a lower angle, raised truss, changed fill and different cloud heights. The final uses matte 16×16 iron, andesite, copper, brass and gold tiles. Recoil glass uses an opaque emissive approximation. The cloud layer beneath the bow and the dark storm above separate the ship from the ground. The reference has a stronger orange horizon, more turbulent flame, softer shock rings and a larger stretch of visible valley.
 
 ### Perspective and apparent scale
 
-The hull widths differ by one pixel, yet the gap from the bow plating to the wheel is about 537 pixels in the painting and 463 in the still. The L58 window marker sits at 76% of the painted span and 65% of the rendered span. These are horizontal screen positions. They cannot determine block spacing. The gun can elevate independently, the gunwale changes direction and the cloud bank hides the distant ground. Leave the painted horizon unresolved. The source may combine local viewpoints.
+The earlier 81-block model matched total width within one pixel. Its gap from bow plating to wheel measured 463 pixels against 537 in the painting. The revised gap is about 520 pixels. The L58 window marker moved from 65% to 76% of the span, close to the painted 76%. These screen measurements cannot determine absolute block spacing. The gun elevates independently and the cloud bank hides the horizon. The painting may combine local viewpoints.
 
-**Camera trial.** Hold the 81-block model and viewing direction fixed. Move the Siege camera along its sightline, starting at (−43, −41, −4) aimed at (−5.22, 0, 7.65). Project the corners of each one-block hull section's bounding box from the inspection CSV. Uniformly scale around frame center and shift horizontally to fit x = 423–1288, keeping y centered at 378. The lens equivalents assume a 36 mm sensor width. Rounding and bounding boxes make this an estimate. These are projections, not new renders.
+**Previous camera trial.** Hold the original model and viewing direction fixed. Move the camera along its sightline from (−43, −41, −4) aimed at (−5.22, 0, 7.65). Project the bounding corners of one-block hull sections from the inspection CSV. Scale around frame center and shift horizontally to fit x = 423–1288. The estimates assume a 36 mm sensor.
 
 | View on 1344 × 756 grid | Near muzzle center | Bridge glazing | Lowest hull y |
 |---|---|---|---|
@@ -201,103 +201,103 @@ The hull widths differ by one pixel, yet the gap from the bow plating to the whe
 | 12 blocks closer, 25.8 mm | 345,114 | 1001,413 | 753 |
 | 18 blocks closer, 23.0 mm | 319,82 | 1017,413 | 769 |
 
-Use the origins of `Muzzle frame` and `Glazing bar.025` as proxies. The latter projects to 971,414 before reframing, near the L58 sample at 974,414. Moving closer makes the foreground gun more imposing but pushes the keel out of frame in the closest trial. The bridge still falls well short horizontally. No tested distance resolves both axes.
+The previous trial used the origins of `Muzzle frame` and `Glazing bar.025`. Moving closer pushed the keel out of frame while leaving the bridge too far forward. The revised camera at (−37.66, −29.45, −1) aims at (−9.83, 0, 8.23) with a 24.23 mm lens. Compare the visible upper glazing at L58 with `Pilot window.049`. The revised bridge has different window counts, so a matching object suffix would select another pane.
 
-**Direction for the next blockout.** Preserve the dominant muzzle, a long exposed forecastle, the deep keel against a strip of landscape and a tiered bridge receding into haze behind the crane. Keep the window rows readable between the hoists. Test yaw and camera height next, then compare moving the wheel and bridge aft with extending the foredeck. Judge the crane silhouette and spacing of the three muzzles independently. Check that the arrangement still works in a side view before committing to a longer hull.
+**Review at 10×.** Inspect L13–L16 for amber pools crossing the joins and L23 for the quieter brass wheel. Use L35 and L59 to check occlusion. Compare L44 and L48 for plate wear, lamp borders and the shadow under the overhang. Preserve the projected bow and stern while testing the height of the flying bridge and mast.
 
 ### Barrels
 
 | ID | Part | Art | Render | Result | Comparison | Mechanical or visual follow-up |
 |---|---|---|---|---|---|---|
-| L01 | Near muzzle | 325,154 | 362,152 | Close | The large dark square underlip survives below the luminous mouth and the discharge clears the lip. The corners stand out between flare fragments. | Use the same muzzle station when changing the depth of the rim. |
-| L02 | Middle muzzle | 267,224 | 297,190 | Close | A second bright square sits behind and lower in projection, with dark plating visible along the bottom. | Keep it on the middle parallel axis. Use the camera to control separation. |
-| L03 | Far muzzle | 210,276 | 247,238 | Partial | The lower lip survives below a bright burst. Smoke and fragments obscure more of the rim than in the painting. | Keep the third plume centered on this opening through recoil. |
-| L04 | Upper barrel skin | 487,205 | 484,188 | Close | Eleven iron sections form one broad, tiled box. Warm reflected flecks cross a cooler grey side face. | Retain a single centerline through all sections and preserve a dark boundary per segment. |
-| L05 | Longitudinal seam | 466,224 | 468,198 | Close | A thin straight ledge separates the plated face from the dark underside all the way to the coils. | Check longeron termination against the bronze shoulder after changing barrel length. |
-| L06 | Plate fasteners | 541,218 | 443,168 | Close | Small warm pins repeat near the upper and lower plate margins. They are finer than the bright sparks crossing them. | Keep the pins outside the .96-block opening. |
-| L07 | Intermediate tube | 414,278 | 428,229 | Close | Reflected amber picks out the second tube against a dark lower plane. The strip brightens toward the flash. | Check neighboring silhouettes before changing the light spread. |
-| L08 | Far barrel | 405,317 | 403,272 | Close | A strong dark lower strip remains visible between the flash and the far collar despite the compressed angle. | Keep the longest dark edge continuous through the mist. |
+| L01 | Near muzzle | 325,154 | 338,166 | Close | The large dark square underlip survives below the luminous mouth and the discharge clears the lip. The corners stand out between flare fragments. | Use the same muzzle station when changing the depth of the rim. |
+| L02 | Middle muzzle | 267,224 | 272,217 | Close | A second bright square sits behind and lower in projection, with dark plating visible along the bottom. | Keep it on the middle parallel axis. Use the camera to control separation. |
+| L03 | Far muzzle | 210,276 | 220,257 | Partial | The lower lip survives below a bright burst. Smoke and fragments obscure more of the rim than in the painting. | Keep the third plume centered on this opening through recoil. |
+| L04 | Upper barrel skin | 487,205 | 494,214 | Close | Fourteen square iron panels carry dark edge lines and small paired pins. The near surface is warmer toward the flash. | Retain a single centerline through all sections and preserve a dark boundary per segment. |
+| L05 | Longitudinal seam | 466,224 | 476,229 | Close | A thin straight ledge separates the plated face from the dark underside all the way to the coils. | Check longeron termination against the bronze shoulder after changing barrel length. |
+| L06 | Plate fasteners | 541,218 | 534,216 | Close | Small warm pins repeat near the upper and lower plate margins. They are finer than the bright sparks crossing them. | Keep the pins outside the .96-block opening. |
+| L07 | Intermediate tube | 414,278 | 417,263 | Partial | The second tube has a warm edge facing the muzzle. The reflection is weaker than the broad painted streak. | Check neighboring silhouettes before changing the light spread. |
+| L08 | Far barrel | 405,317 | 405,302 | Close | A strong dark lower strip remains visible between the flash and the far collar despite the compressed angle. | Keep the longest dark edge continuous through the mist. |
 
 ### Coils and recoil
 
 | ID | Part | Art | Render | Result | Comparison | Mechanical or visual follow-up |
 |---|---|---|---|---|---|---|
-| L09 | First transition | 672,281 | 620,265 | Close | A thick bronze transition wraps the square iron tube. Broad clipped corners carry separate shaded faces. | Retain the seat and the common internal opening when adjusting the outer profile. |
-| L10 | Cyan ring pair | 702,302 | 642,279 | Close | Two slim cyan lines wrap the chamfered corners around three dark raised ribs. The edges are cleaner and brighter than painted. | Preserve separate emissive paths and four flat clamp faces. |
-| L11 | Collar housing | 736,319 | 667,284 | Close | The center bronze housing has recessed-looking inset plates. Three housings separate and terminate two cyan pairs per bore. | Keep the housing independent of its neighboring coil and end seal. |
-| L12 | Lower collar row | 660,354 | 522,336 | Close | Two pairs of bands repeat on each lower tube. The overlap hides some of their top surfaces. | Retain equal coil pitch on all three runs and verify the far row after exposure changes. |
-| L13 | Near gold chamber | 814,342 | 763,324 | Partial | Square amber chambers carry pale patches across both faces. The patches are flatter and the rails darker than the painted translucent gold. | Keep the dark metal seals distinct from the continuous amber fill across all seven sleeves. Honey is a proposed medium. |
-| L14 | Middle gold chamber | 750,373 | 688,347 | Partial | The middle run remains visible below the top barrel but a bank of steam masks its rear color and seam. | Keep the sleeve variation aligned with the ship and the guides attached to this receiver. |
-| L15 | Far gold chamber | 663,392 | 611,366 | Close | The low orange strip is partly overlapped by the middle row and loses contrast toward the smoke. | Check the last joint against its own receiver in the overhead view. |
-| L16 | Chamber edge | 826,364 | 781,345 | Partial | Dark metal separates the amber panels. The painted longitudinal edges catch more yellow light. | Check the full slide path against both end glands before assigning a recoil distance. |
+| L09 | First transition | 672,281 | 707,306 | Close | A thick bronze transition wraps the square iron tube. Broad clipped corners carry separate shaded faces. | Retain the seat and the common internal opening when adjusting the outer profile. |
+| L10 | Cyan ring pair | 702,302 | 734,328 | Close | Two slim cyan lines wrap the chamfered corners around three dark raised ribs. The edges are cleaner and brighter than painted. | Preserve separate emissive paths and four flat clamp faces. |
+| L11 | Collar housing | 736,319 | 750,330 | Close | The middle brass housing has a narrow raised clamp. Three stops keep the two cyan pairs distinct. | Keep the housing independent of its neighboring coil and end seal. |
+| L12 | Lower collar row | 660,354 | 683,366 | Close | Two pairs of bands repeat on each lower tube. The overlap hides some of their top surfaces. | Retain equal coil pitch on all three runs and verify the far row after exposure changes. |
+| L13 | Near gold chamber | 814,342 | 838,359 | Partial | Gold rails frame mottled amber sight panels. The fluid reads lighter and more opaque than the painting. | Keep the dark metal seals distinct from the continuous amber fill across all seven sleeves. Honey is a proposed medium. |
+| L14 | Middle gold chamber | 750,373 | 770,388 | Partial | A second set of amber pools remains visible beneath the near tube. The lower rail is darker and thicker than painted. | Keep the sleeve variation aligned with the ship and the guides attached to this receiver. |
+| L15 | Far gold chamber | 663,392 | 676,399 | Close | The low orange strip is partly overlapped by the middle row and loses contrast toward the smoke. | Check the last joint against its own receiver in the overhead view. |
+| L16 | Chamber edge | 826,364 | 842,381 | Partial | Yellow rails and narrow vertical unions surround the amber face. The upper edge blends into the honey in bright light. | Check the full slide path against both end glands before assigning a recoil distance. |
 
 ### Receivers and mounting
 
 | ID | Part | Art | Render | Result | Comparison | Mechanical or visual follow-up |
 |---|---|---|---|---|---|---|
-| L17 | Receiver frame | 862,360 | 815,355 | Close | Nested gold and bronze steps narrow into the dark chest beside the wheel. The upper outside corner meets a tooth in projection. | Inspect the side gap with the gear isolated before increasing rim depth. |
-| L18 | Breech housing | 904,348 | 808,311 | Obscured | The wheel and near sleeve hide the side fitting. Only the upper edge of the dark box is clear. | Keep the rear face accessible. There is no working loading aperture in this study. |
-| L19 | Middle receiver | 791,399 | 737,374 | Close | The middle recess terminates in a stepped lip with a warm lower edge and a darker vertical border. | Keep this socket independent of the near guide in a rear section. |
-| L20 | Far receiver | 706,410 | 662,400 | Close | The last sleeve ends in a small dark framed projection beneath the middle run. | Check the underside attachment when changing the width of the cradle. |
-| L21 | Diagonal bed | 850,425 | 805,443 | Partial | A diagonal support appears in front of vapor beneath the chest. Overlap makes it hard to distinguish from the main frame. | Trace the inner knee to the platform separately from the outboard A-frame. |
-| L22 | Vapor at the base | 789,450 | 749,424 | Close | Low warm vapor leaves openings around the supports. It is smoother and less grey than the original wisps. | Specify the vent source before tying this effect to a firing cycle. |
-| L23 | Elevation wheel | 934,355 | 848,286 | Close | A coarse bronze arc rises above the breech with dark gaps between large rectangular teeth. | Keep the gear center aligned with the common pivot. A mating drive remains unspecified. |
-| L24 | Spokes and web | 958,368 | 860,327 | Close | Thick spokes frame irregular triangular holes between the hub and toothed perimeter. Backlight shows through the upper gaps. | Confirm mesh engagement over a full cycle before connecting a drive. |
-| L25 | Bearing cap | 994,409 | 880,362 | Close | A square dark boss and small warm corner bolts close the apex of the outer frame. | Separate the stationary bearing from the rotating member in a rig. |
-| L26 | Shaft end | 1014,416 | 908,356 | Close | The axle projects past the cheek as a stepped rectangular block with a narrow collar. | Keep its outboard end clear of the hoist envelope. |
-| L27 | A-frame | 962,447 | 879,427 | Close | Two heavy angled legs converge on the projecting cap. Reflected light separates their edges from the black wheel interior. | Retain both planted feet on the supporting shelf during elevation. |
-| L28 | Base race | 930,474 | 894,472 | Close | The dark shelf under the feet has a narrow warm horizontal break and diagonal knees below. | Decide how the fixed outer supports would move before permitting traverse. |
+| L17 | Receiver frame | 862,360 | 873,377 | Close | Nested gold and bronze steps narrow into the dark chest beside the wheel. The upper outside corner meets a tooth in projection. | Inspect the side gap with the gear isolated before increasing rim depth. |
+| L18 | Breech housing | 904,348 | 877,347 | Obscured | The top of the housing is visible behind the collar. Wheel and socket hide much of the side plate. | Keep the rear face accessible. There is no working loading aperture in this study. |
+| L19 | Middle receiver | 791,399 | 801,397 | Close | The middle recess terminates in a stepped lip with a warm lower edge and a darker vertical border. | Keep this socket independent of the near guide in a rear section. |
+| L20 | Far receiver | 706,410 | 719,414 | Close | The last sleeve ends in a small dark framed projection beneath the middle run. | Check the underside attachment when changing the width of the cradle. |
+| L21 | Diagonal bed | 850,425 | 906,456 | Partial | A small slope shows beneath the receiver. Steam and foreground bearing supports hide its lower junction. | Trace the inner knee to the platform separately from the outboard A-frame. |
+| L22 | Vapor at the base | 789,450 | 853,471 | Close | Low warm vapor leaves openings around the supports. It is smoother and less grey than the original wisps. | Specify the vent source before tying this effect to a firing cycle. |
+| L23 | Elevation wheel | 934,355 | 927,321 | Close | A toothed brass arc rises above the bearing. Its pale crown contrasts with the darker spokes. | Keep the gear center aligned with the common pivot. A mating drive remains unspecified. |
+| L24 | Spokes and web | 958,368 | 933,350 | Close | Thick spokes frame irregular triangular holes between the hub and toothed perimeter. Backlight shows through the upper gaps. | Confirm mesh engagement over a full cycle before connecting a drive. |
+| L25 | Bearing cap | 994,409 | 961,389 | Close | A square dark boss and small warm corner bolts close the apex of the outer frame. | Separate the stationary bearing from the rotating member in a rig. |
+| L26 | Shaft end | 1014,416 | 992,384 | Close | The axle projects past the cheek as a stepped rectangular block with a narrow collar. | Keep its outboard end clear of the hoist envelope. |
+| L27 | A-frame | 962,447 | 952,447 | Close | Two heavy angled legs converge on the projecting cap. Reflected light separates their edges from the black wheel interior. | Retain both planted feet on the supporting shelf during elevation. |
+| L28 | Base race | 930,474 | 938,497 | Close | The dark shelf under the feet has a narrow warm horizontal break and diagonal knees below. | Decide how the fixed outer supports would move before permitting traverse. |
 
 ### Crane and stores
 
 | ID | Part | Art | Render | Result | Comparison | Mechanical or visual follow-up |
 |---|---|---|---|---|---|---|
-| L29 | Far crane post | 816,270 | 839,275 | Close | A small fork joins the sagging chain above the far truss. The wheel hides the lower post. | Check the far sill from above whenever moving the gantry. |
-| L30 | Near crane leg | 1105,332 | 1070,359 | Close | Two vertical chords frame open diagonals and horizontal ties. The wider lattice faces the camera. | Keep the post shoe outboard of all round bodies and teeth. |
-| L31 | Bridge truss | 951,253 | 924,272 | Close | Two long chords and repeating triangles frame a visible lower lattice. Warm sky shines through the gaps. | Preserve continuous track contact under the bottom chord and the stops at both ends. |
-| L32 | Overhanging cap | 1127,208 | 1088,233 | Close | The truss ends in a closed dark bronze box beyond the near upright. | Keep the trolley stop inboard of the closed end. |
-| L33 | Upper chain | 907,237 | 922,250 | Close | Individual rectangular openings alternate with narrower links in a shallow sag between two raised posts. | Keep both posts in contact with the top chord. Check chain tension separately in animation. |
-| L34 | Inner trolley | 933,284 | 990,272 | Close | The inner trolley sits above the windowed house. Its inset cover is in shadow under the truss. | Keep the brake and spreader clear of the outer carriage during travel. |
-| L35 | Small suspended weight | 930,321 | 990,319 | Partial | The smaller suspended load overlaps the windows instead of clearing the gear against sky. Its square cap remains visible. | Preserve the compact load length and unlock its rigid retainers only for a handling pose. |
-| L36 | Outer trolley | 1024,263 | 1042,257 | Close | The larger-looking outer carriage has a projecting gold cover with a dark recessed center beside the leg. | Keep the outer travel limit between the trolley and the upright. |
-| L37 | Twin chains | 1030,302 | 1047,286 | Close | Two dark runs with small alternating links descend to the spreader. The thin anti-sway members sit behind them. | Test the eyes and straps as a connected assembly in a side view before any lifting animation. |
-| L38 | Suspended load | 1036,347 | 1048,311 | Partial | The longer stepped load hangs beside the leg. Its two bands and square end are darker and less distinct against the tower. | Both eyes sit directly over their respective bands. The transit locks describe the static pose only. |
-| L39 | Ready rack | 1079,489 | 1024,421 | Partial | Three upright rounds stand on the raised rack. The gold tips merge into the dark bridge and the bodies read as square columns. | Use the shelf for the scale study. Define a separate receiving tray and pickup sequence before moving the rounds. |
-| L40 | Crane foot | 1134,510 | 1083,494 | Close | A dark boxed foot and diagonal brace meet the outer shelf at belt level. | Check both the sill and knee against the attachment plane after any adjustment to beam. |
-| L41 | Aft stays | 1181,381 | 1112,308 | Partial | Fine slanting ties lead from the crane toward the mast and across the rear boom. They catch brighter light than the painted lines. | Keep the mast stay and separate boom stay attached at both ends. |
+| L29 | Far crane post | 816,270 | 867,286 | Close | A small fork joins the sagging chain above the far truss. The wheel hides the lower post. | Check the far sill from above whenever moving the gantry. |
+| L30 | Near crane leg | 1105,332 | 1105,337 | Close | Two vertical chords frame open diagonals and horizontal ties. The wider lattice faces the camera. | Keep the post shoe outboard of all round bodies and teeth. |
+| L31 | Bridge truss | 951,253 | 966,276 | Close | Two long chords and repeating triangles frame a visible lower lattice. Warm sky shines through the gaps. | Preserve continuous track contact under the bottom chord and the stops at both ends. |
+| L32 | Overhanging cap | 1127,208 | 1115,235 | Close | The truss ends in a closed dark bronze box beyond the near upright. | Keep the trolley stop inboard of the closed end. |
+| L33 | Upper chain | 907,237 | 951,262 | Close | Individual rectangular openings alternate with narrower links in a shallow sag between two raised posts. | Keep both posts in contact with the top chord. Check chain tension separately in animation. |
+| L34 | Inner trolley | 933,284 | 976,284 | Close | A dark trolley with a small inset cover hangs beyond the gear. Short falls lead down toward the upper right edge of the wheel. | Keep the brake and spreader clear of the outer carriage during travel. |
+| L35 | Small suspended weight | 930,321 | 983,322 | Partial | Shorter falls lift the weight past the toothed wheel. Its horizontal separation from the outer load is smaller than painted. | Preserve the compact load length and unlock its rigid retainers only for a handling pose. |
+| L36 | Outer trolley | 1024,263 | 1031,271 | Close | A recessed hatch marks the outer trolley just beyond the gear, clear of the near post. | Keep the outer travel limit between the trolley and the upright. |
+| L37 | Twin chains | 1030,302 | 1036,313 | Close | Two dark runs with small alternating links descend to the spreader. The thin anti-sway members sit behind them. | Test the eyes and straps as a connected assembly in a side view before any lifting animation. |
+| L38 | Suspended load | 1036,347 | 1038,348 | Close | The longer gold load clears the tower. Two black sling bands are visible but the square end looks brighter than painted. | Both eyes sit directly over their respective bands. The transit locks describe the static pose only. |
+| L39 | Ready rack | 1079,489 | 1062,458 | Partial | Three upright rounds share one shelf. The noses are stepped and their bodies merge into one rectangular mass at this angle. | Use the shelf for the scale study. Define a separate receiving tray and pickup sequence before moving the rounds. |
+| L40 | Crane foot | 1134,510 | 1125,511 | Close | A dark boxed foot and diagonal brace meet the outer shelf at belt level. | Check both the sill and knee against the attachment plane after any adjustment to beam. |
+| L41 | Aft stays | 1181,381 | 1170,371 | Partial | Fine slanting ties lead from the crane toward the mast and across the rear boom. They catch brighter light than the painted lines. | Keep the mast stay and separate boom stay attached at both ends. |
 
 ### Plating and services
 
 | ID | Part | Art | Render | Result | Comparison | Mechanical or visual follow-up |
 |---|---|---|---|---|---|---|
-| L42 | Forecastle lip | 448,482 | 431,483 | Close | The leading edge has a short projected block lip above successive dark setbacks. The cap is warmer than the original tip. | Keep the two leading courses clear of the forward pipe. |
-| L43 | Guardrail | 573,457 | 524,437 | Close | Two continuous brown rails follow the changes in beam with posts rising at the turns. | Check the corner returns stay connected after altering the width profile. |
-| L44 | Bronze gunwale | 611,494 | 548,463 | Close | Square ochre plates have dark rolled edges and a broad diagonal tone shift. The band sits in deeper shadow under the gun. | Keep its finish distinct from the brighter honey behind the seals. |
-| L45 | Corner studs | 694,492 | 638,463 | Close | Small warm corner studs break the dark plate seams in pairs at the deck edge. | Keep the pin size below the width of a rail so it reads as hardware. |
-| L46 | Embedded lamp | 758,499 | 737,469 | Close | Two bright diagonal grilles share one recessed bay below the flames, just inside the upper course. | Maintain both framed faces and room for access behind them. |
-| L47 | Forward pipe | 593,550 | 625,491 | Close | A short copper run sits under the lip between square joints. The center coupling catches a narrow yellow highlight. | Verify the turn into the bow and preserve the forward inlet. |
-| L48 | Lower lamp pair | 664,612 | 674,558 | Close | Two hot amber diamonds now occupy one plane within the lower dark step. | Keep the supporting seat continuous with the stepped plating. |
-| L49 | Vertical ribs | 732,566 | 715,517 | Close | Narrow dark ribs descend under the warm band with a lighter edge against the recessed armor. | Keep pipe crossings outside the supporting members. |
-| L50 | Service boxes | 851,513 | 794,477 | Close | Three framed brown doors with small offset latches sit together above the copper run. | Reserve outward clearance for each door beside the nearest riser. |
-| L51 | Main return line | 852,556 | 819,554 | Close | The copper return crosses the recessed side through square bosses and meets a vertical riser at the bay boundary. | Trace each inlet into a future internal manifold before treating the system as functional. |
-| L52 | Deck flame | 880,492 | 735,441 | Close | Two separate orange tips rise through low vapor behind the rail. The underlying grates are partially visible. | Treat these as furnace light in this shot. A damage event would need separate timing. |
-| L53 | Caged side lamp | 1015,575 | 996,552 | Close | A diagonal metal cage encloses the small warm lamp on a dark bracket between ribs. | Keep the bracket independent of the passing return pipe. |
-| L54 | Aft line | 1145,584 | 1183,542 | Close | A red line continues aft past warm joints and climbs at the stern riser, losing contrast in haze. | Retain the vertical branch at the final inlet and check its path around the lamp bracket. |
-| L55 | Bilge steps | 858,657 | 828,660 | Close | Dark staggered courses and proud side plates pull inward to a deep lower hull. The shadow is strongest under the forward overhang. | Preserve the course depth when varying the faces and inspect from below. |
-| L56 | Keel recess | 818,692 | 841,712 | Close | Small timber frames and dark louvers form a narrow recessed-looking strip inside the lowest steps. | The frames sit on the keel flank. Cutting a through vent would require a separate section. |
+| L42 | Forecastle lip | 448,482 | 437,488 | Close | Dark corner caps interrupt the bronze deck edge. The shadowed setbacks below are deeper than in the painting. | Keep the two leading courses clear of the forward pipe. |
+| L43 | Guardrail | 573,457 | 574,466 | Close | Two continuous brown rails follow the changes in beam with posts rising at the turns. | Check the corner returns stay connected after altering the width profile. |
+| L44 | Bronze gunwale | 611,494 | 612,490 | Partial | Warm plates with darker edges form a continuous band. The diagonal strokes are weaker than the painted split across each tile. | Keep its finish distinct from the brighter honey behind the seals. |
+| L45 | Corner studs | 694,492 | 698,489 | Close | Small warm corner studs break the dark plate seams in pairs at the deck edge. | Keep the pin size below the width of a rail so it reads as hardware. |
+| L46 | Embedded lamp | 758,499 | 776,494 | Close | Two iron diamond grilles interrupt the belt ahead of the furnace. A plain amber pane avoids a second cross inside each grille. | Maintain both framed faces and room for access behind them. |
+| L47 | Forward pipe | 593,550 | 608,542 | Close | A short copper run sits under the lip between square joints. The center coupling catches a narrow yellow highlight. | Verify the turn into the bow and preserve the forward inlet. |
+| L48 | Lower lamp pair | 664,612 | 688,627 | Close | Two hot amber diamonds now occupy one plane within the lower dark step. | Keep the supporting seat continuous with the stepped plating. |
+| L49 | Vertical ribs | 732,566 | 729,522 | Close | Narrow dark ribs descend under the warm band with a lighter edge against the recessed armor. | Keep pipe crossings outside the supporting members. |
+| L50 | Service boxes | 851,513 | 869,507 | Close | Three framed brown doors with small offset latches sit together above the copper run. | Reserve outward clearance for each door beside the nearest riser. |
+| L51 | Main return line | 852,556 | 841,530 | Close | A red copper line leads under the cupboard doors to a square riser. It runs closer to the belt than painted. | Trace each inlet into a future internal manifold before treating the system as functional. |
+| L52 | Deck flame | 880,492 | 821,465 | Partial | Two pale flames project above the rail through vapor, farther forward than the painted fire. | Treat these as furnace light in this shot. A damage event would need separate timing. |
+| L53 | Caged side lamp | 1015,575 | 1019,574 | Close | A diagonal metal cage encloses the small warm lamp on a dark bracket between ribs. | Keep the bracket independent of the passing return pipe. |
+| L54 | Aft line | 1145,584 | 1161,585 | Close | A red line continues aft past warm joints and climbs at the stern riser, losing contrast in haze. | Retain the vertical branch at the final inlet and check its path around the lamp bracket. |
+| L55 | Bilge steps | 858,657 | 858,650 | Close | Dark staggered courses and proud side plates pull inward to a deep lower hull. The shadow is strongest under the forward overhang. | Preserve the course depth when varying the faces and inspect from below. |
+| L56 | Keel recess | 818,692 | 908,695 | Close | Small timber frames and dark louvers form a narrow recessed-looking strip inside the lowest steps. | The frames sit on the keel flank. Cutting a through vent would require a separate section. |
 
 ### Bridge and stern
 
 | ID | Part | Art | Render | Result | Comparison | Mechanical or visual follow-up |
 |---|---|---|---|---|---|---|
-| L57 | Bridge decks | 1054,403 | 1000,380 | Close | Six stacked levels step inward. The lower front sits behind the gear and the rear wall extends beyond the crane. The painted upper decks have denser rigging. | Reserve a stair or ladder route inside the pillars before assigning crew access. |
-| L58 | Bridge windows | 1083,422 | 974,414 | Partial | Repeated window bays wrap the front and near wall. The lit squares are brighter and more regular than painted. | Preserve an open forward view from the lookout position. |
-| L59 | Mast and yards | 1056,292 | 1005,293 | Partial | The dark mast is visible between the suspended loads but the small platform overlaps a yard and the truss. | Keep the rigging attachment below the upper yard. |
-| L60 | Rear boom | 1180,344 | 1151,331 | Close | A narrow triangular lattice projects to the right through the smoke, with a single fine diagonal stay. | Keep the boom pivot and the crane track separate if adding a second hoist. |
-| L61 | Secondary gun | 1197,475 | 1234,499 | Partial | The aft turret and paired tubes project above the ledge. Strong backlight hides the gun hood details. | Check all secondary arcs against the gallery and neighbors before assigning traverse. |
-| L62 | Stern projection | 1264,525 | 1291,545 | Close | A small pale square opening now sits beneath a distinct thin projecting ledge, separated from the gun above. | Keep the opening in the transom brace clear of the ledge knee. |
-| L63 | Stern taper | 1238,571 | 1254,588 | Partial | The extended hull steps up under the last gun platform. The final cutback is still more abrupt than the painted stern. | Retain the last supported gun platform when refining the tail. |
-| L64 | Dark exhaust | 1212,185 | 1133,303 | Partial | A dark plume rises behind the boom. The mass is smaller and less turbulent than the cloud in the painting. | Tie the high plume to the bridge chimneys and the separate lower plumes to the stack mouths. |
+| L57 | Bridge decks | 1054,403 | 1054,418 | Close | The six stepped levels sit behind the crane. The front galleries break against the sky but the dark fascia hides several window bays. | Reserve a stair or ladder route inside the pillars before assigning crew access. |
+| L58 | Bridge windows | 1083,422 | 1085,405 | Partial | Lit panes are less frequent. The warm squares still look brighter and larger than the painted row. | Preserve an open forward view from the lookout position. |
+| L59 | Mast and yards | 1056,292 | 1081,342 | Partial | The crane leg crosses the mast and platform. The horizontal yard peeks out on either side. | Keep the rigging attachment below the upper yard. |
+| L60 | Rear boom | 1180,344 | 1200,396 | Close | An open iron web and a thin stay project through the edge of the plume. The boom extends farther right than painted. | Keep the boom pivot and the crane track separate if adding a second hoist. |
+| L61 | Secondary gun | 1197,475 | 1249,515 | Partial | The upper tube projects against the sky. The turret merges into the dark edge of the gallery below. | Check all secondary arcs against the gallery and neighbors before assigning traverse. |
+| L62 | Stern projection | 1264,525 | 1291,553 | Partial | A thin iron ledge extends beyond a small recessed port. The opening remains dark against the bright horizon. | Keep the opening in the transom brace clear of the ledge knee. |
+| L63 | Stern taper | 1238,571 | 1238,593 | Partial | The extended hull steps up under the last gun platform. The final cutback is still more abrupt than the painted stern. | Retain the last supported gun platform when refining the tail. |
+| L64 | Dark exhaust | 1212,185 | 1203,234 | Partial | The plume rises behind the mast. Its dense core sits lower and the edge is smoother than in the painting. | Tie the high plume to the bridge chimneys and the separate lower plumes to the stack mouths. |
 
 ## Image identity
 
@@ -306,4 +306,4 @@ The viewer checks these SHA-256 digests before pairing crops. Reinspect changed 
 - `banner-skybattle.jpg` `41f1af29d37059a67d5eafbfb3ea273475de42b22940e94683fca8963b25f69a`
 - `render-blender-skybattle.png` `ae16285ddb0258ceb402225cf768a10988d9382b66d4327d8fd47c179272d0fb`
 - `concept-super-cannon.jpg` `6aa930ca0fe680e1d2c9ba2c488a8da56ccddfe5f5a63370b4b775900f7c8e1e`
-- `render-blender-super-cannon.png` `d0dd3b3e41f474e6d1cc05520cb030e0b8a7e9814cf01a39b8637dd7ccae7807`
+- `render-blender-super-cannon.png` `92f31187007c8dfd7390a21fe6993bfc09986652a6e3c129a0affb14d21ece51`

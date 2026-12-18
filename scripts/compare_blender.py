@@ -22,12 +22,14 @@ SHOTS = {
         ("Shield contacts and salvos", (743, 496, 500), (746, 496, 500)),
     ]),
     "super-cannon": ("concept-super-cannon", [
-        ("Muzzle flash and shock fronts", (188, 239, 373), (187, 231, 370)),
-        ("Barrel rails and flux collars", (444, 341, 308), (443, 362, 302)),
-        ("Honey hydraulic recoil cylinders", (566, 439, 226), (533, 453, 244)),
-        ("Elevation wheel and carriage", (712, 499, 244), (656, 497, 282)),
-        ("Truss, hoists and chains", (731, 311, 293), (718, 367, 304)),
-        ("Lanterns, steam lines and armor", (573, 762, 391), (595, 734, 400)),
+        ("Muzzle flash and shock fronts", (188, 239, 373), (187, 253, 370)),
+        ("Barrel rails and flux collars", (444, 341, 308), (465, 360, 328)),
+        ("Honey hydraulic recoil cylinders", (566, 439, 226), (575, 485, 244)),
+        ("Elevation wheel and carriage", (712, 499, 244), (708, 528, 282)),
+        ("Truss, hoists and chains", (731, 311, 293), (732, 368, 304)),
+        ("Lanterns, steam lines and armor", (573, 762, 391), (591, 747, 400)),
+        ("Bridge, boom and stern", (858, 545, 278), (862, 569, 268)),
+        ("Forecastle steps and lower lamps", (436, 721, 303), (442, 728, 306)),
     ]),
 }
 

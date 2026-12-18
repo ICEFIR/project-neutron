@@ -32,3 +32,13 @@ Inspect the same regions at delivery size and enlarged. On Skybattle use the tim
 ## Compare atmospheric depth
 
 Use the same screen rectangles for a lighting comparison, then independently recenter on the same physical features for a material comparison. Sample the floor, near ridge, distant ridge and sky. Record the bounds and check whether the order of light and dark layers survives. A moved skyline changes the pixels inside a fixed box. Inspect 6× silhouettes and 10× edges before attributing that change to fog or material. Compare separate trail segments at launch, mid-flight and impact. Check that smoke breaks into the right-sized clusters against both sky and terrain.
+
+## Read repeating machinery through perspective
+
+For each tube, wheel or window row, identify the near, middle and far copies. Use a single proposed material first. Compare the center of each panel, the joint, the shaded return and the overlap with its neighbor at 10×. Record how light, smoke and distance change their apparent value. A different finish needs evidence beyond the difference between a sunlit and an obscured copy.
+
+On Leviathan, separate L13–L16 into amber fluid, sight glass, narrow gold rails and dark seals. Compare the area and spacing of pale patches with the concept. Large white patches can make a continuous chamber look segmented even when its average color matches. Check the adjacent wheel for a duller brass read. Verify the assigned tile as well as the still. A thin gold joint can vanish under a brighter emissive face.
+
+After a camera or hull change, project the centers again and look for the actual visible surfaces. A matching screen point can belong to an object in front. Check the smaller hoist against the gear, the mast against the crane leg and the lower lamps against the bow. Trace their supports in profile. Mark occluded targets honestly and preserve a functional layout if the painting's viewpoints disagree.
+
+Check each visible line for duplicate sources. On Leviathan the lamp texture carried a cross under an actual iron diamond grille. At 10× the result looked like four separate windows. Keep the pattern in one layer and inspect the face again after lighting. Test camera visibility independently of mechanical clearance. A ray to a suspended load can find an intervening wheel even when every part of the crane is connected.

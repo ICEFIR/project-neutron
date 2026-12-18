@@ -66,9 +66,9 @@ def validate(inventory, comparison, selected=None):
 
 
 def add_materials(pairs, markdown):
-    choices = table(markdown, 3, "S")
+    choices = table(markdown, 3, pairs[0]["id"][0])
     if set(choices) != {row["id"] for row in pairs}:
-        raise ValueError("Material targets must cover every Skybattle part exactly once")
+        raise ValueError("Material targets must cover every selected part exactly once")
     for row in pairs:
         target, confidence, evidence = choices[row["id"]]
         if confidence not in {"Directed", "Likely", "Tentative", "Effect"}:
@@ -100,8 +100,7 @@ def main():
     output = OUTPUT if selected == "S" else OUTPUT.with_name(f"{scene}.html")
     comparison = (DESIGN / "ship-comparison.md").read_text()
     pairs = validate((DESIGN / "ship-anatomy.md").read_text(), comparison, selected)
-    if selected == "S":
-        add_materials(pairs, (DESIGN / "ship-materials.md").read_text())
+    add_materials(pairs, (DESIGN / "ship-materials.md").read_text())
     payload = json.dumps(dict(rows=pairs, images=images(comparison, selected))).replace("<", r"\u003c")
     page = Path(__file__).with_name("ship_audit.html").read_text()
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)

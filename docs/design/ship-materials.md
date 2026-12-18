@@ -5,7 +5,7 @@ status: draft
 last_verified: 2026-12-18
 ---
 
-# Skybattle material choices
+# Skybattle and Leviathan material choices
 
 Use these targets alongside the [anatomy](ship-anatomy.md) and [render findings](ship-comparison.md). Each row identifies a facing or effect in the painting. It does not specify crafting cost, structural mass, gameplay behavior or an implemented block. The [machine sheet](../assets/concept/concept-blocks-sheet.jpg) pairs copper coils with yellow casings and cold blue light. The [project palette](assets-and-models.md) and [texture generator](../../scripts/generate_assets.py) give comparison samples.
 
@@ -13,7 +13,9 @@ Use these targets alongside the [anatomy](ship-anatomy.md) and [render findings]
 
 At 6× follow the material across a joint. At 10× compare matching faces with the marker hidden. Move the view if the saved marker falls on a shadow or fitting. Read the full assembly again to rule out light spill. A yellow highlight on iron alone cannot identify gold.
 
-## Stern and deck
+Run `just ship-inspect` and open `.agent-tmp/ship-audit/skybattle-materials.html` to compare packed base tiles at 10×. For Leviathan use `just ship-inspect --scene super-cannon` and `super-cannon-materials.html` in the same folder. Each sheet shows the linked ship and terrain PNGs before emission, lighting and grading. Compare Recoil gold with Gantry brass and Breech gold with Gear brass. The honey color comes from a procedural field, so use L13–L16 in the paired viewer.
+
+## Skybattle stern and deck
 
 | ID | Material target | Confidence | Evidence and comparison |
 |---|---|---|---|
@@ -46,7 +48,7 @@ At 6× follow the material across a joint. At 10× compare matching faces with t
 | S27 | Andesite battery and copper plinths | Tentative | Repeated low grey blocks sit over warmer bases. Haze weakens the material evidence. |
 | S28 | Spruce rail with brass pins | Tentative | Small warm uprights sit above the taper. Silhouette gives better evidence than hue. |
 
-## Drive and weapon
+## Skybattle drive and weapon
 
 | ID | Material target | Confidence | Evidence and comparison |
 |---|---|---|---|
@@ -73,7 +75,7 @@ At 6× follow the material across a joint. At 10× compare matching faces with t
 | S49 | Cyan crystal bus in an iron channel | Tentative | The two luminous paths disappear under the clamps. A reflective rail alone may read grey in shadow. |
 | S50 | Gold rim and crystal seal | Tentative | The last yellow edge vanishes in white bloom. Check the material with the flash disabled. |
 
-## Effects and ammunition
+## Skybattle effects and ammunition
 
 | ID | Material target | Confidence | Evidence and comparison |
 |---|---|---|---|
@@ -87,3 +89,82 @@ At 6× follow the material across a joint. At 10× compare matching faces with t
 | S58 | Iron nose and pale metal jacket | Tentative | A dark nose precedes a light cylinder and bright exhaust. Check against the backlit terrain. |
 | S59 | Pink and amber exhaust with cooling ash | Effect | Hot fragments grade into grey broken trails. Keep particle spacing irregular. |
 | S60 | Cyan discharge against dark armor | Effect | Fragments cross the cool rim in front of the silhouette. Check the target separately from the flash. |
+
+## Leviathan barrels and cradle
+
+| ID | Material target | Confidence | Evidence and comparison |
+|---|---|---|---|
+| L01 | Blackened iron muzzle | Likely | Follow the charcoal bottom edge through the white flash. Only its front edge catches firelight. |
+| L02 | Iron muzzle with inset liner | Likely | The second square mouth repeats the dark lower lip under a stronger orange wash. |
+| L03 | Blackened iron | Tentative | The far corner is nearly lost in sparks. Use the other two mouths to resolve the silhouette. |
+| L04 | Neutron andesite hull facing over iron | Likely | Cool square plates keep dark margins even where the top edge reflects flame. |
+| L05 | Recessed iron rail | Likely | A long shadow breaks the face above the underside and crosses multiple tile boundaries. |
+| L06 | Flush iron pins | Tentative | Small paired dots repeat at the margins. Separate fixed dots from airborne sparks. |
+| L07 | Matching iron jacket | Likely | The warm strip ends at the smoke and shares the upper barrel pitch. Test with flash off. |
+| L08 | Soot-stained iron | Tentative | The darkest tube has a faint straight return below the plume. Avoid a solid black fill. |
+| L09 | Create-style brass stop | Likely | A dull ochre band with clipped corners stays darker than the hydraulic run. |
+| L10 | Neutron crystal strips in an accelerator coil | Likely | Twin narrow cyan edges separated by a dark channel stay bright beneath the tube. |
+| L11 | Brass casing with iron spacers | Likely | A thick umber shoulder interrupts two blue pairs. Retain a dark step on both sides. |
+| L12 | Crystal inserts and brass | Likely | Cyan edges repeat under the farther jackets. Check the gap through steam. |
+| L13 | Gold rails around honey behind sight glass | Likely | Yellow edges enclose mottled amber. Avoid white glints large enough to divide the fluid into bars. |
+| L14 | Honey and gold trim | Likely | The shaded run still has lighter pools and a fine continuous yellow edge. |
+| L15 | Honey behind smoked glass | Tentative | Haze lowers contrast across the far run. Test the same fluid before darkening the tile. |
+| L16 | Gold retaining strip | Likely | Narrow yellow line across orange pools follows the long edge without changing thickness. |
+| L17 | Brass gland and iron seat | Likely | Several brown steps ring the bright chamber where it meets the dark housing. |
+| L18 | Andesite casing and iron straps | Likely | Large charcoal faces and a grey raised cap carry the load above the bearing. |
+| L19 | Brass socket | Tentative | A thin warm lip separates the middle fluid from the dark mass below. |
+| L20 | Brass socket and iron support | Tentative | Smoke hides most edges. Check the repeated shoulder against L17. |
+| L21 | Braced iron plate | Likely | Dark slope with a continuous narrow lit edge connects the receiver to the bed. |
+| L22 | Escaping steam | Effect | Pale diffuse patches overlap both rail and support. The underlying edges remain visible. |
+| L23 | Aged brass cog | Likely | Muted brown teeth remain warm on the shadow side. Compare with the brighter gold rail. |
+| L24 | Cast brass web | Likely | Spokes share the rim hue with deeper brown returns and dark open gaps. |
+| L25 | Iron bearing cap | Likely | Grey block overlapping the warm web has its own recessed edging. |
+| L26 | Andesite axle end | Tentative | Square cool face projects beyond a darker collar. Check for a cast shadow. |
+| L27 | Iron A-frame | Likely | Twin dark diagonal legs have grey edge strips and a gap below the shaft. |
+| L28 | Iron race with bronze lip | Tentative | A thin warm horizontal course beneath the feet fades into the deck vapor. |
+
+## Leviathan crane and stores
+
+| ID | Material target | Confidence | Evidence and comparison |
+|---|---|---|---|
+| L29 | Weathered brass post | Tentative | The fork is muted by steam. Match its outline to the clearer near post. |
+| L30 | Brass lattice with iron ties | Likely | Ochre uprights stay lighter than the narrow brown crosspieces in shadow. |
+| L31 | Riveted brass truss | Likely | Two bright horizontal edges enclose a darker row of triangular openings. |
+| L32 | Bronze stop plate | Likely | Solid rectangular return beyond the last opening with a dark underside. |
+| L33 | Minecraft iron chain | Likely | Sagging black line with small repeating sky holes. Check link spacing against the truss. |
+| L34 | Iron trolley, brass trim | Tentative | Short square housing beneath the rail reads darker than the moving load. |
+| L35 | Brass weight or short shell | Tentative | Round yellow silhouette below two dark lines. Its cargo role is uncertain. |
+| L36 | Iron trolley and access plate | Likely | A dark box with a warm stepped border hangs directly from the lower chord. |
+| L37 | Iron chain falls | Likely | Two separate linked lines stay dark over the sky. Keep them clear of the boom. |
+| L38 | Brass shell with iron sling bands | Tentative | Warm long body broken by two dark transverse bands and a brighter end. |
+| L39 | Brass cartridge cases with gold tips | Tentative | Three upright ochre bodies have dark bands below brighter tapered noses. |
+| L40 | Reinforced andesite shoe | Tentative | The leg changes from open lattice to dense grey blocks at deck height. |
+| L41 | Tensioned steel cable | Tentative | Fine straight diagonals lack the repeating loops of the lifting chains. |
+
+## Leviathan hull and command decks
+
+| ID | Material target | Confidence | Evidence and comparison |
+|---|---|---|---|
+| L42 | Andesite bow armor | Likely | Dark grey blocks turn the corner before the yellow course starts. Keep the square shadow below. |
+| L43 | Spruce fence | Likely | Warm square posts carry two thinner rails with clear sky between. |
+| L44 | Riveted bronze facing | Likely | Repeated diagonal value changes split muted gold squares. Compare to the brighter chamber edges. |
+| L45 | Recessed iron rivets | Tentative | Paired dark points repeat near plate corners even on the sunlit faces. |
+| L46 | Redstone lamp with iron grille | Likely | Warm paired diamonds interrupt the bronze course. The frame stays dark against the light. |
+| L47 | Weathered copper pipe | Likely | Short red-brown horizontal stretch below the belt with a lighter coupling. |
+| L48 | Redstone lamps | Likely | Two bright orange diamonds share a dark border set into the stepped bow. |
+| L49 | Iron knees over andesite tiles | Likely | Narrow raised grey uprights interrupt the horizontal seams and cast thin shadows. |
+| L50 | Spruce drawers with brass catches | Tentative | Stacked dark rectangular faces carry tiny warm latch marks. Check the depth of the recess. |
+| L51 | Copper pipe with brass valve | Likely | Red line turns upward at a square yellow-rimmed junction. Keep its shadow against the hull. |
+| L52 | Furnace flame | Effect | Small gold points rise over the deck and warm the vapor around them. |
+| L53 | Caged redstone lamp | Likely | Hot orange center behind dark diagonals lights the neighboring block edges. |
+| L54 | Copper return | Likely | Broken red-brown line follows the narrowing stern beneath the dark belt. |
+| L55 | Neutron andesite hull | Likely | Staggered cool grey squares remain individually visible in deep shadow. |
+| L56 | Spruce intake with iron louvers | Tentative | Brown recessed gaps appear near the lowest tier. Black shadow alone cannot identify vents. |
+| L57 | Andesite command tower | Likely | Grey overhanging slabs repeat with dark rows between them. Keep a stepped outline against haze. |
+| L58 | Tinted glass with warm interior lamps | Likely | Scattered amber points sit in longer strips of dark windows. Avoid lighting every pane. |
+| L59 | Iron mast with brass yards | Tentative | Thin dark vertical line and short warm bars above the pilot house. |
+| L60 | Iron lattice boom | Likely | Narrow grey truss projects behind the brass crane. Background shows through the web. |
+| L61 | Iron secondary battery | Likely | A dark straight tube projects from stepped grey plates through haze. |
+| L62 | Iron ledge and bronze hatch | Tentative | Thin projection above a warm inset interrupts the stern edge. |
+| L63 | Andesite outer tiles | Likely | Shrinking grey steps turn toward the keel. Keep the joints visible through atmospheric falloff. |
+| L64 | Coal smoke | Effect | Irregular dark clusters trail above the bridge. Retain warm transparent edges against the sky. |
