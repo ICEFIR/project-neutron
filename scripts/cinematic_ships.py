@@ -33,6 +33,22 @@ STEPPED = ((-1, -.625), (-.625, -.625), (-.625, -1), (.625, -1),
            (.625, 1), (-.625, 1), (-.625, .625), (-1, .625))
 
 
+def breech_outline():
+    """Five small square steps per shoulder between the four wide flats."""
+    quarter = [(1, .5)]
+    for i in range(1, 6):
+        y = 1 - .1 * i
+        quarter.extend(((y, .5 + .1 * (i - 1)), (y, .5 + .1 * i)))
+    points = []
+    for _ in range(4):
+        points.extend(quarter)
+        quarter = [(-z, y) for y, z in quarter]
+    return tuple(points)
+
+
+BREECH = breech_outline()
+
+
 class Ship:
     def __init__(self, name, materials):
         self.root = group(name)
@@ -655,12 +671,13 @@ def build_accelerator(ship):
     ship.axle("Tube", ACCELERATOR_LENGTH / 2 + .25, 0, 0, 1.4, ACCELERATOR_LENGTH + .5, "iron", gun, outline=CHAMFERED)
     for x in (-4.5, -2.5, 0, *range(2, ACCELERATOR_LENGTH + 1, 2)):
         radius = 2.03 if x <= 0 else 1.87
-        ship.axle("Field winding", x, 0, 0, radius, .81, "gold", gun, outline=CHAMFERED)
+        profile = BREECH if x <= 0 else CHAMFERED
+        ship.axle("Field winding", x, 0, 0, radius, .81, "gold", gun, outline=profile)
         for i in range(4):
             a = i * math.pi / 2
             ship.box("Lug", (x, radius * math.cos(a), radius * math.sin(a)), (.45, .21, .34),
                      "brass", gun, Euler((a, 0, 0)))
-        ship.axle("Insulator", x + .41, 0, 0, radius * .96, .19, "copper", gun, outline=CHAMFERED)
+        ship.axle("Insulator", x + .41, 0, 0, radius * .96, .19, "copper", gun, outline=profile)
     for x in range(1, ACCELERATOR_LENGTH, 2):
         for dx in (-.34, 0, .34):
             ship.axle("Copper winding", x+dx, 0, 0, 1.69, .18, "red", gun, outline=CHAMFERED)
@@ -684,12 +701,12 @@ def build_accelerator(ship):
             ship.box("Shoulder channel", (x, side*offset, offset), (length, .33, .14), "iron", gun, tilt)
             ship.box("Shoulder filament", (x, side*(offset+.06), offset+.06),
                      (length, .1, .075), "coolant", gun, tilt)
-    # The outer closure follows the gold collar's broad diagonal shoulders.
+    # The outer closure follows the gold collar's stair profile.
     # Successive dark lips project aft, with a square lamp inset in the last boss.
     for x, radius, length, finish in ((-4.98, 1.86, .33, "gunmetal"),
                                        (-5.23, 1.52, .28, "iron"),
                                        (-5.46, 1.16, .25, "gunmetal")):
-        ship.axle("Closure plate", x, 0, 0, radius, length, finish, gun, outline=CHAMFERED)
+        ship.axle("Closure plate", x, 0, 0, radius, length, finish, gun, outline=BREECH)
     ship.axle("End bell", -5.63, 0, 0, .79, .19, "iron", gun)
     ship.axle("Pilot socket", -5.75, 0, 0, .41, .15, "gunmetal", gun)
     ship.axle("Rear pilot", -5.84, 0, 0, .18, .09, "rear lamp", gun)

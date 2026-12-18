@@ -40,6 +40,23 @@ def check_shoulders(obj, face_count):
         raise ValueError(f"Restore four diagonal shoulders and four flats on {obj.name}")
 
 
+def check_breech_steps(obj):
+    """Check the saved cross section independently of the generator's outline."""
+    edges = Counter()
+    for face in obj.data.polygons:
+        if abs(face.normal.x) > .99999:
+            continue
+        if max(abs(face.normal.y), abs(face.normal.z)) < .99999:
+            raise ValueError(f"Continuous bevel on {obj.name}, expected square treads")
+        edges[round(face.normal.y), round(face.normal.z), round(face.area, 3)] += 1
+    # Local extrusion is one unit deep. Each side has one broad flat and
+    # five small faces from each neighboring corner.
+    expected = {(y, z, width): count for y, z in ((0, 1), (0, -1), (1, 0), (-1, 0))
+                for width, count in ((1., 1), (.1, 10))}
+    if edges != expected:
+        raise ValueError(f"Restore five steps per shoulder on {obj.name}")
+
+
 def check_siege_scale(parts):
     hull, = [p for p in parts if p.name == "Citadel"]
     decks = [p for p in parts if p.name.split(".")[0] == "Bridge deck"]
@@ -70,9 +87,13 @@ def check_profiles(parts, sky):
             if label not in {"Field winding", "Copper winding", "Insulator", "Terminal"}:
                 continue
             counts[label] += 1
-            check_shoulders(obj, 10)
+            if label in {"Field winding", "Insulator"} and obj.location.x < 1:
+                counts["rear"] += 1
+                check_breech_steps(obj)
+            else:
+                check_shoulders(obj, 10)
         if counts != {"Field winding": 15, "Insulator": 15, "Copper winding": 36,
-                      "Terminal": 1, "Shoulder filament": 4}:
+                      "Terminal": 1, "Shoulder filament": 4, "rear": 6}:
             raise ValueError(f"Accelerator repetition changed: {counts}")
     else:
         check_siege_scale(parts)
@@ -220,7 +241,7 @@ def check_sky_shadows(scene, parts):
     if len(covers) != 3:
         raise ValueError("Expected three dark closure plates behind the rear collar")
     for cover in covers:
-        check_shoulders(cover, 10)
+        check_breech_steps(cover)
 
 
 def inspect_scene(name, camera):
