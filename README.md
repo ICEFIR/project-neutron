@@ -20,7 +20,12 @@
 
 ## Concept Art & Visual Direction
 
-Project Neutron blends **Create's riveted brass, copper, and andesite engineering** with **resonant crystal optics, hexagonal shields, customizable kinetic guns, and live shipboard ammunition logistics**:
+Project Neutron blends **Create's riveted brass, copper, and andesite engineering** with **resonant crystal optics, hexagonal shields, customizable kinetic guns, comically massive Leviathan super-cannons, and live shipboard ammunition logistics**:
+
+<div align="center">
+<img src="docs/assets/concept/concept-super-cannon.jpg" alt="Colossal Create: Aeronautics sky-dreadnought firing a comically long, ultra-thick Triple-Barrel Leviathan 800mm+ Super-Cannon with amber honey recoil cylinders, cyan accelerator coils, overhead brass shell-crane gantry, and volumetric Mach shockwave cones" width="100%" />
+<em>Leviathan 800mm+ Ultra-Long Triple Super-Cannon · Honey Hydraulic Recoil Cylinders · Cyan Accelerator Coils · Overhead Brass Shell-Crane Gantry</em>
+</div>
 
 | Naval Multi-Barrel Turret & Caliber Lineup (2× · 3× · 4× · 5×) | Super-Dreadnought Multi-Caliber Naval Broadside |
 | :---: | :---: |
@@ -45,7 +50,7 @@ Project Neutron blends **Create's riveted brass, copper, and andesite engineerin
 
 - **Energy Shields & EMP Warfare** — Directional panels and bubble shield projectors anchored in ship-local space on moving Aeronautics airships and bases. Absorb ballistic, explosive, and beam hits with finite integrity and overload cooldowns; countered by **EMP launchers and EMP bombs** that overload shields (`3×` damage) and scramble unshielded contraption controls.
 - **AC6-Style Missiles & Layered Interception** — Multi-lock ripple-fire salvos (VLS vertical loft, split carriers, curving plasma/energy missiles, EMP missiles) guided by G-limited **Proportional Navigation** so nimble craft can dodge while capital airships rely on **CIWS flak, Point-Defense crystal beams, counter-missiles (ABM), flares, chaff, and shields**.
-- **Naval Multi-Barrel Big Cannons, Customizable Kinetic Guns & Live Ammo Logistics** — Multi-block naval barbettes (**Twin `2×`, Triple `3×`, Quad `4×`, Quintuple `5×`, Sextuple+ `6×+`** across **100mm–460mm+ calibers** with synchronized full-broadside or staggered ripple fire), twin-rail electromagnetic railguns, rotary multi-barrel autocannons, spinal/turret particle accelerators, and modular energy beam cannons where physical **barrel length, caliber, coil/lens count, capacitor charge, and liquid cooling jackets** (water/steam, cryo, honey recoil dampers) govern velocity, heat quench, and recoil impulses—supplied by **carriable ammo crates, shipboard on-the-fly munitions workshops, and automated brass ammo-loading rails** feeding breeches mid-flight.
+- **Naval Multi-Barrel Big Cannons, Leviathan `800mm+` Super-Cannons & Live Ammo Logistics** — Multi-block naval barbettes (**Twin `2×`, Triple `3×`, Quad `4×`, Quintuple `5×`, Sextuple+ `6×+`** across **`100mm`–`800mm+` physical voxel bore tiers** up to comically long `24–48+`-block Leviathan super-cannons braced by brass truss gantries & shell cranes, with synchronized full-broadside or staggered ripple fire), twin-rail electromagnetic railguns, rotary multi-barrel autocannons, spinal/turret particle accelerators, and modular energy beam cannons where physical **barrel length, bore thickness, coil/lens count, capacitor charge, and liquid cooling jackets** (water/steam, cryo, honey recoil dampers) govern velocity, heat quench, and recoil impulses—supplied by **carriable ammo crates, shipboard on-the-fly munitions workshops, and automated brass ammo-loading rails** feeding breeches mid-flight.
 - **Physical Liquid & Thermal Simulation** — Viscosity, pressure, heat capacity, boiling/condensing, and dynamic tank sloshing feeding live center-of-mass offsets into Sable rigid bodies. Drive high-torque **viscous turbines with honey**, cool reactors with water/cryo/molten moderators, and vent pressurized leaks on hull breaches.
 - **Crystal Beams, Reactors, Gears, Exo-Armor & Blueprints** — Multi-bounce beams via lenses/mirrors/prisms across moving sub-levels, compact ship reactors to multi-block cores, magnetic couplings, crystal-weave boarding exosuits, and holographic Neutron Blueprints.
 

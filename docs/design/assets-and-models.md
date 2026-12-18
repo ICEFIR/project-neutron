@@ -15,6 +15,8 @@ Project Neutron aligns with **Create 6.0+**'s riveted brass, oxidized copper, an
 
 ![Skybattle Concept](../../docs/assets/concept/banner-skybattle.jpg)
 
+![Leviathan 800mm+ Ultra-Long Triple Super-Cannon](../../docs/assets/concept/concept-super-cannon.jpg)
+
 | Naval Multi-Barrel Turret Lineup (2× / 3× / 4× / 5×) | Super-Dreadnought Naval Broadside |
 |---|---|
 | ![Naval Turrets Lineup](../../docs/assets/concept/concept-naval-turrets-sheet.jpg) | ![Dreadnought Broadside](../../docs/assets/concept/banner-dreadnought-broadside.jpg) |
