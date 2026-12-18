@@ -2,6 +2,14 @@
 
 Decide what the surface is made of and how the artist represents it. Record both. A gold pipe can read through a mustard shadow, pale corner and dark connector even with almost no reflection. A single still rarely determines a physical shader value.
 
+## Infer a build material
+
+1. Start from the original with the candidate hidden. Identify the substrate, facing, rim, fasteners, inlay and any active light separately. Compare a lit face, a return in shadow and adjacent known materials. Inspect the 6× context and 10× nearest crop for grain, speckle, seams, patina, joint pitch and wear. Check whether the marker actually touches the intended face.
+2. Search the project's material palette, texture generator and machine sheets. Compare at least two plausible choices for ambiguous surfaces. Use shape and function as supporting evidence. A toothed drive may use brass while an adjacent yellow accelerator band uses gold. A warm light can tint iron. A bright cyan line may be reflected sky, a crystal behind glass or an effect.
+3. Record each component ID, evidence, best material, confidence and a distinguishing check. Name the game family and available texture when known. Separate vanilla references, mod assets, proposed finishes and effects. Mark unresolved alternatives. An explicit art direction settles the target, even if the source pixels are ambiguous. A finish is no evidence for a recipe, solid-block mass or gameplay resource cost.
+4. Compare a neutral swatch and the assigned face in the graded shot. Check the actual linked texture, UV scale, filtering, surface and emission. Hold the light fixed for a material comparison. Sample matched patches away from borders and bloom. Check adjacent parts again after grading. Track color and texture discrepancies separately from shape. A shader name or a matching average color cannot establish fidelity.
+5. For Neutron, cross-check the [palette](../../../../docs/design/assets-and-models.md), [generated textures](../../../../scripts/generate_assets.py) and [machine sheet](../../../../docs/assets/concept/concept-blocks-sheet.jpg). For S44 use Minecraft gold on the stepped bands and lugs. Compare yellow faces and pale narrow edges with the darker ochre teeth of S29 and red copper of S48. Keep the charcoal receiver visible between the bands.
+
 ## Separate the causes
 
 1. Pick a lit face, a shaded face of the same part, a joint and a repeated strip. Include a dull neighbor for contrast. Compare them at shot size and in native crops. Preserve a full view for context.

@@ -70,7 +70,7 @@ The silhouette has three long lines. The timber deck rises gently toward a fine 
 | S17 | 286,621 | Lower chine | Block | Dark inward steps below the gold band leave a shadow under the stern. | Taper the hull to house machinery while keeping the deck broad. |
 | S18 | 171,687 | Rudder blade | Moving | Deep brown rectangular fin with dark straps and an exposed hinge line. | Possible yaw surface. Pivot on the vertical stock and clear the trim pods. |
 | S19 | 295,667 | Angled pod | Moving | Short dark ribbed cylinder points down and aft. | A trim thruster or vent is plausible. Keep its mount separate until confirmed. |
-| S20 | 389,642 | Underbody drum | Module | Long dark canister with bright bands, blue strip and orange end. | Possible auxiliary drive or reservoir. Retain the bands and end cap without inventing plumbing. |
+| S20 | 389,642 | Underbody drum | Module | Long dark canister with bright bands, muted blue-grey strip and orange end. | Possible auxiliary drive or reservoir. Retain the bands and end cap without inventing plumbing. |
 | S21 | 438,484 | Service walkway | Fine | Long dark slot framed by posts and a thin handrail. | Crew access around the weapon base. Keep it open between stanchions. |
 | S22 | 520,474 | Copper header | Module | An elbow climbs from a brass box and turns down beside the gears. | Candidate lubricant or coolant manifold. Preserve its bends and clamped ends. |
 | S23 | 653,460 | Forward ports | Module | Repeat of the stern housings over a short copper return. | Forward service points. Repeat the fitting family at smaller projected scale. |
@@ -109,12 +109,12 @@ The silhouette has three long lines. The timber deck rises gently toward a fine 
 | S41 | 475,387 | Trunnion | Moving | Gold square inset inside a much darker square cheek. | Likely elevation bearing. Align the far bearing on the same transverse axis. Traverse is unclear. |
 | S42 | 472,418 | Vertical instrument | Fine | Two thin cyan lines inside a tall copper and black recess. | Possible charge indicator or service connection. Keep the housing stationary as the tube elevates. |
 | S43 | 320,402 | Rear face | Module | Nested dark plates with small square setbacks around a small cyan square. | Read as a rear closure or charge indicator. Keep the concentric depth and central glow distinct from the firing end. |
-| S44 | 353,395 | Breech bands | Module | Thick gold rings sandwich a short charcoal receiver. | Retain the rear unit. Build the diagonal with narrow treads and risers over the inset body. |
+| S44 | 357,369 | Breech bands | Module | Thick gold rings sandwich a short charcoal receiver. | Retain the rear unit. Build the diagonal with narrow treads and risers over the inset body. |
 | S45 | 404,332 | Crown plumbing | Fine | A narrow red return bends over the top through several short clips. | Possible cooling or electrical service. Show an elbow at each end and dark clamps between. |
 | S46 | 433,354 | Guide rail | Fine | Long parallel grey strips flank a bright blue thread. | Align and protect the feed path. Keep a shadow gap under each raised runner. |
 | S47 | 554,336 | Field collars | Module | Gold rings narrow toward the right. Each flat crown turns through a broad diagonal into a vertical side and another diagonal below. | Modular focusing stations. Preserve equal physical pitch and let perspective compress the spacing. |
 | S48 | 528,338 | Copper windings | Fine | Several red ribs follow the sloping shoulders and turn down the vertical sides between collars. | Wound conductors are a plausible reading. Use real ribs nearby and a striped material at fleet distance. |
-| S49 | 556,350 | Luminous bus | Surface | Bright cyan dashes line up in two rows along the upper shoulder and side. Both disappear behind the gold. | Convey charge continuity. Let the brass occlude the line instead of drawing it over the clamps. |
+| S49 | 556,350 | Luminous bus | Surface | Bright cyan dashes line up in two rows along the upper shoulder and side. Both disappear behind the gold. | Convey charge continuity. Let the gold occlude the line instead of drawing it over the clamps. |
 | S50 | 697,295 | Terminal collar | Module | Last heavy dark ring has a gold rim and cyan edge. | Hold a focusing element. Keep a definite lip visible beside the bright effect. |
 | S51 | 724,288 | Muzzle scatter | Effect | White center surrounded by square blue fragments and fine radial flecks. | Brief ionization or field interaction. Emit locally from the terminal and fade before the first large ring. |
 | S52 | 842,248 | Beam | Effect | A nearly white straight line with finer parallel blue streaks. | Sustain a directed shot. Use a narrow hot center, softer cyan fringe and a definite endpoint. |

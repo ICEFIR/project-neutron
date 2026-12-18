@@ -14,6 +14,8 @@ button{cursor:pointer}button:hover{background:#36566e}button:disabled{opacity:.4
 section{display:grid;grid-template-columns:1fr 1fr;gap:1.4em}
 article{min-width:0}h2{font-size:1em;color:#ffd18a}article+article h2,#status{color:#91e6fa}
 canvas{cursor:crosshair;width:100%;display:block;background:#0b1015}
+output{display:block;margin-top:.5em;font-size:.85em;font-variant-numeric:tabular-nums}
+output::before{content:"";display:inline-block;width:1em;height:1em;border:1px solid #9facba;vertical-align:middle;background:var(--chip);margin-right:.5em}
 aside{border-top:1px solid #3a505d;color:#b7cdd7}aside b{color:#fff}
 @media(max-width:760px){section{grid-template-columns:1fr;gap:0}body{font-size:15px}}
 </style>
@@ -23,17 +25,17 @@ aside{border-top:1px solid #3a505d;color:#b7cdd7}aside b{color:#fff}
 <button id="prev" aria-label="Previous part">←</button>
 <select id="part" aria-label="Component"></select>
 <button id="next" aria-label="Next part">→</button>
-<select id="zoom" aria-label="Field of view"><option value="224">Detail</option><option value="112">Fine detail</option><option value="64">64 × 36</option><option value="32">32 × 18</option><option value="504">Context</option><option value="1344" selected>Full frame</option></select>
+<select id="zoom" aria-label="Field of view"><option value="224">Detail</option><option value="112">Fine detail</option><option value="6x">6× context</option><option value="10x">10× pixels</option><option value="64">64 × 36</option><option value="32">32 × 18</option><option value="504">Context</option><option value="1344" selected>Full frame</option></select>
 <label><input id="mark" type="checkbox"> Locate</label>
 <button id="reset">Recenter both</button>
 </nav>
-<small>Click either view to center it independently. The two tightest views use hard pixel edges. Sizes refer to the painting grid. Locate marks the saved point.</small>
+<small>Click either view to center it independently. 6× and 10× show that many screen pixels per painting pixel at 100% browser zoom. Both views use the same scale and nearest sampling. Locate marks the saved point.</small>
 <h1 id="title"></h1><strong id="status"></strong>
 <section>
-<article><h2>Original painting &nbsp; <span id="left"></span></h2><canvas width="896" height="504"></canvas><p id="cue"></p></article>
-<article><h2>Cycles render &nbsp; <span id="right"></span></h2><canvas width="896" height="504"></canvas><p id="observed"></p></article>
+<article><h2>Original painting &nbsp; <span id="left"></span></h2><canvas width="896" height="504"></canvas><output id="paint"></output><p id="cue"></p></article>
+<article><h2>Cycles render &nbsp; <span id="right"></span></h2><canvas width="896" height="504"></canvas><output id="render"></output><p id="observed"></p></article>
 </section>
-<aside><p><b>Proposed role and construction</b><br><span id="role"></span></p>
+<aside><p id="finish"><b>Material choice</b><br><span id="material"></span></p><p><b>Proposed role and construction</b><br><span id="role"></span></p>
 <p><b>Check or correction</b><br><span id="check"></span></p>
 <small>Points use a 1344 × 756 grid. For missing features the marker indicates the expected region. Results describe appearance only. Use ← and → to browse.</small></aside>
 <script>
@@ -50,27 +52,51 @@ for (const [key, urls] of Object.entries(data.images)) {
 }
 // Keep the saved comparison markers fixed when inspecting adjacent features.
 let focus = [null, null];
+// Sample the original files before drawing the locator or scaling the panel.
+function swatch(image, x, y, scale, output) {
+  const tile = document.createElement('canvas');
+  const u = Math.max(4,Math.min(1340,Math.round(x)));
+  const v = Math.max(4,Math.min(752,Math.round(y)));
+  const left = Math.round((u-4)*scale), top = Math.round((v-4)*scale);
+  const w = tile.width = Math.round((u+4)*scale)-left;
+  const h = tile.height = Math.round((v+4)*scale)-top;
+  const ctx = tile.getContext('2d');
+  ctx.drawImage(image,left,top,w,h,0,0,w,h);
+  const pixels = ctx.getImageData(0,0,w,h).data;
+  const rgb = [0,1,2].map(c => {
+    const channel = pixels.filter((_,index) => index%4===c);
+    return channel.sort()[Math.floor(w*h/2)];
+  });
+  output.style.setProperty('--chip','rgb('+rgb.join(',')+')');
+  output.textContent = '8×8 median at '+u+', '+v+' · RGB '+rgb.join(' / ');
+}
 function crop(canvas, image, [x,y], i) {
   const ctx = canvas.getContext('2d');
-  ctx.clearRect(0,0,896,504);
+  const zoom = el('zoom').value;
+  const factor = zoom.endsWith('x') ? parseInt(zoom,10) : 0;
+  const width = factor ? Math.max(1,Math.floor(canvas.parentElement.clientWidth/factor)) : Number(zoom);
+  const height = factor ? Math.round(width*0.7) : width*9/16;
+  canvas.width = factor ? width*factor : 896;
+  canvas.height = factor ? height*factor : 504;
+  canvas.style.width = factor ? canvas.width+'px' : '100%';
   if (!image.naturalWidth) return;
-  const width = Number(el('zoom').value), height = width*9/16;
   const [cx,cy] = focus[i] || [x,y];
-  const u = Math.max(0,Math.min(1344-width,cx-width/2));
-  const v = Math.max(0,Math.min(756-height,cy-height/2));
+  const u = Math.max(0,Math.min(1344-width,Math.floor(cx-width/2)));
+  const v = Math.max(0,Math.min(756-height,Math.floor(cy-height/2)));
   const scale = image.naturalWidth/1344;
-  ctx.imageSmoothingEnabled = width > 64;
-  canvas.style.imageRendering = width <= 64 ? 'pixelated' : 'auto';
+  swatch(image,cx,cy,scale,el(i?"render":"paint"));
+  ctx.imageSmoothingEnabled = !factor && width > 64;
+  canvas.style.imageRendering = factor || width <= 64 ? 'pixelated' : 'auto';
   canvas.onclick = event => {
     const rect = canvas.getBoundingClientRect();
     focus[i] = [u + width*(event.clientX-rect.left)/rect.width,
                 v + height*(event.clientY-rect.top)/rect.height];
     show();
   };
-  ctx.drawImage(image,u*scale,v*scale,width*scale,height*scale,0,0,896,504);
+  ctx.drawImage(image,u*scale,v*scale,width*scale,height*scale,0,0,canvas.width,canvas.height);
   if (el('mark').checked) {
     ctx.beginPath();
-    ctx.arc((x-u)*896/width,(y-v)*504/height,16,0,2*Math.PI);
+    ctx.arc((x-u)*canvas.width/width,(y-v)*canvas.height/height,16,0,2*Math.PI);
     ctx.strokeStyle='#000'; ctx.lineWidth=6; ctx.stroke();
     ctx.strokeStyle='#ffff90'; ctx.lineWidth=3; ctx.stroke();
   }
@@ -79,6 +105,8 @@ function show() {
   const select = el('part');
   const row = data.rows.find(r => r.id === select.value);
   el('title').textContent = row.id+' · '+row.name;
+  el('finish').hidden = !row.material;
+  el('material').textContent = row.material || '';
   el('status').textContent = row.result+'  /  '+row.kind;
   el('counter').textContent = (row.id[0]==='S'?'SKYBATTLE':'LEVIATHAN')+'   '+(select.selectedIndex+1)+' / '+select.length;
   for (const key of ['cue','observed','role','check']) el(key).textContent = row[key];
@@ -110,6 +138,7 @@ el('filter').onchange = list;
 el('reset').onclick = recenter;
 el('part').onchange = recenter;
 for (const key of ['zoom','mark']) el(key).onchange = show;
+window.addEventListener('resize',show);
 document.onkeydown = e => {
   if (e.target.tagName==='SELECT') return;
   if (e.key==='ArrowLeft') el('prev').click();

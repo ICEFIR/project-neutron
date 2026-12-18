@@ -15,7 +15,7 @@ Project Neutron aligns with **Create 6.0+**'s riveted brass, oxidized copper, an
 
 Use the [concept art to 3D skill](../../.agents/skills/concept-art-to-3d/SKILL.md) to build an editable scene and compare its [individual parts](ship-comparison.md). Run `just ship-inspect` to reopen the packed Skybattle file and write projected origins and local positions to `.agent-tmp/ship-audit/`. The coordinates guide crop selection. An origin may be hidden or outside its own silhouette, so verify the point in the actual frame.
 
-The [ship anatomy report](ship-anatomy.md) pairs enlarged reference views with 124 numbered details, the job of each assembly and a mechanical audit. Use the numbered keys to check silhouettes, connections, wear and materials before adjusting the lighting.
+The [ship anatomy report](ship-anatomy.md) pairs enlarged reference views with 124 numbered details, the job of each assembly and a mechanical audit. Use the numbered keys to check silhouettes, connections, wear and materials before adjusting the lighting. The [Skybattle material guide](ship-materials.md) distinguishes Minecraft gold on the breech from Create-style brass on the gears. Compare the grain, edge wear and shaded returns before grading.
 
 ![Skybattle Concept](../../docs/assets/concept/banner-skybattle.jpg)
 

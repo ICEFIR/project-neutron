@@ -133,6 +133,28 @@ def hull_stations(parts, directory, name):
                              min(v.z for v in vertices), max(v.z for v in vertices)))
 
 
+def check_breech_gold(parts):
+    """Read the connected swatch on the rear rings and lugs in the packed file."""
+    counts = Counter()
+    for obj in parts:
+        label = obj.name.split(".")[0]
+        if label not in {"Field winding", "Lug"} or obj.location.x >= 1:
+            continue
+        counts[label] += 1
+        mat = obj.active_material
+        shader = next(n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+        base = shader.inputs["Base Color"]
+        tex = base.links[0].from_node if base.is_linked else None
+        if not tex or tex.type != "TEX_IMAGE" or not tex.image or tuple(tex.image.size) != (16, 16):
+            raise ValueError(f"Missing 16px gold tile on {obj.name}")
+        pixels = tex.image.pixels[:]
+        red, green, blue = (sum(pixels[i::4])/256 for i in range(3))
+        if not (red > .56 and .66*red < green < .85*red and blue < .2*green):
+            raise ValueError(f"Expected yellow gold on {obj.name}, check against gear brass")
+    if counts != {"Field winding": 3, "Lug": 12}:
+        raise ValueError(f"Check breech gold coverage: {counts}")
+
+
 def check_block_finish(parts):
     """Audit the materials actually assigned to the ship, including shared block textures."""
     materials = {slot.material for obj in parts if obj.type == "MESH" for slot in obj.material_slots}
@@ -155,6 +177,7 @@ def check_block_finish(parts):
         for node in nodes:
             if node.type == "TEX_IMAGE" and node.interpolation != "Closest":
                 raise ValueError(f"Keep nearest sampling on {mat.name}")
+    check_breech_gold(parts)
     print(f"{len(materials)} matte Skybattle finishes checked")
 
 

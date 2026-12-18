@@ -24,6 +24,17 @@ class ShipAuditTests(unittest.TestCase):
             self.assertEqual([r["id"] for r in rows], [f"{prefix}{n:02d}" for n in range(1, count+1)])
             self.assertEqual(set(audit.images(report, prefix)), {prefix})
 
+    def test_sky_materials(self):
+        rows = audit.validate(self.inventory, self.report, "S")
+        materials = (audit.DESIGN / "ship-materials.md").read_text()
+        audit.add_materials(rows, materials)
+        self.assertIn("Minecraft gold", rows[43]["material"])
+        for bad in (materials.replace("| S44 |", "| S45 |"),
+                    materials.replace("| S44 |", "| S61 |"),
+                    materials.replace("| Directed |", "| Unknown |")):
+            with self.assertRaises(ValueError):
+                audit.add_materials(rows, bad)
+
     def test_invalid_pairings(self):
         row = next(line for line in self.report.splitlines() if line.startswith("| L01 |"))
         fields = row.split("|")
