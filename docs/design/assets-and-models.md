@@ -47,6 +47,14 @@ Defined centrally in `scripts/generate_assets.py` (`PALETTE`) and enforced for b
 
 ![Blender Cycles Exact-Aim 3D Battle](../../docs/assets/concept/render-blender-kinetic-battle.png)
 
+| Skybattle | Super cannon |
+|---|---|
+| ![Shield intercepts and accelerator fire](../assets/concept/render-blender-skybattle.png) | ![Four-bore siege battery](../assets/concept/render-blender-super-cannon.png) |
+
+Run `git lfs pull` to fetch the packed sets in `studio/`. In Blender, append a ship collection into a shot file and move its root. The skyship has independent propeller and accelerator pivots. The siege battery elevates as a unit. The kinetic battle includes BattleCam, Broadside, Siege and Escort cameras. Effects are staged in world space for the stills.
+
+Generate a still with `just render-blender --scene skybattle --samples 112`. Substitute `super-cannon` or `battle` for the other sets. Adding `--save-blend` rebuilds the corresponding `skybattle.blend`, `super-cannon.blend` or `kinetic-battle.blend` from Python, overwriting manual edits in that set.
+
 ## Generated In-Game Resources & Blockbench Mockups
 
 ![Texture Atlas Preview](../../docs/assets/concept/texture-atlas-preview.png)

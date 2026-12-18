@@ -48,7 +48,7 @@ assets-check:
 # --- Real 3D Rendering (Blender Cycles OptiX & Rust wgpu live battle viewer, D-015) ---
 
 render-blender *args:
-    PATH=/usr/bin:/bin:$PATH blender --background --python scripts/render_blender.py -- {{args}}
+    PATH=/usr/bin:/bin:$PATH blender --background --python-exit-code 1 --python scripts/render_blender.py -- {{args}}
 
 render-sim *args:
     cargo run --release --manifest-path sim/Cargo.toml --bin neutron-render -- --out docs/assets/concept/render-wgpu-live-battle.png {{args}}
