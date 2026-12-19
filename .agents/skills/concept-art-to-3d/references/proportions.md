@@ -61,7 +61,7 @@ On Skybattle S46 measure the cyan run from x = 408 to 470. S47 has a flat top, d
 
 For a pivoted assembly, mark the two ends and pivot independently. Log each signed error in the same frame. A correct total length can hide a misplaced pivot. Check the base footprint, diagonal shoulder, square foot, inset and exposed deck around it. Trace each pipe through bends, unions and supports. Record when a clamp, shadow or reflection hides the joint. Recheck the physical connection in the model even when the projected error is small.
 
-For a translucent field, separate the dome silhouette, cell size, edge steps and impact marks. Compare the pitch near the crown and the limb. Inspect the near and far surfaces separately for doubled lines, then check the combined result at delivery size. When moving the dome, reproject all contacts and test coverage again.
+For a translucent field, separate the dome silhouette, cell size, edge steps and impact marks. Compare the pitch near the crown and the limb. Inspect the near and far surfaces separately for doubled lines, then check the combined result at delivery size. Sample narrow bands inward from the rim. Compare color coverage and clipped highlights at strikes. A beam exit can lie behind a foreground cell. Measure both ray intersections before tuning glare. Reproject contacts and test coverage after moving the dome.
 
 ## Distinguish a flat slope from steps
 

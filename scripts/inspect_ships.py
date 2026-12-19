@@ -459,6 +459,30 @@ def tile_sheet(parts, path, scene, prefix):
     path.write_text("\n".join(page), encoding="utf-8")
 
 
+def check_ripples(scene, center, contacts):
+    """Check the two stepped outlines in each tangent plane, excluding the older echo."""
+    origins = [obj.matrix_world.translation for obj in contacts]
+    quadrants = set()
+    for obj in scene.objects:
+        if obj.name.split(".")[0] != "Ripple" or obj.hide_render:
+            continue
+        point = obj.matrix_world.translation
+        i = min(range(len(origins)), key=lambda k: (point-origins[k]).length_squared)
+        normal = (origins[i]-center).normalized()
+        delta = point-origins[i]
+        if abs(delta.dot(normal)) > .001:
+            raise ValueError(f"{obj.name} left the tangent plane of strike {i}")
+        # Round the two design radii to the nearest .196-block cell.
+        ring = round(delta.length / .196)
+        if ring not in (8, 12):
+            raise ValueError(f"{obj.name} left the inner and outer ripple bands")
+        local = normal.to_track_quat("Z", "Y").inverted() @ delta
+        quadrants.add((i, ring, local.x > 0, local.y > 0))
+    if len(quadrants) != 8 * len(origins):
+        raise ValueError("Each strike needs both ripple bands in all four quadrants")
+    print("Two tangent ripple bands around each strike")
+
+
 def check_salvo(scene, center, radius):
     """Check the static shot's nose centers and pair each strike with one round."""
     missiles = [obj for obj in scene.objects if obj.name.split(".")[0] == "Missile" and not obj.hide_render]
@@ -516,6 +540,7 @@ def check_salvo(scene, center, radius):
         raise ValueError("Expected one incoming round at S58")
     if len(low_pass) != 1:
         raise ValueError("Expected one low incoming round in front of the field")
+    check_ripples(scene, center, contacts)
     print(f"Seventeen round centers outside the shield, four paired strikes, low pass by {low_pass[0]}")
 
 

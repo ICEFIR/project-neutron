@@ -1361,8 +1361,8 @@ def stepped_field(center, radius, material):
     # Sample the shared sides of the geodesic cells once, then cull buried voxel faces.
     sphere = bmesh.new()
     bmesh.ops.create_icosphere(sphere, subdivisions=5, radius=1)
-    # Orient the cell seams between the two bow fittings in the firing pose.
-    sphere.transform(Matrix.Rotation(.048, 4, "Z"))
+    # Tilt the cells before voxelizing to stagger the crown rows.
+    sphere.transform(Matrix.Rotation(.38, 4, (-.47, -.46, .75)))
     cells = art.VoxelGrid()
     pitch = .095
     for edge in sphere.edges:
@@ -1396,15 +1396,17 @@ def wake_cluster(position, width, variant, mats):
     obj.scale = (width, width, width)
 
 
-def salvo_round(position, tail, mats, incoming):
+def salvo_round(position, tail, mats, incoming, ember):
     """Anchor the exposed nose face at the path sample, with local +Z pointing aft."""
     root = group("Salvo round", location=position)
     root.rotation_euler = tail.to_track_quat("Z", "Y").to_euler()
     axis = Vector((0, 0, 1))
-    art.add_beam_cylinder("Nose cap", axis*0, axis*.32, .265, mats["nose rim"], vertices=8, taper_end=.34).parent = root
+    cap = mats["nose rim"] if incoming else ember
+    art.add_beam_cylinder("Nose cap", axis*0, axis*.32, .265, cap, vertices=8, taper_end=.34).parent = root
     if incoming:
         art.add_beam_cylinder("Seeker", -axis*.036, axis*.02, .177, mats["seeker"], vertices=8).parent = root
-    art.add_box("Missile", axis*.78, Vector((.46, .46, 1.04)), mats["jacket"], parent=root)
+    art.add_box("Missile", axis*.78, Vector((.46, .46, 1.04)),
+                mats["jacket"] if incoming else ember, parent=root)
     art.add_beam_cylinder("Motor jet", axis*1.30, axis*1.93, .155, mats["core"],
                           vertices=8, taper_end=.088).parent = root
     art.add_box("Motor band", axis*.97, Vector((.51, .51, .13)), mats["brass"], parent=root)
@@ -1413,6 +1415,79 @@ def salvo_round(position, tail, mats, incoming):
         fin = Vector((.32*math.cos(angle), .32*math.sin(angle), 1.18))
         art.add_box("Fin", fin, Vector((.25, .13, .38)), mats["red"],
                     rotation=Euler((0, 0, angle)), parent=root)
+
+
+def sky_shield(center, radius, muzzle, axis):
+    field = art.make_translucent_energy_material("Dome", (.002, .79, 1), 4.03, .008, .335)
+    # Restrict radiance to grazing angles so the deck stays legible through the field.
+    tree = field.node_tree
+    falloff = next(node for node in tree.nodes if node.type == "MAP_RANGE")
+    falloff.inputs["From Min"].default_value = .437
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=5, radius=radius, location=center)
+    dome = bpy.context.active_object
+    dome.name = "Containment"
+    dome.data.materials.append(field)
+    for polygon in dome.data.polygons:
+        polygon.use_smooth = True
+    grid = art.make_translucent_energy_material("Grid", (.08, .93, 1), 3.28, .002, .203)
+    # Use the sphere normal on all six voxel faces.
+    tree = grid.node_tree
+    geometry = tree.nodes.new("ShaderNodeNewGeometry")
+    radial = tree.nodes.new("ShaderNodeVectorMath")
+    radial.operation = "SUBTRACT"
+    tree.links.new(geometry.outputs["Position"], radial.inputs[0])
+    radial.inputs[1].default_value = center
+    normal = tree.nodes.new("ShaderNodeVectorMath")
+    normal.operation = "NORMALIZE"
+    tree.links.new(radial.outputs[0], normal.inputs[0])
+    facing = tree.nodes.new("ShaderNodeVectorMath")
+    facing.operation = "DOT_PRODUCT"
+    tree.links.new(normal.outputs[0], facing.inputs[0])
+    tree.links.new(geometry.outputs["Incoming"], facing.inputs[1])
+    falloff = next(node for node in tree.nodes if node.type == "MAP_RANGE")
+    falloff.inputs["From Min"].default_value = .691
+    falloff.inputs["From Max"].default_value = .26
+    incidence = tree.nodes.new("ShaderNodeMath")
+    incidence.operation = "ABSOLUTE"
+    tree.links.new(facing.outputs["Value"], incidence.inputs[0])
+    tree.links.new(incidence.outputs[0], falloff.inputs["Value"])
+    # The back of the dome contributes a faint secondary pattern at grazing angles.
+    side = tree.nodes.new("ShaderNodeMapRange")
+    side.inputs["From Min"].default_value = -.12
+    side.inputs["From Max"].default_value = .08
+    side.inputs["To Min"].default_value = .185
+    tree.links.new(facing.outputs["Value"], side.inputs["Value"])
+    # Glare hides both layers along sight lines passing near the beam exit.
+    # A near-side cell can be many blocks in front of the flash on the far side.
+    offset = muzzle - center
+    along = offset.dot(axis)
+    exit_point = muzzle + axis * (math.sqrt(along**2 + radius**2 - offset.length_squared) - along)
+    delta = tree.nodes.new("ShaderNodeVectorMath")
+    delta.operation = "SUBTRACT"
+    delta.inputs[1].default_value = exit_point
+    tree.links.new(geometry.outputs["Position"], delta.inputs[0])
+    cross = tree.nodes.new("ShaderNodeVectorMath")
+    cross.operation = "CROSS_PRODUCT"
+    tree.links.new(delta.outputs[0], cross.inputs[0])
+    tree.links.new(geometry.outputs["Incoming"], cross.inputs[1])
+    distance = tree.nodes.new("ShaderNodeVectorMath")
+    distance.operation = "LENGTH"
+    tree.links.new(cross.outputs[0], distance.inputs[0])
+    recovery = tree.nodes.new("ShaderNodeMapRange")
+    recovery.interpolation_type = "SMOOTHSTEP"
+    recovery.inputs["From Min"].default_value = 4.4
+    recovery.inputs["From Max"].default_value = 10.8
+    tree.links.new(distance.outputs["Value"], recovery.inputs["Value"])
+    fade = tree.nodes.new("ShaderNodeMath")
+    fade.operation = "MULTIPLY"
+    tree.links.new(side.outputs[0], fade.inputs[0])
+    tree.links.new(recovery.outputs[0], fade.inputs[1])
+    strength = tree.nodes.new("ShaderNodeMath")
+    strength.operation = "MULTIPLY"
+    strength.inputs[1].default_value = falloff.inputs["To Max"].default_value
+    tree.links.new(fade.outputs[0], strength.inputs[0])
+    tree.links.new(strength.outputs[0], falloff.inputs["To Max"])
+    stepped_field(center, radius, grid)
 
 
 def sky_fire(gun, mats):
@@ -1442,47 +1517,7 @@ def sky_fire(gun, mats):
                       for part in gun.parent.children_recursive if part.type == "MESH"
                       for vertex in part.data.vertices)
     radius = hull_radius + .45
-    field = art.make_translucent_energy_material("Dome", (.003, .69, 1), 3.74, .008, .342)
-    # Restrict radiance to grazing angles so the deck stays legible through the field.
-    tree = field.node_tree
-    falloff = next(node for node in tree.nodes if node.type == "MAP_RANGE")
-    falloff.inputs["From Min"].default_value = .508
-    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=5, radius=radius, location=center)
-    dome = bpy.context.active_object
-    dome.name = "Containment"
-    dome.data.materials.append(field)
-    for polygon in dome.data.polygons:
-        polygon.use_smooth = True
-    grid = art.make_translucent_energy_material("Grid", (.11, .85, 1), 3.14, .002, .216)
-    # Use the sphere normal on all six voxel faces.
-    tree = grid.node_tree
-    geometry = tree.nodes.new("ShaderNodeNewGeometry")
-    radial = tree.nodes.new("ShaderNodeVectorMath")
-    radial.operation = "SUBTRACT"
-    tree.links.new(geometry.outputs["Position"], radial.inputs[0])
-    radial.inputs[1].default_value = center
-    normal = tree.nodes.new("ShaderNodeVectorMath")
-    normal.operation = "NORMALIZE"
-    tree.links.new(radial.outputs[0], normal.inputs[0])
-    facing = tree.nodes.new("ShaderNodeVectorMath")
-    facing.operation = "DOT_PRODUCT"
-    tree.links.new(normal.outputs[0], facing.inputs[0])
-    tree.links.new(geometry.outputs["Incoming"], facing.inputs[1])
-    falloff = next(node for node in tree.nodes if node.type == "MAP_RANGE")
-    falloff.inputs["From Min"].default_value = .68
-    falloff.inputs["From Max"].default_value = .26
-    # Suppress the second lattice seen through the rear hemisphere.
-    tree.links.new(facing.outputs["Value"], falloff.inputs["Value"])
-    visible = tree.nodes.new("ShaderNodeMath")
-    visible.operation = "GREATER_THAN"
-    visible.inputs[1].default_value = 0
-    tree.links.new(facing.outputs["Value"], visible.inputs[0])
-    fade = tree.nodes.new("ShaderNodeMath")
-    fade.operation = "MULTIPLY"
-    fade.inputs[1].default_value = falloff.inputs["To Max"].default_value
-    tree.links.new(visible.outputs[0], fade.inputs[0])
-    tree.links.new(fade.outputs[0], falloff.inputs["To Max"])
-    stepped_field(center, radius, grid)
+    sky_shield(center, radius, muzzle, axis)
     randomizer = random.Random(199)
     for i in range(273):
         direction = Vector((randomizer.uniform(-1, 1), randomizer.uniform(-1, 1), randomizer.uniform(-1, 1))).normalized()
@@ -1512,9 +1547,19 @@ def sky_fire(gun, mats):
     rng = random.Random(61)
     flecks = random.Random(982)
     # Stagger the salvo. Only missiles that reach the dome produce a ripple.
+    ripple = art.solid_material("Ripple blue", (.004, .12, .28, 1),
+                                emission=(.002, .64, 1), emission_strength=1.16)
+    ember = art.solid_material("Intercept amber", (.89, .29, .024, 1),
+                               emission=(1, .32, .028), emission_strength=14)
+    burst = random.Random(168)
     echo = Vector((.0368, -.8869, .4605)).normalized()
+    echo_center = center + echo*radius
     for r in (1.04, 1.56):
-        pixel_ring("Fading echo", center+echo*radius, echo, r, .14, mats["coolant"])
+        pixel_ring("Fading echo", echo_center, echo, r, .14, ripple)
+    chips = random.Random(846)
+    for _ in range(19):
+        offset = Vector([chips.uniform(-.81, .81) for _ in range(3)])
+        art.add_box("Cooling spark", echo_center + offset, Vector((.09,)*3), pulse)
     # Last sample, launch offset, shield normal, then cubic handles relative
     # to launch and contact. The lower trails bend independently at both ends.
     flights = (
@@ -1580,7 +1625,7 @@ def sky_fire(gun, mats):
                                 Vector((size,)*3), mats[tint if hot else "wake"])
             previous = pos
             if j == last:
-                salvo_round(pos, tail.normalized(), mats, last < 106)
+                salvo_round(pos, tail.normalized(), mats, last < 106, ember)
             elif j < last - burn:
                 spread = rng.uniform(.13, .55) * (.64 + .74*math.sin(t*math.pi))
                 jitter = Vector([dust.uniform(-.21, .21) for _ in range(3)])
@@ -1607,15 +1652,30 @@ def sky_fire(gun, mats):
                     art.add_box("Exhaust shard", pos+offset, Vector((spread*.54,)*3), mats["wick"])
         if last < 106:
             continue
-        art.add_box("Hot contact", contact, Vector((.67,)*3), mats["tracer"])
-        for r in (1.29, 2.17):
-            pixel_ring("Ripple", contact, direction, r, .182, pulse)
+        # The lower pink contact is cooling. Keep the three fresh edge strikes bright.
+        cooling = i == 15
+        art.add_box("Hot contact", contact, Vector((.46 if cooling else .67,)*3), mats["tracer"])
+        for r in (1.48, 2.39):
+            pixel_ring("Ripple", contact, direction, r, .196, ripple if r > 2 else pulse)
+        tangent = direction.to_track_quat("Z", "Y")
+        for k in range(18):
+            angle = k * math.tau/18 + chips.uniform(-.13, .13)
+            ray = tangent @ Vector((math.cos(angle), math.sin(angle), 0))
+            start = contact + ray * chips.uniform(2.64, 3.16)
+            art.add_beam_cylinder("Pulse fragment", start, start + ray * chips.uniform(.14, .35),
+                                  .066, pulse, vertices=4, taper_end=.047)
         for j in range(40):
             spark = Vector((rng.gauss(0, 1), rng.gauss(0, 1), rng.gauss(0, 1))).normalized()
             pos = contact + spark * rng.uniform(.2, 1.9)
-            art.add_beam_cylinder("Intercept", pos, pos + spark * rng.uniform(.15, .9), .038,
-                                  mats["tracer"], vertices=4, taper_end=.004)
-        art.add_point_light("Strike", contact, 1300, (1, .52, .14), .7)
+            length = rng.uniform(.08, .47) if cooling else rng.uniform(.15, .9)
+            art.add_beam_cylinder("Intercept", pos, pos + spark * length, .031 if cooling else .038,
+                                  ember if cooling else mats["tracer"], vertices=4, taper_end=.004)
+        for _ in range(74):
+            ray = Vector([burst.gauss(0, 1) for _ in range(3)]).normalized()
+            size = burst.uniform(.026, .084)
+            art.add_box("Amber fleck", contact + ray * burst.uniform(.28, 1.42),
+                        Vector((size,)*3), ember)
+        art.add_point_light("Strike", contact, 920 if cooling else 1300, (1, .52, .14), .7)
 
 
 def valley_materials(mats, sky):
