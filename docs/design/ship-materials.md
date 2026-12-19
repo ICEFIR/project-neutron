@@ -19,7 +19,7 @@ Below the tiles, the inspection table pairs the proposed material with the first
 
 **Skybattle examples.** S44 hits Breech gold on all 81 rays. S29 hits Gear brass on 79 rays and the belt behind the rim on two. S12 hits Warm hull steel on all 81 rays. S46 at (433,349) hits a cyan filament on 13 rays. S47 at (562,336) hits Collar gold on 70. At S48 the old point (543,338) landed on gold. At (521,344) the camera now sees rolled copper. Two pixels right it hits Winding copper on 22 rays including the center. Compare those raised ribs with a Neutron accelerator coil before considering flat cut copper. S49 at (547,348) hits the dedicated Cyan conductor on 18 rays. The old coolant tile introduced orange corners along the stripe. The new insert represents a possible crystal bus. Check its glow against a pale non-emitting glass strip in shadow before choosing a game component.
 
-Two tentative brass targets remain open. The small S14 rim uses darker cast bronze to keep the hole readable against the plate. S26 uses two gold straps on each of the first two hoods. The two lowest mounts have blue-grey steel cheeks. Compare each with the brass casing tile under neutral light before adopting either substitute across the ship.
+S14 uses gear brass around a dark recess. The earlier cast bronze surround looked orange beside the shaded transom steel. S26 uses two gold straps on each of the first two hoods. The two lowest mounts have blue-grey steel cheeks. Compare each with the brass casing tile under neutral light before adopting either substitute across the ship.
 
 **Leviathan glass and gold.** A solid raw gold block could explain the warm mottling in L13–L15. The narrower straight rims and the change from dark seal to bright pool favor a separate Neutron sight glass with a gold frame. The current model uses one procedural surface for both liquid and glass. A cutaway or second angle showing opaque plates would change the choice. After widening the joints the old far marker at (675,399) hit gold. At (680,399) the center and 71 of 81 local rays hit glass. For L46 the center hits the recessed pane while 46 of 81 rays hit iron. Compare its uncovered orange center to L48 before proposing a different lamp block.
 
@@ -42,7 +42,7 @@ Two tentative brass targets remain open. The small S14 rim uses darker cast bron
 | S11 | Dark oak fascia | Likely | Thin brown parallel courses above larger armor squares. Preserve separate board ends. |
 | S12 | Warm Neutron steel and andesite plates | Likely | Square panels show warm grey centers and narrow lit seams. Keep rivets subordinate. |
 | S13 | Brushed brass belt | Tentative | Ochre shadows and diagonal yellow streaks repeat at block pitch. Compare against S44 gold under equal light. |
-| S14 | Brass bezel with iron plug | Tentative | A thin yellow rim encloses a dark hole. Verify the opening against the hull seams. |
+| S14 | Brass bezel with dark recess | Tentative | A thin yellow rim encloses a dark hole. Verify the opening against the hull seams. |
 | S15 | Brass shrouds over iron sockets | Likely | Paired warm edges surround recessed charcoal faces. Keep some rim in shadow. |
 | S16 | Copper pipe and bronze unions | Likely | Salmon highlights wrap the red elbow below the boxes. Preserve the joint breaks. |
 | S17 | Blackened iron and spruce shelf | Tentative | The lowest course retreats under a narrow brown reveal. Check with the key removed. |

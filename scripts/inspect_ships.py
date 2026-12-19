@@ -431,9 +431,12 @@ def check_foredeck(parts):
         flank = [p for p in parts if p.parent and p.parent.name == "skybattle"
                  and not p.hide_render and side*(p.location.y-.5) > 0]
         belt = sorted((p for p in flank if p.name.startswith("Rising belt")), key=lambda p: p.location.x)
-        if len(belt) != 8 or any(abs(p.location.x-12.5-i) > .01 or
+        if len(belt) != 11 or any(abs(p.location.x-12.5-i) > .01 or
                                  abs(p.location.z-.5-(i+1)/8) > .01 for i, p in enumerate(belt)):
-            raise ValueError("Keep eight rising belt plates on each bow")
+            raise ValueError("Keep eleven rising belt plates on each bow")
+        turns = sorted(p.location.x for p in flank if p.name.startswith("Belt turn"))
+        if len(turns) != 4 or any(abs(x-station-.027) > .001 for x, station in zip(turns, (14, 17, 19, 22))):
+            raise ValueError("Wrap the rising belt across each bow setback")
         boards = [p for p in flank if p.name.startswith("Bow plank")]
         if len(boards) != 45:
             raise ValueError("Keep three timber courses over fifteen stations per side")
@@ -478,7 +481,8 @@ def check_sky_shadows(scene, parts):
     if bright < 1.15*shadow:
         raise ValueError("Check the rising diagonal across the belt")
     # Read both flanks directly from the saved mesh, including every taper transition.
-    widths = [3, 5, 7] + [9]*4 + [11]*4 + [13]*13 + [11]*4 + [9]*6 + [7]*4 + [5]*4 + [3]*3 + [1]*3
+    widths = ([3, 5, 7] + [9]*2 + [11]*2 + [13]*3 + [15]*14 + [13]*4 +
+              [11]*6 + [9]*3 + [7]*2 + [5]*3 + [3]*3 + [1]*3)
     for station, width in enumerate(widths, start=-20):
         for side in (-1, 1):
             for z in ((2.5, 1.5, .5) if -13 <= station < 8 else (2.5,)):
@@ -488,7 +492,7 @@ def check_sky_shadows(scene, parts):
                     raise ValueError(f"Check the {width}-block hull at X={station}, Z={z}")
     for x in (-15.5, -12.5, -7.5, -3.5, 3.5, 5.5, 10.5):
         edge = (1-widths[math.floor(x)+20])/2
-        lower = 1 if -9 <= x < 7 else 2
+        lower = 1 if -10 <= x < 7 else 2
         for z, expected in ((.5, edge), (-.5, edge+1), (-1.5, edge+lower)):
             hit, point, _, _ = hull.ray_cast(Vector((x, -10, z)), Vector((0, 1, 0)))
             if not hit or abs(point.y-expected) > .01:
@@ -505,7 +509,7 @@ def check_sky_shadows(scene, parts):
     if len(posts) != 4 or len(plinth) != 3:
         raise ValueError("Check the near walkway posts and plinth caps")
     gap = min(min(lateral(p)) for p in plinth) - max(max(lateral(p)) for p in posts)
-    if not 1.2 <= gap <= 1.25:
+    if not 2.2 <= gap <= 2.25:
         raise ValueError(f"Check the gun platform gap to the railing ({gap:.3f} blocks)")
     print(f"Gun platform clearance to inside of posts: {gap:.3f} blocks")
     stacks = [p for p in parts if p.name.split(".")[0] == "Stack" and not p.hide_render]
@@ -523,8 +527,8 @@ def check_sky_shadows(scene, parts):
     if abs(caps[0]-caps[1]) > 1:
         raise ValueError("Align the chimney caps in the firing shot")
     armor = [p for p in parts if p.name.split(".")[0] == "Lower armor" and not p.hide_render]
-    if len(armor) != 64:
-        raise ValueError("Check two lower armor courses on both flanks for sixteen stations")
+    if len(armor) != 68:
+        raise ValueError("Check two lower armor courses on both flanks for seventeen stations")
     covers = [p for p in parts if p.name.split(".")[0] == "Closure plate"]
     if len(covers) != 3:
         raise ValueError("Expected three dark closure plates behind the rear collar")
@@ -607,7 +611,7 @@ def surface_table(scene, parts, prefix):
                  (430, 460, "Plinth cap"), (425, 465, "Plinth step"), (732, 384, "Stem course"),
                  (80, 514, "Stern post"), (64, 491, "Cleat"), (165, 524, "Terrace return"), (175, 523, "Stern terrace"),
                  (159, 493, "Cargo"), (223, 480, "Locker stud"), (231, 504, "Red case"),
-                 (304, 437, "Stack"), (252, 432, "Stack"), (418, 588, "Lower armor"))
+                 (304, 437, "Stack"), (252, 432, "Stack"), (418, 589, "Lower armor"))
         for x, y, name in stern:
             obj, _ = sample(x, y)
             if obj.split(".")[0] != name:
@@ -618,14 +622,14 @@ def surface_table(scene, parts, prefix):
         fittings = ((388, 642, "Clamp catch"), (555, 401, "Deck gun"),
                     (570, 398, "Gun strap"), (575, 395, "Gun strap.001"),
                     (583, 387, "Chase gun"), (643, 391, "Chase gun.002"),
-                    (593, 582, "Plug"), (594, 584, "Service stud"))
+                    (593, 582, "Plug"), (597, 582, "Service stud"))
         for x, y, expected_object in fittings:
             actual, _ = sample(x, y)
             if actual != expected_object:
                 raise ValueError(f"Expected {expected_object} at {(x, y)}, found {actual}")
         print("S20, S26–27 and S35 fittings visible")
         # The dark axial end and lighter terraces share one mesh.
-        for x, y, finish in ((558, 535, "Saddle tread"), (548, 551, "Saddle cut edge"),
+        for x, y, finish in ((558, 535, "Saddle tread"), (548, 549, "Saddle cut edge"),
                              (578, 548, "Upper drive gold"), (387, 653, "Trim diffuser"),
                              (399, 649, "Trim diffuser")):
             obj, material = sample(x, y)
@@ -635,18 +639,22 @@ def surface_table(scene, parts, prefix):
         # once stood in for the dark terminal while their crops overlapped.
         for x, y, part, finish in (
             (167, 491, "Cargo diagonal", "Fresh oak"),
+            (158, 477, "Tool lid", "Oak rail cap"),
+            (226, 555, "Quarter plate", "Transom steel"),
+            (226, 592, "Quarter plate", "Transom brass"),
+            (233, 561, "Inspection rim", "Gear brass"),
             (214, 468, "Locker knob", "Gilt seams"),
             (297, 495, "Inspection socket", "Blackened hull iron"),
             (317, 491, "Regulator pin", "Drive gold"),
             (335, 489, "Inspection socket", "Blackened hull iron"),
             (317, 501, "Sill board", "Quarterdeck oak"),
             (699, 484, "Bow knee", "Blackened hull iron"),
-            (389, 483, "Walkway return", "Cradle iron"),
+            (384, 490, "Walkway return", "Cradle iron"),
             (428, 527, "Waist socket", "Bearing steel"),
-            (421, 549, "Citadel", "Belt brass"),
-            (431, 474, "Walkway cap", "Gear brass"),
-            (652, 468, "Port coupling", "Gear brass"),
-            (678, 434, "Bow port", "Collar gold"),
+            (414, 556, "Citadel", "Belt brass"),
+            (432, 479, "Walkway cap", "Gear brass"),
+            (651, 469, "Port coupling", "Gear brass"),
+            (708, 423, "Bow port", "Collar gold"),
             (648, 402, "Foredeck board", "Fresh oak"),
             (703, 284, "Terminal lip", "Gilt seams"),
             (703, 287, "Terminal gasket", "Sight markings"),
