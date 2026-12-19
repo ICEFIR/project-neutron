@@ -10,6 +10,14 @@ Measure the bare hull and the fitted silhouette separately. Slice at every block
 
 For a dark-looking assembly, compare the same fixed regions of the graded frames at the same size. Record shadow, median and highlight values (15th, 50th and 85th percentiles) alongside matched material samples. Check the objects under each sample again after moving geometry. Separate loss of lit area from a dark material. Keep contact shadows legible when adding local fill and check the full frame for spill.
 
+### Check changes along the hull
+
+Trace the top and bottom edges of each long stripe separately. Record where each starts to rise, the height gained per bay and the empty space above the next projecting part. Keep plan width separate from the side profile. An earlier cutback under the deck can sharpen the bow without losing deck area.
+
+Inspect the grain on the outward faces of both rails at 10×. Trace a row of texels across adjacent pieces. If the grain crosses the intended seam, inspect the UV axes on that face before recoloring the tile. Unit boxes can share a texture while rotating its grain across a board.
+
+After changing an extreme point, recompute dependent bounds. For Skybattle a longer stem changes the enclosing shield, which also moves contact flashes and missile paths. Recheck the full shot and the weapon clearances before accepting a local improvement.
+
 ### Check relief and direction at 10×
 
 - For a raised ring, trace the exposed strip against its neighbor, the shadow on the smaller cylinder and the offset of the next rim. Compare these widths locally. A correct repeat count and outer diameter can still leave the winding almost flush. Check stair corners separately from continuous bevels.

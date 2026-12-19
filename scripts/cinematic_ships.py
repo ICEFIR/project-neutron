@@ -286,8 +286,8 @@ class Ship:
                 # Terminate the three-wide forecastle with a single square stem.
                 width = sky_half_width(x)
                 depth = min(7, 3 + (x-start)//2, 2 + (end-x)//2)
-                if x >= 16:
-                    depth = min(depth, 1 + (end-x+2)//3)
+                if x >= 15:
+                    depth = min(depth, 1 + (end-x)//3)
                 if x >= 20:
                     # A shallow run under the last eight stations lifts the stem clear of the belt.
                     depth = 2 if x < 22 else 1
@@ -323,7 +323,7 @@ class Ship:
                         finish = "andesite"
                     if not siege and layer == 3:
                         finish = "spruce"
-                    if not siege and layer == 2:
+                    if not siege and layer == 2 and x < 12:
                         finish = "belt"
                     if layer == 4 and abs(y) == beam and siege and x in (2, 3, 12, 13):
                         finish = "lantern"
@@ -393,16 +393,22 @@ class Ship:
                                  (.995, shelf, .42), "spruce")
                 if not siege and x < 0:
                     continue
+                if not siege and 12 <= x < 20:
+                    # Keep the belt a full block tall as it climbs the cutwater.
+                    rise = (x-11)/8
+                    self.box("Rising belt", (x+.5, edge+side*.028, .5+rise),
+                             (.996, .084, .995), "belt")
                 if not siege and 4 <= x < 19:
-                    if 7 <= x <= 15:
+                    if 7 <= x <= 13:
                         # Let the dark lower course show underneath the return pipes.
-                        self.box("Forward chine", (x+.5, edge-side*1.31, -1.64),
-                                 (.995, 1.42, 1.24), "iron")
+                        self.box("Forward chine", (x+.5, edge-side*1.31, -1.49),
+                                 (.995, 1.42, 1.1), "iron")
                     # The raised timber bulwark replaces the open rail beside the battery.
+                    # Rotate the shared box so the oak grain follows each horizontal board.
                     for tier in range(3):
-                        self.box("Bow plank", (x+.5, edge-side*.25, 3.14+tier*.24),
-                                 (1, .52, .23), "plank")
-                    self.box("Cap rail", (x+.5, edge-side*.25, 3.78), (1, .76, .12), "oak cap")
+                        self.box("Bow plank", (x+.5, edge-side*(.19-.04*tier), 3.17+tier*.32),
+                                 (.31, .63, .997), "plank", rotation=Euler((0, math.pi/2, 0)))
+                    self.box("Cap rail", (x+.5, edge-side*.17, 4.01), (1, .83, .105), "oak cap")
                     continue
                 if open_bow:
                     # Leave the fairlead clear between the two horns.
@@ -701,7 +707,7 @@ def build_stern_controls(ship):
     ship.box("Rudder stock", (-16.03, 0, -3.87), (.41, .61, 4.18), "rim iron")
     for i in range(4):
         height = 3.51-.62*i
-        ship.box("Skeg", (-15.56+.47*i, 0, -2.38-height/2), (.48, .47, height), "dark oak")
+        ship.box("Skeg", (-15.56+.47*i, 0, -2.38-height/2), (.48, .47, height), "skeg")
     leaf = group("Steering leaf", ship.root, (-16.32, 0, -4.63))
     for i in range(5):
         ship.box("Rudder plank", (-.18-i*.354, 0, 0), (.348, .38, 3.08), "oak cap", leaf)
@@ -764,15 +770,17 @@ def build_skyship(ship):
     for side in (-1, 1):
         y = .5 + side*1.62
         ship.box("Bow shoe", (19.4, y, -.19), (1.28, 1.33, 1.85), "andesite")
-        ship.spar("Bow knee", (19.4, y, -1), (21.4, y, -3.24), .6, "bronze")
-        ship.box("Bow bracket", (20.65, y, -3.24), (4.94, 1.18, .67), "iron")
-        ship.box("Jaw plate", (23.11, y, -3.24), (1.32, 1.54, .36), "bronze")
-        ship.box("Bow end", (23.11, y, -3.24), (1.1, 1.46, .84), "gold")
-        ship.box("Bow port", (17.5, .5+side*5.54, 1.99), (.54, .14, .54), "gold")
-        ship.box("Bow plug", (17.5, .5+side*5.63, 1.99), (.29, .085, .29), "iron")
-    for x in range(7, 16, 3):
-        for side in (-1, 1):
-            y = .5 + side * 5.8
+        ship.spar("Bow knee", (19.4, y, -1), (20.99, y, -3.63), .6, "bronze")
+        ship.box("Bow bracket", (20.96, y, -3.63), (2.44, 1.18, .67), "iron")
+        ship.box("Jaw plate", (22.18, y, -3.63), (1.32, 1.54, .36), "bronze")
+        ship.box("Bow end", (22.18, y, -3.63), (1.1, 1.46, .84), "gold")
+        ship.box("Jaw facing", (22.18, y+side*.74, -3.63), (.69, .12, .46), "bronze")
+        ship.box("Jaw rivet", (22.18, y+side*.81, -3.63), (.24, .08, .24), "brass")
+        ship.box("Bow port", (14.85, .5+side*5.54, 2.24), (.49, .14, .49), "gold")
+        ship.box("Bow plug", (14.85, .5+side*5.63, 2.24), (.29, .085, .29), "iron")
+        # Recess the service line behind the double red manifold.
+        for x in (7.5, 10.5, 13.5):
+            y = .5 + side*5.03
             ship.box("Keel rib", (x, y-side*.22, -.5), (.3, .71, 1.4), "iron")
             ship.box("Pipe", (x, y, -.84), (3, .3, .28), "copper")
             ship.box("Pipe boss", (x, y, -.84), (.39, .44, .5), "brass")
@@ -795,15 +803,16 @@ def build_skyship(ship):
         ship.box("Inspection rim", (-16.42, face-side*.35, 1.73), (.31, .19, .31), "bronze")
         ship.box("Inspection plug", (-16.42, face-side*.21, 1.73), (.17, .16, .17), "iron")
         # Set the aft service bank into the second iron course below the three deck boards.
-        for start, drop in ((-10.96, 1.28), (9, .76), (12.1, .76)):
+        for start, drop in ((-10.96, 1.28), (7.35, .85), (10.54, .85)):
             aft = start < 0
+            span = 2 if aft else 1.61
             radius = sky_half_width(int(start)) + .5
             face = .5 + side * (radius + .76)
             for dz in (-.105, .105):
-                ship.box("Port return", (start+1, face, .91-drop+dz), (2.24, .21, .145), "red")
-            for dx in (.27, .45, 1.54, 1.72):
+                ship.box("Port return", (start+span/2, face, .91-drop+dz), (span+.24, .21, .145), "red")
+            for dx in (.27, .45, span-.46, span-.28):
                 ship.box("Return ferrule", (start+dx, face, .91-drop), (.09, .31, .39), "copper")
-            for x in (start, start+2):
+            for x in (start, start+span):
                 ship.box("Drop", (x, face, 1.42-drop), (.24, .24, 1.14), "red")
                 ship.box("Union", (x, face, .91-drop), (.38, .39, .38), "bronze")
                 y = .5 + side * (radius + .2)
@@ -818,10 +827,12 @@ def build_skyship(ship):
                     ship.box("Port inset", (x, y+side*.54, 1.41), (.45, .13, .45), "iron")
                     ship.box("Valve pin", (x, y+side*.63, 1.41), (.12, .11, .12), "brass")
                 else:
-                    ship.box("Gallery", (x, y, 2.5-drop), (1.36, .73, 1.16), "andesite")
-                    ship.box("Port", (x, y + side * .42, 2.56-drop), (.88, .18, .78), "bronze")
+                    ship.box("Port coupling", (x, face-side*.08, 2.08-drop),
+                             (.39, .38, .47), "brass")
+                    ship.box("Gallery", (x, y, 2.5-drop), (1.1, .73, .99), "dark oak")
+                    ship.box("Port", (x, y + side * .42, 2.56-drop), (.88, .18, .78), "brass")
                     ship.box("Port inset", (x, y + side * .56, 2.56-drop), (.64, .18, .57), "gunmetal")
-                    ship.box("Valve pin", (x, y + side * .69, 2.56-drop), (.17, .14, .17), "bronze")
+                    ship.box("Valve pin", (x, y + side * .69, 2.56-drop), (.17, .14, .17), "gold")
         # S20. Hang the auxiliary canister below the chine. Only the small
         # aft lens and telltale are lit. The pale blue insert stays passive.
         drum_y = .5 + side*2.1
@@ -989,7 +1000,7 @@ def build_mount_shoulders(ship):
                              (.997, reach+.5, .99), "iron")
                 ship.box("Sponson sole", (x, edge-side*.13, -2.81), (.997, 1.32, .3), "spruce")
         # The toe board and iron shoes tie the outer rail to the deck.
-        ship.box("Walkway board", (-5.64, edge+side*.87, 3.264), (4.92, .14, .11), "oak cap")
+        ship.box("Walkway board", (-5.64, edge+side*.87, 3.264), (4.92, .14, .11), "dark oak")
         for x in (-8.04, -6.44, -4.84, -3.24):
             ship.box("Walkway shoe", (x, edge+side*.87, 3.29), (.23, .25, .2), "iron")
         # Small square inspection port on the exposed flank between valve and gear.
@@ -3436,7 +3447,8 @@ def render_ship(shot, args, output_dir):
             grain.append((.29*shade, .17*shade, .094*shade, 1))
         mats["plank"] = art.make_voxel_material("Quarterdeck oak", art.make_pixel_image("Quarterdeck grain", grain),
                                                 metallic=0, roughness=.84, bevel_radius=.012)
-        mats["dark oak"] = painted_plate("Shaded oak", (.213, .113, .068), trim=True)
+        mats["dark oak"] = painted_plate("Shaded oak", (.108, .048, .028), trim=True)
+        mats["skeg"] = painted_plate("Keel oak", (.213, .113, .068), trim=True)
         mats["heartwood"] = painted_plate("Fresh oak", (.53, .35, .21), trim=True)
         mats["oxblood"] = painted_plate("Darkened copper", (.316, .151, .112), trim=True)
         mats["oak cap"] = painted_plate("Oak rail cap", (.365, .237, .132), trim=True)
@@ -3503,11 +3515,12 @@ def render_ship(shot, args, output_dir):
         lamp.location = position
         lamp.rotation_euler = (Vector(aim) - lamp.location).to_track_quat("-Z", "Y").to_euler()
     if sky:
-        art.add_point_light("Walkway bounce", Vector((-9.65, -7.95, 4.55)), 1800, (1, .58, .33), 2.7)
-        art.add_point_light("Wheel spill", Vector((.4, -7.8, 2.45)), 1370, (1, .57, .29), 2.3)
-        art.add_point_light("Bed spill", Vector((-5, -5.4, 6.8)), 260, (1, .56, .31), 1.75)
+        art.add_point_light("Walkway bounce", Vector((-10.6, -8, 3.45)), 1750, (1, .58, .33), 2.7)
+        art.add_point_light("Wheel spill", Vector((.35, -7.8, 1.28)), 1560, (1, .57, .29), 2.3)
+        art.add_point_light("Port bounce", Vector((10.1, -9, 2.35)), 3800, (1, .68, .44), 3.75)
         art.add_point_light("Propeller rim", Vector((-5, -9, 1.7)), 270, (1, .79, .61), 1.7)
         art.add_point_light("Collar reflection", Vector((8, -10, 11)), 2400, (1, .86, .6), 6)
+        art.add_point_light("Stem glint", Vector((26, -4, 5.1)), 2450, (1, .84, .64), 3)
         art.add_point_light("Bow reflection", Vector((19, -9, 3)), 7300, (1, .84, .66), 5)
         art.add_point_light("Chase glint", Vector((9, -4, 6.5)), 1750, (1, .71, .37), 2.4)
         art.add_point_light("Foredeck rake", Vector((16, -2, 5.4)), 3200, (1, .79, .51), 2.8)

@@ -48,22 +48,31 @@ Both scenes use original 16×16 textures on a culled valley mesh. A close camera
 
 ## Skybattle
 
-**Hull.** The painting spans roughly x = 64–759. At this angle the outline hides changes in beam. The saved Citadel measures 48 × 11 × 7 blocks, a length to maximum beam ratio of 4.36. Count from station zero at the bow. Width × depth at 0, 12, 24, 36 and 47 is 1 × 1, 11 × 6, 9 × 7, 9 × 6 and 3 × 3. The foredeck is eleven across at stations 10–22. It steps down through nine, seven, five and three to a one-block stem. The forward ports, pipes, plug and timber cap follow the new flank. The lower iron runs behind the return pipes.
+**Hull.** The painting spans roughly x = 64–759. At this angle the outline hides changes in beam. The saved Citadel measures 48 × 11 × 7 blocks, a length to maximum beam ratio of 4.36. Count from station zero at the bow. Width × depth at 0, 12, 24, 36 and 47 is 1 × 1, 11 × 5, 9 × 7, 9 × 6 and 3 × 3. The foredeck is eleven across at stations 10–22. It steps down through nine, seven, five and three to a one-block stem. The forward ports, pipes, plug and timber cap follow the new flank. The lower iron runs behind the return pipes.
 
 **Fitted width.** At stations 29–35 the blue hull in plan is nine blocks wide. Gold marks the added block on either side under the accelerator. Only the aft three bays carry that extension down through the belt and chine. The remaining four bridge the moving gears. The generator checks each shoulder against the swept teeth and rotor discs. The plan excludes other fittings. Both widths are interpretations of the perspective, with the drive kept in its original position.
 
-**Midsection light.** These are region measurements after widening and adding warm fill near the valve bank and gears. Resize both stills to 1344 × 756 with Lanczos, convert to eight-bit grayscale and read the 15th, 50th and 85th percentiles. Each rectangle starts at its upper left. A fixed window includes seams and changing shadows. It cannot identify the underlying material by itself.
+**Bow in profile.** The broad deck stays eleven across while the lower hull steps up at station 12. The previous strip ran level to the cutback. Follow the new belt from x = 12 to 19 in ship coordinates. Eight plates climb an eighth of a block each. Three courses of oak run lengthwise above them. The new board orientation puts the grain along the hull on both sides. The upper guard still appears straighter than the sweep in the painting.
 
-| Region | x,y and size | Painting | Before (ae2fb74) | Revised |
+**Forward manifold.** The four port centers now run from x = 7.35 to 12.15 instead of 9 to 14.1. Each brass rim surrounds a dark iron inset on a shaded oak backing. Follow the pin through its coupling to the paired red pipes. The service pipe sits farther inboard. The gold inspection ring at x = 14.85 clears the bank. The lower foot has a diagonal brace, shorter iron arm and a riveted facing. Its function remains uncertain.
+
+**Scene interaction.** A longer tip increased the fitted shield radius and displaced the S58 round out of its reference window. Preserve the end rail and compare the cutback, belt and daylight over the foot independently. Recheck the shield margin and all eight chase rays after changing the silhouette. The new S24 marker lands on the rising plate and S25 on the gold foot.
+
+**Midsection and bow light.** Resize each frame to 1344 × 756 with Lanczos, convert to eight-bit grayscale and read the 15th, 50th and 85th percentiles. Rectangles start at the upper left. The windows include changing proportions of shadow, armor and open sky. Use the face samples to judge individual materials.
+
+| Region | x,y and size | Painting | Before (d7ef73d) | Revised |
 |---|---|---|---|---|
-| Timber | 299,514 · 74 × 26 | 47/71/87 | 36/52/63 | 48/67/83 |
-| Armor by socket | 395,501 · 47 × 42 | 35/74/95 | 52/61/130 | 47/73/115 |
-| Gear teeth | 456,496 · 136 × 61 | 34/82/121 | 38/71/129 | 44/81/141 |
-| Walkway | 392,461 · 124 × 35 | 33/58/99 | 39/57/102 | 54/78/118 |
-| Lower hull | 388,567 · 52 × 48 | 22/29/48 | 23/35/50 | 27/39/58 |
-| Whole midsection | 330,422 · 285 × 183 | 31/65/107 | 36/61/109 | 40/72/123 |
+| Timber | 299,514 · 74 × 26 | 47/71/87 | 48/67/83 | 52/71/90 |
+| Armor by socket | 395,501 · 47 × 42 | 35/74/95 | 47/73/115 | 50/73/118 |
+| Gear teeth | 456,496 · 136 × 61 | 34/82/121 | 44/81/141 | 45/82/145 |
+| Walkway | 392,461 · 124 × 35 | 33/58/99 | 54/78/118 | 44/73/114 |
+| Lower hull | 388,567 · 52 × 48 | 22/29/48 | 27/39/58 | 28/40/59 |
+| Whole midsection | 330,422 · 285 × 183 | 31/65/107 | 40/72/123 | 40/72/125 |
+| Forward ports | 633,441 · 54 × 36 | 51/89/128 | 56/70/95 | 46/89/132 |
+| Forward flank | 597,404 · 135 × 75 | 66/93/131 | 60/81/135 | 70/94/145 |
+| Stem | 712,372 · 38 × 42 | 109/133/160 | 71/118/150 | 79/122/151 |
 
-Timber, armor and gears now read closer to the painting. The socket wall still skews cool. The walkway and lower hull are brighter than painted. Preserve the new face lighting while recovering shadow under the rail. Earlier patch samples below describe their respective studies.
+The forward ports and timber approach the painted midtones. The walkway and lower hull remain lighter than painted and the stem remains darker. Earlier patch samples below describe their respective studies.
 
 **Earlier width test.** Scaling the hull about local Y = 0.5 to beams of 7, 9 and 11 with the camera fixed gives horizontal spans of 683, 688 and 692 grid pixels. At x = 280 the vertical spans are 150, 156 and 162. The old nine-block hull occupied 208 there. These are unions of projected mesh faces with vertices rounded to pixels, including the exposed deck. The width is still an interpretation. The stern steps in twice below the belt. Around the reduction drive the second setback is delayed to carry the deeper armor.
 
@@ -249,8 +258,8 @@ Compare the graded RGB medians for the bright turn from (1150,544) to (1172,562)
 | S21 | Service walkway | 438,484 | 439,486 | Close | Thin iron rails return around the corner above shaded oak. Brass post caps pick up the light. The gap between the gun bed and the rail is narrow. | Verify crew width against the bed feet before assigning a walkable route. |
 | S22 | Copper header | 520,474 | 524,470 | Close | The copper return sits below the mount above the gear teeth. Brass collars join two raised valves to a finer bypass. The two valves are a modeling choice. The painted rear connection is indistinct. | Follow the hidden connections into the machinery before defining a fluid loop. |
 | S23 | Forward ports | 653,460 | 656,458 | Close | The four square port insets now sit in a compact group above paired red pipes. The small plug near the bow stands apart. | Preserve the paired spacing when shortening the foredeck. |
-| S24 | Bow taper | 695,436 | 696,460 | Close | The brass strip follows an unbroken iron course to the cutback. The rails converge above a stepped timber prow. The painting softens this corner with glare. | Compare the tip in plan against the two forward pedestals before narrowing it again. |
-| S25 | Bow projection | 714,493 | 714,493 | Close | A shorter projecting shelf ends in a warm metal shoe. It sits lower than the painted end but closer to the correct station. | Keep both side brackets clear of the terminal rail and of the cooling echo in projection. |
+| S24 | Bow taper | 695,436 | 703,448 | Close | Eight brass plates rise toward the cutback below three courses of oak. The rails converge above a stepped timber prow. The painting softens this corner with glare. | Compare the tip in plan against the two forward pedestals before narrowing it again. |
+| S25 | Bow projection | 714,493 | 714,488 | Close | The short iron arm ends in a gold shoe. The marker on its upper edge sits five pixels above the painted sample. The brace is more exposed than painted. | Keep both side brackets clear of the terminal rail and of the cooling echo in projection. |
 | S26 | Raised chase gun | 555,400 | 555,401 | Close | A raised oak base carries a single dark hood with two sloping gold straps. The paired tubes nearly overlap. The painting has a brighter platform edge. | Keep the raised station above its neighbor. Both forward rays clear. |
 | S27 | Forward battery | 648,398 | 643,391 | Close | The lower hood clears the raised mount in profile. Its pewter tube crosses the railing above sunlit boards. The two smaller stations have steel cheeks and read more distinctly than painted. | All eight centerlines clear in this pose. Test traverse and physical projectile width separately. |
 | S28 | Foredeck rail | 732,385 | 724,386 | Close | Two thin spruce courses and small brass caps follow the stepped taper. Both horns remain visible on either side of the handling gap. Their silhouette is darker than painted. | Keep the working end open between the cleats. |
@@ -441,6 +450,6 @@ Moving every bridge tier three blocks forward put the tracked pilot pane at (106
 The viewer checks these SHA-256 digests before pairing crops. Reinspect changed images before replacing their digests.
 
 - `banner-skybattle.jpg` `41f1af29d37059a67d5eafbfb3ea273475de42b22940e94683fca8963b25f69a`
-- `render-blender-skybattle.png` `fefc6aee7d85d33f55ff14dc5fa1b926f6758c590d9d279abdfc7b37ecd72b8b`
+- `render-blender-skybattle.png` `f123f3163b6b21fc9a17d6db31ffa4d984b490bafee295e120055b225abfb2af`
 - `concept-super-cannon.jpg` `6aa930ca0fe680e1d2c9ba2c488a8da56ccddfe5f5a63370b4b775900f7c8e1e`
 - `render-blender-super-cannon.png` `27da35b5896fd79728de4cfc9c99721a2396b2c73b3711001fcf49f93eaa22d4`

@@ -424,6 +424,34 @@ def check_chase_battery(scene, parts):
             check_path(parts, gun, tip, direction, 30)
 
 
+def check_foredeck(parts):
+    """Check both flanks in ship space before looking through the camera."""
+    for side in (-1, 1):
+        flank = [p for p in parts if p.parent and p.parent.name == "skybattle"
+                 and not p.hide_render and side*(p.location.y-.5) > 0]
+        belt = sorted((p for p in flank if p.name.startswith("Rising belt")), key=lambda p: p.location.x)
+        if len(belt) != 8 or any(abs(p.location.x-12.5-i) > .01 or
+                                 abs(p.location.z-.5-(i+1)/8) > .01 for i, p in enumerate(belt)):
+            raise ValueError("Keep eight rising belt plates on each bow")
+        boards = [p for p in flank if p.name.startswith("Bow plank")]
+        if len(boards) != 45:
+            raise ValueError("Keep three timber courses over fifteen stations per side")
+        # The oak tile's grain runs along U. Read the actual outward quad, since
+        # rotating the box can swap U and V without changing the silhouette.
+        for board in boards:
+            mesh = board.data
+            rotation = board.matrix_local.to_quaternion()
+            face = max(mesh.polygons, key=lambda f: side*(rotation @ f.normal).y)
+            uv = mesh.uv_layers.active.data
+            corners = [(board.matrix_local @ mesh.vertices[mesh.loops[i].vertex_index].co,
+                        uv[i].uv) for i in face.loop_indices]
+            for point, tex in corners[1:]:
+                origin, base = corners[0]
+                if (abs(abs(point.x-origin.x)-abs(tex.x-base.x)) > .01 or
+                        abs(abs(point.z-origin.z)-.31*abs(tex.y-base.y)) > .01):
+                    raise ValueError(f"Run the grain along the hull on {board.name}")
+
+
 def check_sky_shadows(scene, parts):
     """Guard the static setup. Judge shadow contrast from matched render passes."""
     key = scene.objects["SunsetKeySun"]
@@ -580,8 +608,8 @@ def surface_table(scene, parts, prefix):
             (425, 525, "Sponson socket", "Bearing steel"),
             (423, 550, "Sponson belt", "Belt brass"),
             (430, 466, "Walkway cap", "Gear brass"),
-            (656, 458, "Port inset", "Cradle iron"),
-            (723, 431, "Bow port", "Collar gold"),
+            (653, 471, "Port coupling", "Gear brass"),
+            (701, 437, "Bow port", "Collar gold"),
             (648, 398, "Foredeck board", "Fresh oak"),
             (703, 284, "Terminal lip", "Gilt seams"),
             (703, 287, "Terminal gasket", "Sight markings"),
@@ -633,6 +661,8 @@ def surface_table(scene, parts, prefix):
              "S15": ("Valve collar", "Bearing steel"), "S16": ("Port return", "Annealed copper"),
              "S05": ("Cargo", "Oak rail cap"), "S06": ("Locker clasp", "Cradle iron"),
              "S21": ("Catwalk", "Shaded oak"), "S27": ("Chase gun", "Stove plates"),
+             "S23": ("Port inset", "Cradle iron"), "S24": ("Rising belt", "Belt brass"),
+             "S25": ("Bow end", "Collar gold"),
              "S28": ("Stem rail", "m_spruce"),
              "S31": ("Outrigger rib", "Bearing steel"), "S39": ("Bed corner", "Darkened copper"),
              "S50": ("Terminal", "Blackened hull iron"),
@@ -1170,6 +1200,7 @@ def inspect_scene(name, camera):
         check_sky_mount(parts)
         check_sky_shadows(scene, parts)
         check_chase_battery(scene, parts)
+        check_foredeck(parts)
         shell = bpy.data.objects["Containment"]
         radius = max(v.co.length for v in shell.data.vertices)
         extent = max((part.matrix_world @ v.co - shell.location).length
