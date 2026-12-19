@@ -95,6 +95,18 @@ Run `just ship-inspect` to compare both packed inventories, tube mouths, initial
 
 ## Leviathan
 
+### Honey recoil damper
+
+The concept shows a pale continuous outline, narrow bright joints and darker amber patches behind them. The proposed module has a metal load path, a honey-filled working chamber and protected sight windows. The gold bands retain the windows. The long rails guide the moving jacket. The window shows a low-pressure return gallery so a cracked pane can drain the visible reserve while the metal cylinder still carries the recoil load. The cutaway and plumbing are design proposals.
+
+1. **Ready.** The jacket rests forward. Check the return latch, fill and temperature. One damper serves each bore. The seven windows show sections along a common circuit.
+2. **Shot.** The jacket slides back relative to its cradle and drives a piston. The piston forces honey through a restriction. Resistance slows the stroke and turns some motion into heat. The reaction still reaches the hull through the receiver and trunnion.
+3. **Visible response.** Send an amber pulse toward the receiver behind the fixed glass. Keep the reflection on the window as the liquid moves. A normal shot circulates the fill. Reserve a persistent drop in level for a leak or maintenance.
+4. **Recovery.** A separate return spring or accumulator brings the jacket forward. Meter the return flow to prevent a hard stop. Confirm the forward lock before allowing the next shot. Damping by itself cannot reset the gun.
+5. **Failure.** A dry return gallery, excessive heat, blocked bypass or failed lock inhibits that bore. Check the other two independently. The player services a cartridge with a fluid port and replaceable window assembly.
+
+This is a proposed Minecraft mechanic. The scene models the amber core, glass, retaining bands and rails in a fixed firing pose. It does not simulate the piston stroke, circulation, leaks or reset.
+
 **Visual priority.** From below, the ship reads as a moving industrial yard. Start with the keel, forecastle, gun overhang and crane span. Preserve open lattice against the amber clouds and read the command tower through smoke. The bearing, suspended load and lookout constrain perspective independently. The bright gap under the gear and the nearly featureless window band need attention before more rivets.
 
 **Loading cycle.** At a safe loading angle, reserve a rack slot, hoist and receiver. Take weight before releasing the restraint. Lift, traverse and lower onto a transfer cradle. Tip the upright round to the bore axis, seat it with a rammer, withdraw the tool, close the breech and park the sling. The painting does not establish the hidden tray, rammer, breech pattern or identity of the hoisted load. A physical layout must show room for these motions before accepting this interpretation. A failed handoff leaves the round with its last confirmed holder.

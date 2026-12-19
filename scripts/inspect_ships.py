@@ -1290,25 +1290,36 @@ def inspect_scene(name, camera):
     print(f"{len(parts)} projected origins in {output}")
 
 
-def check_barrel_profile(part, half_width, half_height, wall):
-    """Check outer corners and four bore corners in the transverse section."""
-    section = {(round(p.co.y, 4), round(p.co.z, 4)) for p in part.data.vertices}
-    for y in (-1, 1):
-        for z in (-1, 1):
-            corners = {(y * half_width, z * wall), (y * .235, z * half_height),
-                       (y * .6, z * .6)}
-            if not corners <= section:
-                raise ValueError(f"Restore the shoulder, tip flat and clear liner on {part.name}")
-    # The oblique facets are subdivided opposite the liner corners.
-    slopes = set()
-    for face in part.data.polygons:
-        _, y, z = face.normal
-        if abs(y) > .01 and abs(z) > .01:
-            if abs(abs(y / z) - (half_height - wall) / (half_width - .235)) > .001:
-                raise ValueError(f"Unexpected shoulder slope on {part.name}")
-            slopes.add((y > 0, z > 0))
-    if len(slopes) != 4:
-        raise ValueError(f"Missing barrel facet on {part.name}")
+def check_barrel_profile(part, half_width, half_height, cap):
+    """Match four rectangular plates, including the returns at all four corners."""
+    expected = {
+        (-half_width, -.6, -.6, .6), (.6, half_width, -.6, .6),
+        (-cap, cap, .6, half_height), (-cap, cap, -half_height, -.6),
+    }
+    # Identify disconnected solids by mesh connectivity, independent of vertex order.
+    mesh = part.data
+    adjacent = [set() for _ in mesh.vertices]
+    for edge in mesh.edges:
+        a, b = edge.vertices
+        adjacent[a].add(b)
+        adjacent[b].add(a)
+    pending = set(range(len(adjacent)))
+    while pending:
+        stack = [pending.pop()]
+        group = []
+        while stack:
+            i = stack.pop()
+            group.append(mesh.vertices[i].co)
+            unseen = adjacent[i] & pending
+            pending -= unseen
+            stack.extend(unseen)
+        y = sorted({round(v.y, 4) for v in group})
+        z = sorted({round(v.z, 4) for v in group})
+        if len(group) != 8 or len(y) != 2 or len(z) != 2 or (*y, *z) not in expected:
+            raise ValueError(f"Restore the four stepped plates on {part.name}")
+        expected.remove((*y, *z))
+    if expected or len(mesh.polygons) != 24 or any(max(map(abs, f.normal)) < .9999 for f in mesh.polygons):
+        raise ValueError(f"Missing or beveled plate on {part.name}")
 
 
 def check_chamber_joints(bore):
@@ -1317,12 +1328,29 @@ def check_chamber_joints(bore):
         xs = [(part.matrix_local @ v.co).x for v in part.data.vertices]
         return min(xs), max(xs)
 
+    def radii(obj, diagonal):
+        # The flats and their diagonal midpoints can drift independently.
+        points = [obj.matrix_local @ v.co for v in obj.data.vertices]
+        return sorted({round(abs(p.y), 4) for p in points
+                       if abs(p.y) >= abs(p.z) and (abs(abs(p.y) - abs(p.z)) < .0001) == diagonal})
+
     chambers = [o for o in bore.children if o.name.startswith("Honey hydraulic recoil cylinder")]
     joints = [o for o in bore.children if o.name.startswith("Sight glass joint")]
-    if len(chambers) != 7 or len(joints) != 6:
-        raise ValueError(f"Expected seven sight glasses and six joints on {bore.name}")
-    for part in chambers + joints:
+    panes = [o for o in bore.children if o.name.startswith("Sight glass pane")]
+    if len(chambers) != 7 or len(panes) != 7 or len(joints) != 6:
+        raise ValueError(f"Expected seven honey cores, seven sight glasses and six joints on {bore.name}")
+    for part in chambers + joints + panes:
         check_shoulders(part, 48)
+    for pane, fill in zip(sorted(panes, key=bounds), sorted(chambers, key=bounds)):
+        if (pane.location - fill.location).length > .001:
+            raise ValueError(f"Misaligned sight glass on {fill.name}")
+        if pane.active_material.name != "Protective sight glass" or fill.active_material.name != "Honey fill":
+            raise ValueError(f"Separate the glass and liquid materials on {fill.name}")
+        for diagonal in (False, True):
+            aperture, honey = radii(fill, diagonal)
+            inner, outer = radii(pane, diagonal)
+            if not aperture < honey < inner < outer:
+                raise ValueError(f"Glass intersects the honey core on {fill.name}")
     spans = sorted(map(bounds, chambers))
     for left, right, band in zip(spans, spans[1:], sorted(map(bounds, joints))):
         if abs(left[1] - right[0]) > .002 or not band[0] < left[1] <= right[0] < band[1]:
@@ -1373,12 +1401,12 @@ def inspect_leviathan_study():
         frames = [o for o in bore.children if o.name.startswith("Muzzle frame")]
         if len(frames) != 1 or abs(frames[0].dimensions.y-2.45) > .001:
             raise ValueError(f"Check the jacket at {bore.name}")
-        check_barrel_profile(frames[0], .98, 1.155, .545)
+        check_barrel_profile(frames[0], .98, 1.105, .715)
         jackets = [o for o in bore.children if o.name.split(".")[0] == "Barrel"]
         if len(jackets) != 14:
             raise ValueError(f"Expected fourteen jacket sections on {bore.name}")
         for jacket in jackets:
-            check_barrel_profile(jacket, .91, 1.085, .515)
+            check_barrel_profile(jacket, .91, 1.035, .674)
         check_chamber_joints(bore)
         chambers = sorted((o for o in bore.children if o.name.startswith("Honey hydraulic recoil cylinder")),
                           key=lambda o: o.location.x)
