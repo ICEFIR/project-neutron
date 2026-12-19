@@ -46,6 +46,14 @@ Codex's `skybattle-15.png` and `skybattle-deck.png` renders (iterating on `art/k
 | **4. Texture Alignment & Weathering** | Strict texel-aligned seams, crevice AO grime, chimney soot streaks | Preserve 16×16 matte block identity while giving riveted iron plates, sunlit oak planks, and gold accelerator collars lived-in contrast. |
 | **5. Working Create Hull Mechanics** | Exposed meshed brass cogwheel trains, glowing amber honey glass pipes, visible ammo rails | Make the ship unmistakably *Create + Project Neutron* at a glance—connecting boilers, drives, coolant lines, and open VLS/chase mounts logically. |
 
+### Pass 5 Showcase (Smooth Satin-Metallic Blend, Full-Height VLS Covers & Battleship Citadel)
+
+Generated reproducibly via `just render-skybattle-pass5` (`scripts/upgrade_skybattle_pass5.py`):
+
+| Beam Battlecruiser (`skybattle-13`, Pass 5) | Beam Battleship (`skybattle-15`, Pass 5 Citadel) |
+|---|---|
+| ![Beam Battlecruiser Pass 5](../assets/concept/skybattle-13-pass5.jpg) | ![Beam Battleship Pass 5](../assets/concept/skybattle-15-pass5.jpg) |
+
 ---
 
 ## 3. Two-Tier Playtest Lab & Automated Ship Journey
