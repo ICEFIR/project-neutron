@@ -391,6 +391,26 @@ Read the [bridge and art-direction study](leviathan-art-direction.md) alongside 
 
 ### 120-block structural study
 
+#### Valley, shadows and discharge
+
+Open the [full frames](../assets/concept/leviathan-study.html) first. At 3× compare the gap between the ridges under the bow. At 6× trace the bridge signal lamps against the lookout rail. At 10× compare snow thickness, the dark iron recesses and the pressure fronts where they cross the glowing edges of the barrels.
+
+| Observation | Interpretation and change | Remaining difference |
+|---|---|---|
+| The painted valley has a dark tree line between staggered snow caps and a small open stretch of water. | The earlier ridge blocked the bend and a planting exclusion left the nearest slopes bare. The new river curves into the gap. Separate meshes carry the ground, 2,165 trees and 1,481 quarter-height snow slabs. The trunk and leaf blocks use the existing packed nearest-neighbor pixel tiles. | The bend appears narrower, snow repeats more evenly and haze obscures the foreground leaves. The tiny mark on the cloud is unresolved. |
+| The lower side has very little color in its deepest shadow. Small armored corners still catch light. | Reduced fill from below and cooled the iron and andesite. Retained warm pools around the lamps. Measure a lit face and a recess after every lighting change. | The corners below the stern still fall into deeper shadow than the corresponding steps in the painting. |
+| A narrow red hood sits outside the lookout with warm points beneath it. | The proposed signal repeater stands on two arms outside the lower rail. The watch would operate the three indicators from the bridge. The hood shades the lamps and keeps the cluster distinct from the windows. | The proposed lights are more regular. The painting gives no lamp code. |
+| Pale rings pass over the barrels while bright ejecta streak backward along the plates. | The hot muzzle cloud, cooler expanding fronts and fading axial wakes are separate effects. Smooth each torus along its actual 40 sections with 12 vertices around each tube. Uneven thickness and steam soften the leading arcs. The cyan streak marks the fictional discharge path. | The fronts still form more complete loops than the painted wisps. The flash cores merge more than in the reference and the lower spray remains granular. |
+
+Mean sRGB values below use rectangular samples on the 1344 × 756 grid after resizing the entire image. Coordinates denote the upper left. These are local comparisons of the final lighting and materials together. Different geometry inside a box can change the average.
+
+| Region | Origin and size | Concept | Solis before | Solis after |
+|---|---|---|---|---|
+| Lower hull | 825,592 · 86 × 49 | 30 / 27 / 27 | 74 / 55 / 59 | 30 / 28 / 28 |
+| Pilot gallery | 1025,386 · 67 × 61 | 128 / 90 / 68 | 120 / 71 / 36 | 129 / 87 / 56 |
+| Barrel jacket | 386,168 · 125 × 60 | 78 / 59 / 53 | 105 / 72 / 54 | 80 / 67 / 57 |
+| Ridge | 230,676 · 155 × 58 | 91 / 77 / 71 | 120 / 83 / 55 | 97 / 69 / 51 |
+
 #### Aft battery and counter
 
 Start with the [full-frame study](../assets/concept/leviathan-study.html). Switch between the two 120-block ships and keep the same frame alignment while judging the overhang. L61–L63 below describe the earlier 96-block ship.
@@ -415,7 +435,7 @@ At full size the reference reads as one heavy machine from the amber sleeves dow
 | Command tower | Three bracketed lookout levels put the watch above the working deck. Narrow rails and dark undersides separate the floors. The existing signal yard stays with the tower, behind the hoist. | Check the two hoist loads against the rail silhouette. The human refit keeps its pointed arches. The source is too small to establish the glazing pattern. |
 | Forward shoulder | Half courses soften the largest drops below the blunt deck lip. The two diamond lights share an armored seat below the short pipe. Both would be serviced from inside the hull. | These slabs are outer plating and remain outside the structural station count. The light placement is a visual cue. No source establishes a navigation code. |
 
-**Review of the saved frames.** Both studies have cooler fill beneath the bow, thinner low cloud slabs and less light scattered across the bridge. At 3× the bearing is solid below the axle. At 6× the lamp pair is still about ten reference pixels to the right and has less spill on the adjacent blocks. At 10× the refit has brighter, more regular panes and a weaker red signal hood than the painting. The lower hull reads more purple, the steam breaks into fewer clusters and the distant ridges have less tree cover. The close-up targets remain open for these differences.
+**Earlier bearing review at f8cef8d.** At 3× the bearing was solid below the axle. At 6× the lamp pair was about ten reference pixels to the right with less spill on the adjacent blocks. At 10× the refit had brighter, more regular panes and a weaker red signal hood than the painting. The purple lower hull, thin steam and bare distant ridges prompted the valley and lighting pass above.
 
 #### Hull and main battery
 

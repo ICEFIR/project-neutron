@@ -91,3 +91,10 @@ A small marker can fall on a latch instead of its recessed seat, or one collar b
 When a marker moves, record why and sample both renders again at the corrected location. Keep the reference point fixed. Report any gain from correcting the marker separately from a gain due to modeling or lighting. For a jet, inspect the fin, white core, cooling sparks and ash individually. A main-hull ray cannot identify transparent effects or a different craft.
 
 See [Recheck after every change](regression.md) for sampling the revised shot, measuring relief, and following motion through crossings.
+
+## Recheck light, environment and motion cues together
+
+- Compare fixed regions on the full reference grid after each lighting change. Record the size, coordinates, color space, earlier values and final values. Sample a shadow, a lit edge and an independent background area. A close mean can hide green and violet blocks averaging to grey. Inspect the distribution of neighboring faces at 6× and 10× before accepting a material.
+- Trace gaps in the skyline down to the ground. A missing river can come from a ridge in front of it. A bare slope can come from a planting exclusion even when the scene contains thousands of trees. Verify the visible bank, snow ledges, foliage and water through the shot camera. Treat terrain scale, cloud thickness and atmospheric depth as separate controls.
+- For a ring or tube recover the cross sections from connected edges before changing its shape. Compare neighboring angles and thickness after subdivision. A matching vertex count can still produce a twisted surface. Check the strongest edge against both sky and solid geometry.
+- After assigning materials per instance, reopen the scene and inspect the actual slots on distant subjects. Check a deliberately broken copy or earlier failed trial to show that the review catches missing finishes.

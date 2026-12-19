@@ -1410,6 +1410,48 @@ def check_accelerators(bore, stages):
             raise ValueError(f"Check the accelerator pitch on {bore.name}")
 
 
+def check_study_valley(scene):
+    """Check the separate terrain layers and the geometry behind the firing effects."""
+    layers = {"Alpine river": "bank moss shingle shoal slate sod stream turf",
+              "Valley woodland": "bark fir needles oak", "Summit drifts": "ice"}
+    for name, keys in layers.items():
+        obj = scene.objects[name]
+        tiles = {node.image.name for mat in obj.data.materials for node in mat.node_tree.nodes
+                 if node.type == "TEX_IMAGE" and node.image and node.image.packed_file
+                 and node.interpolation == "Closest" and tuple(node.image.size) == (16, 16)}
+        if obj.hide_render or not obj.data.polygons or any("alpine_" + k not in tiles for k in keys.split()):
+            raise ValueError(f"Check visible geometry and packed pixel tiles on {name}")
+    for name in ("EnemyCruiser", "EnemyEscort", "EnemyFlagship"):
+        for obj in scene.objects[name + "_rigging"].children_recursive:
+            if obj.type == "MESH" and (not obj.material_slots or any(not s.material for s in obj.material_slots)):
+                raise ValueError(f"Missing distant ship finish on {obj.name}")
+
+    lamps = [o for o in scene.objects if o.name.split(".")[0] == "Signal lamp"]
+    if len(lamps) != 3 or any(o.hide_render for o in lamps):
+        raise ValueError("Keep the three signal lamps under the hood")
+    start = scene.camera.matrix_world.translation
+    parts = scene.objects["super-cannon"].children_recursive
+    for lamp in lamps:
+        ray = lamp.matrix_world.translation - start
+        check_path(parts, lamp, start, ray.normalized(), ray.length)
+
+    expected = {"Wave skirt": 9, "Pressure front": 6, "Compression": 9}
+    rings = [o for o in scene.objects if o.name.split(".")[0] in expected]
+    if Counter(o.name.split(".")[0] for o in rings) != expected:
+        raise ValueError("Keep all three pressure wave assemblies")
+    for ring in rings:
+        # A wrong assumed section size can leave the vertex count intact while
+        # stretching an edge through the tube. Compare neighbors in the actual mesh.
+        mesh = ring.data
+        if len(mesh.vertices) != 480 or ring.hide_render:
+            raise ValueError(f"Check the pressure surface on {ring.name}")
+        for edge in mesh.edges:
+            a, b = (mesh.vertices[i].co for i in edge.vertices)
+            angle = a.xy.angle(b.xy)
+            if min(angle, abs(angle - math.tau/40)) > .001 or abs(a.z-b.z) > .32:
+                raise ValueError(f"Broken pressure section on {ring.name}")
+
+
 def check_study_gear(parts):
     """Surface intersections in the saved pose, including the far side of the battery."""
     from mathutils.bvhtree import BVHTree
@@ -1473,6 +1515,7 @@ def inspect_leviathan_study(filename, stages):
     ship.check_hoists()
     check_study_stern(scene, parts)
     check_study_gear(parts)
+    check_study_valley(scene)
     check_framing(scene, parts, False)
     check_gold(parts, False, joints_per_bore=6)
     if stages == 3:
