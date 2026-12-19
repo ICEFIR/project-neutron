@@ -48,7 +48,7 @@ Two tentative brass targets remain open. The small S14 rim uses darker cast bron
 | S17 | Blackened iron and spruce shelf | Tentative | The lowest course retreats under a narrow brown reveal. Check with the key removed. |
 | S18 | Spruce blade with iron straps | Likely | Upright grain crosses dark horizontal braces. Avoid stretching a single board. |
 | S19 | Ribbed iron and andesite | Tentative | Alternating dark sleeves are clearer than the hidden attachment. Compare with a nozzle. |
-| S20 | Iron drum, brass strap and blue-grey enamel | Tentative | A pale return stays muted below a gold line. Compare passive enamel with tinted glass. The amber end may be a lens. |
+| S20 | Iron drum, brass strap and blue-grey enamel | Tentative | A pale return stays muted below a gold line. Compare passive enamel with tinted glass. The amber end may be a lens. A separate weakly emissive diffuser interprets the pale underside, which could also be reflected light. |
 | S21 | Oak catwalk and brass rails | Likely | Thin lit uprights and darker floor slats span a gap behind the gun. |
 | S22 | Copper header with brass clips | Likely | Pink raised pipe catches one continuous highlight interrupted by unions. |
 | S23 | Brass-edged iron ports | Likely | Repeat the nearby S15 rim on the forward bank. Check that distance softens the contrast. |
@@ -67,7 +67,7 @@ Two tentative brass targets remain open. The small S14 rim uses darker cast bron
 | S31 | Iron outrigger with andesite cap | Tentative | A grey straight member crosses a bronze housing. Check behind the propeller. |
 | S32 | Iron collars with andesite ridges | Likely | Pale narrow facets recur around the dark bearing. Separate the collars in shadow. |
 | S33 | Weathered copper plate | Likely | Red-brown hatches have dark corners and bright rivets. Compare their brown shade to the red header pipe. |
-| S34 | Minecraft gold facing | Tentative | Three yellow flats over copper look nearer the breech than the ochre gear. Bright brass under stronger light remains plausible. |
+| S34 | Minecraft gold facing | Tentative | Three yellow flats over copper look nearer the breech than the ochre gear. Compare the dark cut end, muted tread and striped risers separately. Bright brass under stronger light remains plausible. |
 | S35 | Gold facing and iron key | Likely | The square dark recess is framed in yellow. Test its visibility at delivery size. |
 | S36 | Dark iron hub and iron paddles | Tentative | Pale edges follow the grey flats to the stepped tips. Andesite may also explain the grey. Copper at the hub may be reflected light. |
 | S37 | Iron paddles with bronze key | Tentative | The far blade repeats the near blade's stepped silhouette. Check for stronger haze. |

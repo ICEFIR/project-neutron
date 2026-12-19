@@ -83,4 +83,8 @@ In Skybattle the grey trail near (845,650) initially looked like part of the pin
 
 Check smoke separation at several heights along the turn. If the centerlines separate but the puffs merge, compare the projected widths and the apparent age of each trail before bending the path again. A similar silhouette can hide a missing object.
 
+Compare the top, axial cut, raised lip and recessed face of a stepped fitting independently. Sample away from seams and record each patch size. A single correct gold pixel can hide a bright cut face or a dark riser. Test the material on each visible plane with a camera ray before changing the lighting.
+
+Inspect distant targets from a second angle at fixed scale, lighting and contact. Check hull continuity below the bridge, weapon spacing and spill onto armor. Keep the original camera for silhouette checks. Trace bright gaps before filling them. They may be sky, machinery or glare.
+
 Check [surface visibility and moving parts](visibility.md) before revising plates, gears, rotors or projectile casings.

@@ -480,6 +480,23 @@ def quarterdeck(ship):
         ship.box("Case seam", (-15.02+dx, -2.605, 3.93), (.068, .053, .63), "rim copper")
 
 
+def finish_saddle(mesh, mats, *, border=False):
+    """Index the shared YZ extrusion once, keeping the axial cuts dark."""
+    if len(mesh.materials) > 1:
+        return
+    mesh.materials.append(mats["cut gold"])
+    if not border:
+        for finish in ("tread gold", "fluted gold", "upper gold"):
+            mesh.materials.append(mats[finish])
+    for face in mesh.polygons:
+        if abs(face.normal.x) > .99:
+            face.material_index = 1
+        elif not border and abs(face.normal.z) > .99:
+            face.material_index = 2
+        elif not border and abs(face.center.z) > .5:
+            face.material_index = 4 if abs(face.center.z) > .75 else 3
+
+
 def build_chase_battery(ship):
     """Keep the paired tubes under one stepped hood per station."""
     stations = ((7.16, 1, 4.29), (12.68, .87, 3.29), (18, .5, 3.12), (22.2, .31, 3.09))
@@ -615,7 +632,13 @@ def build_skyship(ship):
                 ship.box("Drum edging", (x, drum_y + side*.846, drum_z + z),
                          (width, .125, .107), "bronze")
         ship.box("Drum return", (-8.17, drum_y+side*.813, drum_z-.1), (.89, .107, .63), "bearing steel")
-        ship.box("Trim telltale", (-7.87, drum_y + side*.44, drum_z - .75), (.19, .24, .25), "ember")
+        ship.box("Trim telltale", (-8.01, drum_y + side*.44, drum_z - .8), (.17, .21, .19), "ember")
+        # The short, pale return under the first bay is shaded by the iron casing.
+        ship.box("Trim diffuser", (-6.585, drum_y + side*.49, drum_z-.8),
+                 (1.59, .28, .233), "trim light")
+        for x in (-7.08, -6.55, -6.02):
+            ship.box("Diffuser rib", (x, drum_y + side*.49, drum_z-.82),
+                     (.074, .309, .26), "brass")
         # Neighboring centers are the sum of pitch radii apart. Offset the idler
         # by half a tooth so it meets the gaps on both neighboring wheels.
         for x, teeth, phase in ((-3, 20, 0), (.6, 16, math.pi / 16), (3.2, 10, 0)):
@@ -642,7 +665,8 @@ def build_skyship(ship):
         # shoulders wide enough to see the two risers beside the top flat.
         pod.axle("Turbine", 0, y, 0, 1.62, 5.6, "pod copper", outline=BREECH)
         center = -.38
-        pod.axle("Saddle", center, y, 0, 2.03, 2.32, "drive gold", outline=SADDLE)
+        saddle = pod.axle("Saddle", center, y, 0, 2.03, 2.32, "drive gold", outline=SADDLE)
+        finish_saddle(saddle.data, ship.mats)
         # A four-piece bezel leaves the square key below the gold rim.
         pod.box("Engine plate", (center, y + side*2.08, .2), (1.16, .16, 1.24), "bronze")
         for sign in (-1, 1):
@@ -656,7 +680,8 @@ def build_skyship(ship):
             pod.box("Plate border", (center+sign*.582, y+side*2.152, .2), (.061, .064, 1.26), "brass")
             pod.box("Plate sill", (center, y+side*2.152, .2+sign*.615), (1.12, .064, .064), "brass")
         for lip in (-1.45, .69):
-            pod.axle("Saddle edge", lip, y, 0, 2.055, .09, "drive highlight", outline=SADDLE)
+            border = pod.axle("Saddle edge", lip, y, 0, 2.055, .09, "drive highlight", outline=SADDLE)
+            finish_saddle(border.data, ship.mats, border=True)
         # Broken dark tool marks along the crown of the folded strap.
         for step in range(4):
             pod.box("Saddle nick", (center - .17 + step*.08, y + .19 - step*.13, 2.034),
@@ -1497,6 +1522,30 @@ def wake_cluster(position, width, variant, mats):
     return obj
 
 
+def color_lower_wake(cluster, mats, flight, sample, age):
+    """Color shared ash by instance so crossing turns retain separate silhouettes."""
+    launch = flight in (8, 11, 12, 14) and age < 15
+    rose = (flight == 11 and 49 <= sample <= 77) or (flight == 12 and 16 <= sample <= 47)
+    amber = flight == 11 and 28 <= sample < 49
+    pale = flight in (8, 10, 13, 14, 16) and sample < 44
+    if not (launch or rose or amber or pale):
+        return
+    for slot in cluster.material_slots:
+        sunny = slot.material == mats["ash"]
+        if launch and age < 6:
+            finish = "flare" if flight == 14 else "pink"
+        elif launch or rose or amber:
+            if not sunny and sample % 5 == 0:
+                continue
+            finish = "honey ash" if amber or flight == 14 else "rose ash"
+        elif not sunny and sample % 4:
+            finish = "silver"
+        else:
+            continue
+        slot.link = "OBJECT"
+        slot.material = mats[finish]
+
+
 def salvo_round(position, tail, mats, incoming, ember):
     """Anchor the exposed nose face at the path sample, with local +Z pointing aft."""
     root = group("Salvo round", location=position)
@@ -1858,6 +1907,7 @@ def sky_fire(gun, mats):
                 end -= 1.85 * axis * (end-x).dot(axis)
             art.add_beam_cylinder("Arc spark", x, end, .043, mats["plasma"], vertices=5, taper_end=.005)
     art.add_point_light("Strike corona", target-Vector((1, .3, 0)), 13200, (.001, .95, 1), 1.7)
+    art.add_point_light("Bow ion spill", target+Vector((-.8, -4.2, 1)), 3200, (.018, .74, 1), 2.4)
     art.add_point_light("Plasma bounce", muzzle, 12900, (.12, .78, 1), 2)
     # Stagger the salvo. Only missiles that reach the dome produce a ripple.
     ripple = art.solid_material("Ripple blue", (.004, .12, .28, 1),
@@ -1964,6 +2014,10 @@ def sky_fire(gun, mats):
                 if i < 8:
                     # The painted return catches light almost to the launcher.
                     spread = .11 + spread*.78
+                elif i == 13 and j < 52:
+                    spread *= .55
+                elif i not in (9, 15):
+                    spread = .06 + .9*spread
                 spread *= density
                 cluster = wake_cluster(pos + jitter, spread * wake_scale, (i+j) % 6, mats)
                 cluster.parent = path
@@ -1979,6 +2033,8 @@ def sky_fire(gun, mats):
                             finish = "rose" if tint == "pink" else "apricot"
                         slot.link = "OBJECT"
                         slot.material = mats[finish]
+                else:
+                    color_lower_wake(cluster, mats, i, j, age)
                 if i < 8 and age < 6:
                     for _ in range(4):
                         offset = Vector([dust.uniform(-.27, .27) for _ in range(3)])
@@ -2390,7 +2446,7 @@ def honey_glass(root):
     return mat
 
 
-def painted_plate(name, color, *, trim=False, diagonal=False, wear=0, emission_strength=0):
+def painted_plate(name, color, *, trim=False, diagonal=False, fluted=False, wear=0, emission_strength=0):
     """Flat 16-pixel faces with a broken highlight and a few clustered wear marks."""
     rng = random.Random(name)
     shades = [[rng.choice((.86, .92, .96, 1, 1.05)) for _ in range(16)] for _ in range(16)]
@@ -2413,6 +2469,9 @@ def painted_plate(name, color, *, trim=False, diagonal=False, wear=0, emission_s
                 shade *= .77 if y == 2 else 1.16
             elif not trim and x in (2, 13) and y in (2, 13):
                 shade = .52
+            if fluted:
+                # Repeated narrow grooves cross both risers at the same shaft stations.
+                shade *= (.835, .98, 1.07, 1.01)[x % 4]
             if wear:
                 # Broken horizontal tooling marks across the steps and scattered pits.
                 patina = rng.choice((.71, .85, .93, .97, 1.02, 1.12, 1.19))
@@ -2474,9 +2533,51 @@ def sky_clouds(mats):
         obj.scale.z = .64 if height == 24.5 else 1.28
 
 
+def solar_rays(world, halo, sunset):
+    """Add a compact bright center and angular variation to the world background."""
+    # Sample along radial lines from the solar direction in world space.
+    dot = next(n for n in world.nodes if n.bl_idname == "ShaderNodeVectorMath" and n.operation == "DOT_PRODUCT")
+    tangent = world.nodes.new("ShaderNodeVectorMath")
+    tangent.operation = "CROSS_PRODUCT"
+    world.links.new(dot.inputs[0].links[0].from_socket, tangent.inputs[0])
+    tangent.inputs[1].default_value = dot.inputs[1].default_value
+    unit = world.nodes.new("ShaderNodeVectorMath")
+    unit.operation = "NORMALIZE"
+    world.links.new(tangent.outputs[0], unit.inputs[0])
+    streak = world.nodes.new("ShaderNodeTexNoise")
+    streak.inputs["Scale"].default_value = 14
+    streak.inputs["Detail"].default_value = 1
+    world.links.new(unit.outputs[0], streak.inputs["Vector"])
+    light = world.nodes.new("ShaderNodeMapRange")
+    light.inputs["From Min"].default_value = .31
+    light.inputs["From Max"].default_value = .69
+    light.inputs["To Min"].default_value = .58
+    world.links.new(streak.outputs["Fac"], light.inputs["Value"])
+    shafts = world.nodes.new("ShaderNodeMath")
+    shafts.operation = "MULTIPLY"
+    world.links.new(halo.outputs[0], shafts.inputs[0])
+    world.links.new(light.outputs[0], shafts.inputs[1])
+    world.links.new(shafts.outputs[0], sunset.inputs["Factor"])
+    # A compact disc in the same world direction as the broad orange aureole.
+    # Use the unclipped directional cosine to keep daylight off the dark fleet.
+    cosine = dot.outputs["Value"]
+    core = world.nodes.new("ShaderNodeMapRange")
+    core.interpolation_type = "SMOOTHERSTEP"
+    core.inputs["From Min"].default_value = .9987
+    core.inputs["From Max"].default_value = .99999
+    world.links.new(cosine, core.inputs["Value"])
+    disc = world.nodes.new("ShaderNodeMix")
+    disc.data_type = "RGBA"
+    disc.blend_type = "ADD"
+    disc.inputs["B"].default_value = (14, 10.4, .01, 1)
+    world.links.new(core.outputs["Result"], disc.inputs["Factor"])
+    world.links.new(sunset.outputs["Result"], disc.inputs["A"])
+    return disc.outputs["Result"]
+
+
 def render_ship(shot, args, output_dir):
     sky = shot == "skybattle"
-    sun = (1, .102, -.041) if sky else (1, .53, .039)
+    sun = (1, .089, -.005) if sky else (1, .53, .039)
     mats = art.prepare_cinematic_scene(args.samples, args.width, args.height, sun_direction=sun, sunset=True)
     scene = bpy.context.scene
     scene.view_settings.look = "AgX - Medium High Contrast"
@@ -2503,7 +2604,7 @@ def render_ship(shot, args, output_dir):
         world = scene.world.node_tree
         # Keep the solar core compact so the distant fleet reads against amber sky.
         halo = next(n for n in world.nodes if n.type == "MATH" and n.operation == "POWER")
-        halo.inputs[1].default_value = 8
+        halo.inputs[1].default_value = 3.6
         # Place the gold band behind the target fleet and cool the sky at frame left.
         for node in world.nodes:
             if node.type == "MAP_RANGE" and node.inputs["Value"].links[0].from_socket.name == "X":
@@ -2518,7 +2619,7 @@ def render_ship(shot, args, output_dir):
                 stop.color = (*color, 1)
         gradient.outputs["Result"].links[0].to_node.inputs["Factor"].default_value = .46
         sunset = next(n for n in world.nodes if n.type == "MIX" and n.blend_type == "ADD")
-        sunset.inputs["B"].default_value = (8.8, 4.3, .001, 1)
+        sunset.inputs["B"].default_value = (6.7, 3.62, .001, 1)
         mats["cloud_low"] = art.solid_material("Cloud shelf", (.32, .19, .14, 1), roughness=.95,
                                                emission=(.23, .115, .095), emission_strength=.43)
         # Cool the high sky above the amber horizon, including the gaps in the banks.
@@ -2532,7 +2633,7 @@ def render_ship(shot, args, output_dir):
         upper.data_type = "RGBA"
         upper.inputs["B"].default_value = (.083, .095, .16, 1)
         background = next(node for node in world.nodes if node.bl_idname == "ShaderNodeBackground")
-        world.links.new(sunset.outputs["Result"], upper.inputs["A"])
+        world.links.new(solar_rays(world, halo, sunset), upper.inputs["A"])
         world.links.new(altitude.outputs["Result"], upper.inputs["Factor"])
         world.links.new(upper.outputs["Result"], background.inputs["Color"])
         cloud = next(node for node in world.nodes if node.type == "TEX_NOISE")
@@ -2601,10 +2702,10 @@ def render_ship(shot, args, output_dir):
             grade = tree.nodes.new("ShaderNodeMapRange")
             grade.label = "Sunset saturation"
             grade.clamp = True
-            grade.inputs["From Min"].default_value = 1.4
+            grade.inputs["From Min"].default_value = 1.1
             grade.inputs["From Max"].default_value = 5
             grade.inputs["To Min"].default_value = .947
-            grade.inputs["To Max"].default_value = 1.095
+            grade.inputs["To Max"].default_value = 1.29
             tree.links.new(warmth.outputs[0], grade.inputs["Value"])
             tree.links.new(grade.outputs[0], saturation.inputs["Saturation"])
         else:
@@ -2637,6 +2738,10 @@ def render_ship(shot, args, output_dir):
                                            emission=(1, .06, .44), emission_strength=.43)
         mats["apricot"] = art.solid_material("Cooling orange", (.84, .37, .12, .68), roughness=.9,
                                               emission=(1, .3, .035), emission_strength=.88)
+        mats["rose ash"] = art.solid_material("Rose ash", (.69, .27, .39, .47), roughness=.94,
+                                               emission=(.93, .12, .39), emission_strength=.43)
+        mats["honey ash"] = art.solid_material("Amber ash", (.66, .38, .24, .49), roughness=.94,
+                                                emission=(.9, .36, .14), emission_strength=.32)
         mats["ash"] = art.solid_material("Sunlit ash", (.72, .64, .58, .42), roughness=.97)
         # The coolant block has copper corners. A continuous inset needs its own tile.
         guide = []
@@ -2669,6 +2774,11 @@ def render_ship(shot, args, output_dir):
         mats["ember"] = painted_plate("Amber indicator", (.953, .485, .147), emission_strength=.68)
         mats["enamel"] = painted_plate("Blue grey enamel", (.403, .454, .44), trim=True)
         mats["drive gold"] = painted_plate("Drive gold", (.648, .458, .036), trim=True, wear=.4)
+        mats["cut gold"] = painted_plate("Saddle cut edge", (.273, .183, .109), trim=True)
+        mats["tread gold"] = painted_plate("Saddle tread", (.563, .392, .04), trim=True, wear=.29)
+        mats["fluted gold"] = painted_plate("Fluted drive gold", (.935, .694, .165), fluted=True)
+        mats["upper gold"] = painted_plate("Upper drive gold", (.675, .494, .044), fluted=True)
+        mats["trim light"] = painted_plate("Trim diffuser", (.466, .53, .428), emission_strength=.97)
         mats["pod copper"] = painted_plate("Weathered drive copper", (.442, .263, .174), trim=True)
         mats["bearing steel"] = painted_plate("Bearing steel", (.423, .397, .383), trim=True)
         mats["edge steel"] = painted_plate("Polished steel", (.533, .493, .455), trim=True)
@@ -2696,6 +2806,9 @@ def render_ship(shot, args, output_dir):
         gun = build_skyship(ship)
         apply_block_finish(ship.root)
         sky_fire(gun, mats)
+        # Reverse angle on the full-length target. Keep Sky Duel active for the banner.
+        art.make_camera("Battleship Strike", BATTLESHIP_BOW + Vector((-17, -27.3, 5.2)),
+                        BATTLESHIP_BOW + Vector((15, 2.7, .2)), 32)
         art.make_camera("Sky Duel", Vector((-36, -43, 18)), Vector((17.8, 0, 4.25)), 27.25)
     else:
         mats["iron"] = painted_plate("Citadel iron", (.221, .205, .225))

@@ -64,9 +64,16 @@ Both scenes use original 16×16 textures on a culled valley mesh. A close camera
 
 **Drive at 10×.** On the 1344 grid the aft and forward hubs land at (464,617) and (639,545) against (465,620) and (644,547). The large wheel centers at (481,530). S30 uses a tooth because its old sightline hit the hull. The S35 iron face sits 0.12 blocks inside the gold rails. The central stud stands 0.05 above the iron. The old dark plug projected 0.095 beyond its frame despite appearing recessed.
 
-**Small mechanisms at 10×.** In `90c06d5` the separate carriages overlapped in projection. The new S26 marker hits hood iron on 75 of 81 rays. Check the yellow straps independently at (570,398) and (575,395). The old S27 point at (649,398) now sees the hull. Follow the tube to (643,391). At S20 the enamel sits below the brass strip with a bronze lip. The 8 × 8 median moved from 96/100/90 to 78/79/71 against 64/53/37. Recheck the bottom reflection and the shadow under the hull.
+**Small mechanisms at 10×.** In `90c06d5` the separate carriages overlapped in projection. The new S26 marker hits hood iron on 75 of 81 rays. Check the yellow straps independently at (570,398) and (575,395). The old S27 point at (649,398) now sees the hull. Follow the tube to (643,391). At S20 the enamel sits below the brass strip with a bronze lip. The 8 × 8 median moved from 96/100/90 to 78/80/72 against 64/53/37. Recheck the bottom reflection and the shadow under the hull.
 
-At S35 widening the opening increased iron coverage from 35 to 48 rays out of 81. The patch median moved from 165/109/47 to 92/65/49 against 74/47/25. The center was already dark. The old rails occupied too much of the patch. Compare the adjacent S34 saddle separately. Its 160/101/33 remains darker than the painted 202/144/77.
+In `847864b` widening the S35 opening increased iron coverage from 35 to 48 rays out of 81. The patch median moved from 165/109/47 to 92/65/49 against 74/47/25. The center was already dark. The old rails occupied too much of the patch. Compare the adjacent S34 saddle separately. The cut face was too bright while the lower step was too dark. Four finishes now share one stepped mesh. Compare the native RGB medians below using square patches centered on the listed grid coordinates. The key remains lighter than painted at 93/65/49.
+
+| Drive plane | Center | Side in grid pixels | Painting | 847864b | Latest |
+|---|---|---|---|---|---|
+| Tread | 558,535 | 8 | 191/139/74 | 200/147/87 | 191/135/73 |
+| Axial cut | 548,551 | 6 | 86/58/46 | 196/134/67 | 85/57/40 |
+| Upper riser | 578,548 | 6 | 202/149/72 | 201/138/75 | 205/145/77 |
+| Lower riser | 587,563 | 8 | 202/144/77 | 160/101/33 | 205/147/83 |
 
 **Counting S37.** The four visible tips near (620,480), (676,507), (690,564) and (650,616) cover only part of a circle. Fit consecutive tips in that order through the saved perspective camera. Allow the shaft position and pitch, forward station, phase and radius to vary together while keeping both hubs and the plug near their painted positions. Trials of four through eight blades gave about 26, 10, 6, 8 and 12 pixels RMS tip error respectively. Six is the working interpretation. The upper inboard paddle remains more exposed than in the painting. Check the hidden side before relying on this count for animation.
 
@@ -102,15 +109,15 @@ The old snow, rock and foliage had similar average color to the reference in a b
 
 The first haze test flattened the river. A separate volume now starts behind the deck and grades from cool light on the left into amber on the right. Compare the per-channel image medians over fixed rectangles in the 1344 × 756 grid. The bounds include multiple surfaces. These measurements check broad color relationships and include the effect of moving the ridges.
 
-A global saturation trial pushed the blue median of the distant ridge down to 26 against 98 in the painting. The final compositor measures red minus blue after bloom and increases saturation only in bright warm regions. The haze thins toward the ground. The field has less central opacity to avoid washing out the gold. The lighting comparison below covers `ae08d70` through `022e192`, before the closure study. The distant ridge and valley floor moved closer to their painted values. The changed trails cross the snowy ridge and raise the median blue there. The solar halo also remains paler than painted.
+A global saturation trial pushed the blue median of the distant ridge down to 26 against 98 in the painting. The final compositor measures red minus blue after bloom and increases saturation only in bright warm regions. The haze thins toward the ground. The field has less central opacity to avoid washing out the gold. The lighting comparison below covers `ae08d70` through `022e192`, before the closure study. The distant ridge and valley floor moved closer to their painted values. The changed trails cross the snowy ridge and raise the median blue there. The new sky varies brightness by angle around the sun. Its rays are a background effect. From (1330,166) to (1344,197) the solar core moved from 255/233/199 in `847864b` to 255/251/225 against 255/250/214. The haze beside the fleet still looks pale.
 
 | Region | Bounds | Painting | ae08d70 | 022e192 | Latest |
 |---|---|---|---|---|---|
-| Solar halo | 1240,125 to 1323,173 | 251/224/166 | 250/220/175 | 250/223/182 | 249/219/172 |
-| Distant ridge | 918,384 to 998,421 | 193/137/98 | 173/128/86 | 177/133/94 | 185/142/106 |
-| Island | 916,441 to 1007,501 | 113/83/57 | 113/91/45 | 118/92/50 | 105/84/53 |
-| Snow and trees | 1170,464 to 1328,532 | 135/106/78 | 141/108/67 | 144/115/93 | 139/104/78 |
-| Valley floor | 400,665 to 600,739 | 79/73/66 | 74/66/53 | 73/73/62 | 85/80/72 |
+| Solar halo | 1240,125 to 1323,173 | 251/224/166 | 250/220/175 | 250/223/182 | 253/219/178 |
+| Distant ridge | 918,384 to 998,421 | 193/137/98 | 173/128/86 | 177/133/94 | 187/145/111 |
+| Island | 916,441 to 1007,501 | 113/83/57 | 113/91/45 | 118/92/50 | 105/85/55 |
+| Snow and trees | 1170,464 to 1328,532 | 135/106/78 | 141/108/67 | 144/115/93 | 140/105/81 |
+| Valley floor | 400,665 to 600,739 | 79/73/66 | 74/66/53 | 73/73/62 | 86/81/73 |
 
 ### Field and missile paths
 
@@ -128,7 +135,9 @@ At 10× trace the orange wake above the pink strike across the lower rim. It end
 
 At S58 the nose already sat near (896,345), yet the pale jacket almost vanished. Refit the cubic tangent against the projected tail as well. The jacket now extends about 16.5 pixels right and 4.9 up from the cap. A trial exposed a pink fleck through the side because sample spacing varies by path. Anchor the jet to the jacket end at 1.30 blocks. Skip hot trail centers within 1.74 blocks of the nose and interpolated hot flecks within 1.65. These are visual clearances in a single frame.
 
-**Battleship at 10×.** The target spans (1062,118) to (1191,224) against roughly (1065,120) to (1196,220) on the painting. The smaller destroyer starts at x = 1206. These are projected mesh bounds before glare. In `487107c` a miniature escort fit the outline yet had daylight under its bridge. Compare RGB medians from (1155,174) to (1166,180), excluding the upper bounds. The painting shows 178/130/89 against nearby sky at 232/189/140. The old opening measured 235/206/168. The new orientation places a brighter engine band here at 190/152/122, up from 168/120/78. Compare the fan from (1176,161) to (1185,188). Its median moved from 197/148/107 to 178/133/89 against 171/123/84. The deck from (1122,150) to (1146,161) reads 142/105/70 against 144/108/84. The sky from (1163,144) to (1176,157) remains pale at 243/211/171.
+**Strike camera.** In [the saved scene](../../studio/skybattle.blend), switch from `Sky Duel` to `Battleship Strike` for a 32 mm view along the armor belt. The same enemy fills 69% of the width measured across projected part bounds. Look for the two forward gunhouses stepping up to the bridge and cyan spill across the bow. Return to `Sky Duel` to compare S60. The angle of approach compresses the visible length in the banner.
+
+**Battleship at 10×.** The target spans (1062,118) to (1191,224) against roughly (1065,120) to (1196,220) on the painting. The smaller destroyer starts at x = 1206. These are projected mesh bounds before glare. In `487107c` a miniature escort fit the outline yet had daylight under its bridge. Compare RGB medians from (1155,174) to (1166,180), excluding the upper bounds. The painting shows 178/130/89 against nearby sky at 232/189/140. The old opening measured 235/206/168. Before the sunset revision the new orientation placed a brighter engine band here at 190/152/122, up from 168/120/78. Compare the fan from (1176,161) to (1185,188). Its median moved from 197/148/107 to 178/133/89 against 171/123/84. The deck from (1122,150) to (1146,161) reads 142/105/70 against 144/108/84. The sky from (1163,144) to (1176,157) remains pale at 243/211/171.
 
 **Construction.** The battleship presents its bow to the accelerator. At unit scale its armored hull is 60 × 11 × 6 blocks before fittings. The foreground citadel is 48 × 9 × 7. Inspect the broadside to see two forward twin mounts at different heights, one aft pair, four conning decks, four stacks and twin outboard drives. These are design choices for a full-size opponent. The painting hides the far side. All six gun centerlines clear in the saved pose and both rotor planes have 0.60 blocks of axial clearance to fixed fittings excluding shafts. The two swept discs clear one another by 0.59 blocks. A longer boss failed the axial test. Shortening its inboard end retains the stepped collar. The old center hit projected eight pixels right and six below S60. Aiming one block across the plate and 0.7 up puts the physical endpoint at (1084,179). The pulse ring sits 3.6 blocks back along the beam. A seeded pattern breaks its outline into arcs. Bright fragments reach above the bow, though the painting has more streaks. Launch offsets stay relative to the bow when the gun moves. Damage is staged for this frame.
 
@@ -186,7 +195,7 @@ At S58 the nose already sat near (896,345), yet the pale jacket almost vanished.
 | S31 | Outrigger | 509,542 | 505,535 | Close | The dark capped beam runs from the large hub into the gearbox behind the copper shell. Its face looks heavier than the painting. | The box locates a right-angle transfer. A cutaway would require internal gearing. |
 | S32 | Bearing stack | 518,589 | 518,589 | Close | Dark and grey stepped collars narrow to the aft shaft. The dark blade roots interrupt the last rim. | Keep the shaft separate from the fixed outer rims. |
 | S33 | Copper casing | 552,577 | 555,577 | Close | Brown copper surrounds the raised hatch, dark lock and pale rivets. The inset panel on top is an inferred vent. | Preserve the visible gap between each lock and the rotating hub. |
-| S34 | Gold-faced saddle | 587,563 | 587,563 | Close | Three gold levels have narrow raised lips. The square plate surrounds a recessed opening. Wear on the painted crown is more irregular. | Keep the straps on the casing and preserve access to the plug. |
+| S34 | Gold-faced saddle | 587,563 | 587,563 | Close | Three gold levels have narrow raised lips, fluted returns and a dark cut face. The square plate surrounds a recessed opening. Wear on the painted crown is more irregular. | Keep the straps on the casing and preserve access to the plug. |
 | S35 | Square access plug | 593,582 | 593,582 | Close | The wider dark square sits inside four narrow gold rails. A brass line frames the plate. A small bronze stud marks the key. | Check outward withdrawal with the rotors stopped. |
 | S36 | Aft propeller | 465,620 | 465,620 | Close | Four broad dark iron paddles have narrow roots and two setbacks at the tips. The painted sides show finer steps. | The full blade disc clears the gear bank. Verify pitch before assigning thrust. |
 | S37 | Forward propeller | 644,547 | 642,538 | Close | Six paddles fit the exposed arc. The casing conceals most of two blades. The upper return still peeks above the bearing. The marker follows the exposed boss because the bearing hides its center. | Maintain the common shaft line and the independent forward disc clearance. |
@@ -221,7 +230,7 @@ At S58 the nose already sat near (896,345), yet the pale jacket almost vanished.
 | S56 | Impact rings | 721,630 | 721,631 | Close | A blue outer ring and brighter inner loop surround the amber strike. The pink wake curls below a separate ivory round. The painted center blends more softly into the trail. | Keep the four hot contacts on the sphere and avoid duplicating the incoming bodies. |
 | S57 | Residual ripple | 807,524 | 807,524 | Close | Two stepped loops surround pale flecks below the hot strike. The painted echo has more irregular gaps. | Use this as a cooling phase, with lower intensity and a separate lifetime. |
 | S58 | Incoming round | 899,345 | 899,345 | Close | An ivory jacket and dark octagonal nose now separate from the pale exhaust. A dark seeker sits inside the tapered iron rim. The copper fins and pale side are visible. A 16 × 16 tile breaks up the pale side. The painted wake is broader. | Keep the tail tangent to the curved path and the incoming head outside the shell. |
-| S59 | Exhaust and wake | 1042,438 | 1053,435 | Close | An orange motor fades into grey clumps below a pink trail. The outer turns separate over the mountains. The lowest wake spreads more widely than painted and catches more light over the ridge. | Break up the exhaust spacing by age and vary smoke opacity in a moving shot. |
+| S59 | Exhaust and wake | 1042,438 | 1053,435 | Close | Amber and rose ash distinguish overlapping motors before fading to grey. The paths are unchanged. The outer turns separate over the mountains. The lowest wake spreads more widely than painted and catches more light over the ridge. | Break up the exhaust spacing by age and vary smoke opacity in a moving shot. |
 | S60 | Target impact | 1084,179 | 1084,179 | Close | A white core hits the forward armor. One stepped ring surrounds the white center. The spray rises through a broken upper arc. The armored bow overlaps the stepped bridge. The near drive separates from the next bow. Its stepped paddles remain slightly pale and the cap is foreshortened. | Check the target surface at every frame before tying the strike to a moving vessel. |
 
 ## Leviathan
@@ -357,6 +366,6 @@ The previous trial used the origins of `Muzzle frame` and `Glazing bar.025`. Mov
 The viewer checks these SHA-256 digests before pairing crops. Reinspect changed images before replacing their digests.
 
 - `banner-skybattle.jpg` `41f1af29d37059a67d5eafbfb3ea273475de42b22940e94683fca8963b25f69a`
-- `render-blender-skybattle.png` `8869db6de69daa4dfee2b660027671da942120c3371c0f7e373bc9ac658efc36`
+- `render-blender-skybattle.png` `cd7f5f25593ff6131737689a4c27ddf3b0d06b8c2e2ff0973282fb3f1864b14d`
 - `concept-super-cannon.jpg` `6aa930ca0fe680e1d2c9ba2c488a8da56ccddfe5f5a63370b4b775900f7c8e1e`
 - `render-blender-super-cannon.png` `ddf9f1aaf1bbe433ea3c4f84e983a6be57f61c374ba5375e5adb60f8df3046cc`

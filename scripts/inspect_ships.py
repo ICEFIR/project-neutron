@@ -496,6 +496,13 @@ def surface_table(scene, parts, prefix):
             if actual != expected_object:
                 raise ValueError(f"Expected {expected_object} at {(x, y)}, found {actual}")
         print("S20, S26–27 and S35 fittings visible")
+        # The dark axial end and lighter terraces share one mesh.
+        for x, y, finish in ((558, 535, "Saddle tread"), (548, 551, "Saddle cut edge"),
+                             (578, 548, "Upper drive gold"), (387, 653, "Trim diffuser"),
+                             (399, 649, "Trim diffuser")):
+            obj, material = sample(x, y)
+            if material != finish:
+                raise ValueError(f"At {(x, y)} hit {obj} ({material}), expected {finish}")
         # S45. A single marker cannot distinguish a clamp from its adjacent opening.
         crown = ((386, 335, "Oxidized clamp iron"), (397, 330, "Sea glass"),
                  (407, 330, "Oxidized clamp iron"), (416, 325, "Amber glass"),
@@ -520,7 +527,7 @@ def surface_table(scene, parts, prefix):
            '<th>Assigned material</th><th>Materials across up to 81 rays</th><th>Rendered RGB by material</th></tr></thead><tbody>')
     # Thin features can be outnumbered by adjacent materials across the patch.
     expected = {"S20": "Blue grey enamel", "S29": "Gear brass", "S30": "Gear brass",
-                "S33": "Weathered drive copper", "S34": "Drive gold",
+                "S33": "Weathered drive copper", "S34": "Fluted drive gold",
                 "S35": "Blackened hull iron", "S37": "Blackened hull iron", "S44": "Breech gold",
                 "S46": "Cyan conductor", "S47": "Collar gold",
                 "S48": "Winding copper", "S49": "Cyan conductor",
@@ -709,6 +716,14 @@ def check_sky_fleet(scene):
         print(f"{root.name} projects to {box} against {bounds}")
         if any(abs(a-b) > 9 for a, b in zip(box, bounds)):
             raise ValueError(f"Recheck the silhouette of {root.name}")
+    strike_cam = scene.objects["Battleship Strike"]
+    corners = [world_to_camera_view(scene, strike_cam, part.matrix_world @ Vector(corner))
+               for part in battleship.children_recursive if part.type == "MESH" and not part.hide_render
+               for corner in part.bound_box]
+    span = max(p.x for p in corners) - min(p.x for p in corners)
+    print(f"Battleship Strike covers {span:.1%} of the frame width")
+    if span < .5 or any(p.z <= 0 or not (0 < p.x < 1 and 0 < p.y < 1) for p in corners):
+        raise ValueError("Frame the entire battleship at half width or larger in Battleship Strike")
     print("S60 strike on armor, six clear barrels")
 
 
