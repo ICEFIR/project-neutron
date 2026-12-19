@@ -11,6 +11,8 @@ Compare the [numbered anatomy, construction and proposed roles](ship-anatomy.md)
 
 [Skybattle](#skybattle) · [Leviathan](#leviathan) · [Mechanical findings](#mechanical-findings) · [Image identity](#image-identity)
 
+See [operating cycles and failure checks](ship-operations.md) for the proposed behavior of every numbered part.
+
 ## Reading the findings
 
 Each point uses a 1344 × 756 grid from the upper left. Multiply the render coordinates by 10/7 for the 1920 × 1080 PNG. Points locate corresponding regions independently. For a missing feature the right point marks the expected location. For repeated effects it marks an example of the same type. Use context around the point to identify the part.
@@ -58,6 +60,8 @@ Both scenes use original 16×16 textures on a culled valley mesh. A close camera
 | [Beam battleship](../assets/concept/skybattle-15.png) | Heavy derivative. The fifteen-block waist supports a wider cradle. The accelerator gains 32% in diameter, sits 0.92 block higher and loses 6% in axial length to fit inside the shield. Four banks of four vertical missile cells flank the forward guns. | [Battleship](../../studio/studies/skybattle-15.blend) |
 
 The [overhead cutaway](../assets/concept/skybattle-deck.png) hides the accelerator from the camera. The open doors obscure most missile caps from the duel camera. The first inboard arrangement put a launch path through a field winding. Moving the banks outward cleared the center and four edge rays per cell for twenty blocks in the saved firing pose. Traverse, door animation, ammunition feed and playable placement remain untested. The larger weapon deliberately moves the breech pilot to (319, 386), pivot pin to (483, 366) and terminal to (675, 290) on the reference grid.
+
+The Beam discharge collection contains 289 added emissive chips and streaks in each class. The bursts thin along the ray, with a second spray at the target. These are static geometry for the firing pose. Reposition them if the muzzle or target moves.
 
 Render each packed set with its saved Sky Duel camera. The numbered results below and the procedural generator cover the earlier 15-block baseline. The two class files are independent Blender assets. Both retain a squarer stem and darker stern intake than the painting.
 
@@ -509,5 +513,5 @@ The viewer checks these SHA-256 digests before pairing crops. Reinspect changed 
 - `render-blender-skybattle.png` `7d23990a6c4abf3bc979b4aedb852060905f7edf1cd75549a49d0b4fc80f61ee`
 - `concept-super-cannon.jpg` `6aa930ca0fe680e1d2c9ba2c488a8da56ccddfe5f5a63370b4b775900f7c8e1e`
 - `render-blender-super-cannon.png` `27da35b5896fd79728de4cfc9c99721a2396b2c73b3711001fcf49f93eaa22d4`
-- `skybattle-13.png` `aabfc97cfe542f76d21d833222de18daf38ae749d8772137b66a4af5b2a6d503`
-- `skybattle-15.png` `1ff424bb12b6cd7807028a231001adeff1d02e840966814ef2f90c86cacc9073`
+- `skybattle-13.png` `d70a28fe34ba9ab1aacf148c77d2caf35040a945f68986eb35a0742116bc8492`
+- `skybattle-15.png` `f84aa87cef5d3fad97ba131bdfb9492f076df35d57ba2adcf2be1e064d14a7fc`

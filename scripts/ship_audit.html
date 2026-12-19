@@ -21,6 +21,7 @@ aside{border-top:1px solid #3a505d;color:#b7cdd7}aside b{color:#fff}
 @media(max-width:760px){section{grid-template-columns:1fr;gap:0}body{font-size:15px}}
 </style>
 <header><strong>PROJECT NEUTRON &nbsp; / &nbsp; SHIP STUDIES</strong><span id="counter"></span></header>
+<a id="cycles">Read the proposed operating cycle and failure checks</a>
 <section aria-label="Full scenes">
 <article><h2>Original painting</h2><img id="conceptFrame" alt="Complete concept painting"></article>
 <article><h2>Cycles render</h2><img id="renderFrame" alt="Complete Blender render"></article>
@@ -48,6 +49,8 @@ aside{border-top:1px solid #3a505d;color:#b7cdd7}aside b{color:#fff}
 <article><h2>Cycles render &nbsp; <span id="right"></span></h2><canvas width="896" height="504"></canvas><output id="render"></output><p id="observed"></p></article>
 </section>
 <aside><p id="finish"><b>Material choice</b><br><span id="material"></span></p><p><b>Proposed role and construction</b><br><span id="role"></span></p>
+<p><b>Proposed operation and connections</b><br><span id="operation"></span></p>
+<p><b>Gameplay or construction check to run</b><br><span id="test"></span></p>
 <p><b>Check or correction</b><br><span id="check"></span></p>
 <small>Points use a 1344 × 756 grid. For missing features the marker indicates the expected region. Results describe appearance only. Use ← and → to browse.</small></aside>
 <script>
@@ -58,6 +61,7 @@ if (data.variants.length) {
   el('heavy').src = data.variants[1];
   el('classes').hidden = false;
 }
+el('cycles').href = '../../docs/design/ship-operations.md#' + (data.variants.length ? 'skybattle' : 'leviathan');
 const images = {};
 for (const [key, urls] of Object.entries(data.images)) {
   images[key] = urls.map(url => {
@@ -130,6 +134,8 @@ function show() {
     }
   }
   el('title').textContent = row.id+' · '+row.name;
+  el('operation').textContent = row.operation;
+  el('test').textContent = row.test;
   el('finish').hidden = !row.material;
   el('material').textContent = row.material || '';
   el('status').textContent = row.result+'  /  '+row.kind;

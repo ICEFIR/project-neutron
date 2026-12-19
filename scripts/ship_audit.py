@@ -76,6 +76,17 @@ def add_materials(pairs, markdown):
         row["material"] = f"{target} · {confidence}. {evidence}"
 
 
+def add_operations(pairs, markdown):
+    operations = table(markdown, 3, pairs[0]["id"][0])
+    if set(operations) != {row["id"] for row in pairs}:
+        raise ValueError("Expect one operating note per component")
+    for row in pairs:
+        name, operation, test = operations[row["id"]]
+        if name != row["name"]:
+            raise ValueError(f"Operating note names the wrong part at {row['id']}")
+        row.update(operation=operation, test=test)
+
+
 def encode_frame(comparison, name):
     data = (ART / name).read_bytes()
     digest = hashlib.sha256(data).hexdigest()
@@ -105,6 +116,7 @@ def main():
     comparison = (DESIGN / "ship-comparison.md").read_text()
     pairs = validate((DESIGN / "ship-anatomy.md").read_text(), comparison, selected)
     add_materials(pairs, (DESIGN / "ship-materials.md").read_text())
+    add_operations(pairs, (DESIGN / "ship-operations.md").read_text())
     frames = images(comparison, selected)
     variants = []
     if selected == "S":

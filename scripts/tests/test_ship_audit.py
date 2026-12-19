@@ -24,6 +24,19 @@ class ShipAuditTests(unittest.TestCase):
             self.assertEqual([r["id"] for r in rows], [f"{prefix}{n:02d}" for n in range(1, count+1)])
             self.assertEqual(set(audit.images(report, prefix)), {prefix})
 
+    def test_component_operations(self):
+        notes = (audit.DESIGN / "ship-operations.md").read_text()
+        for prefix in ("S", "L"):
+            rows = audit.validate(self.inventory, self.report, prefix)
+            audit.add_operations(rows, notes)
+            self.assertTrue(all(r["operation"] and r["test"] for r in rows))
+            first = f"| {prefix}01 |"
+            for bad in (notes.replace(first, "| omitted |"),
+                        notes.replace(first, f"| {prefix}02 |"),
+                        notes.replace(rows[0]["name"], "Wrong part")):
+                with self.assertRaises(ValueError):
+                    audit.add_operations(rows, bad)
+
     def test_sky_materials(self):
         rows = audit.validate(self.inventory, self.report, "S")
         materials = (audit.DESIGN / "ship-materials.md").read_text()
