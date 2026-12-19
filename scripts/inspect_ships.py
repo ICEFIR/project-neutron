@@ -688,6 +688,19 @@ def check_sky_fleet(scene):
     if not hit or plate.hide_render or (plate.matrix_world @ point - end).length > .001:
         raise ValueError("End the beam at the first face of the battleship strike plate")
     check_path(battleship.children_recursive, plate, start, ray.normalized(), ray.length)
+    # The emissive tiles straddle the front surface, in unit cube coordinates.
+    crust = [o for o in scene.objects if o.name.split(".")[0] == "Strike crust" and not o.hide_render]
+    if not crust or min((o.matrix_world.translation-end).length for o in crust) > .35:
+        raise ValueError("Keep the heated plate under the beam core")
+    for tile in crust:
+        corners = [inverse @ tile.matrix_world @ Vector(c) for c in tile.bound_box]
+        if not (min(v.x for v in corners) < -.5 < max(v.x for v in corners)
+                and all(max(abs(v.y), abs(v.z)) <= .501 for v in corners)):
+            raise ValueError("Seat each hot tile on the front of the strike plate")
+    fragments = [inverse @ o.matrix_world.translation for o in scene.objects
+                 if o.name.split(".")[0] == "Impact debris" and not o.hide_render]
+    if not fragments or max(v.x for v in fragments) >= -.5 or max(v.z for v in fragments) <= 1.2:
+        raise ValueError("Throw armor fragments outward and above the battleship bow")
     u, v, depth = world_to_camera_view(scene, scene.camera, end)
     print(f"S60 projects to ({1344*u:.1f}, {756*(1-v):.1f})")
     if depth <= 0 or max(abs(1344*u-1084), abs(756*(1-v)-179)) > 2:

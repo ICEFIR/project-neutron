@@ -77,3 +77,9 @@ Compare a geometry preview before changing the haze. If the tree tips and snow s
 Start at each nose, flash or impact. Trace backward through the bright jet, cooling flecks, shaded clumps and fading end. At 6× and 10× search the spaces between the brightest paths for a second set of small dark noses and short pale tails. Treat a streak without a head as uncertain. Record the inferred count separately from the number of impacts. Use the same size body farther away before scaling down a copy.
 
 Compare projected bounds at each crossing. Measure the gap from the neighboring nose to the closest smoke edge and check the lit frame for glow. Separate the age of the ash from the position of the projectile. If smoke drifts in a still, compare the world transforms of every existing body and contact before and after. Check that old smoke both disappears where the painting shows clear air and remains visible where a fainter trail continues. On instanced meshes inspect the material assigned to each object slot. A shared tile alone cannot establish opacity.
+
+### Show what takes the hit
+
+Check the struck object in the story camera and a second view along its side. A bow approaching the camera can hide most of a full hull. Measure the solid hull separately from the glow, then compare the deck steps, bridge and drive against the silhouette. Use the same model, beam endpoint and light rig in both views.
+
+At 10× trace the core to the first receiving face. Check the rim, the reflected light on adjacent plates and the pieces that break the outline. Distinguish a dark head with a luminous tail from an uninterrupted bright ray. A still can leave the direction ambiguous. Record whether you inferred incoming fire or escaping fragments. Check the projected reach of each spray and leave enough dark armor to identify the target at delivery size. Test the effects against the actual face bounds and outward normal before moving the camera.

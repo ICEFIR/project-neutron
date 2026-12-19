@@ -1923,6 +1923,48 @@ def distant_salvo(center, radius, mats, ember):
                 slot.material = mats[finish]
 
 
+def bow_impact(target, mats, rim, randomizer):
+    """Stage one burst in front of the armor, in the local frame of the strike face."""
+    spray = random.Random(31)
+    bow = Matrix.Rotation(BATTLESHIP_YAW, 3, "Z")
+    heat = art.solid_material("Hot armor", (.66, .11, .006, 1),
+                              emission=(1, .32, .042), emission_strength=7)
+    # The white core covers a stepped patch of ionized plate. Leave the belt visible.
+    for j, width in enumerate((2, 4, 5, 5, 4, 3)):
+        for k in range(width):
+            offset = Vector((-.08, .32-.36*k, (j-2.5)*.36))
+            edge = k == width-1 or j in (0, 5)
+            finish = (heat if spray.random() < .4 else rim) if edge else mats["plasma"]
+            art.add_box("Strike crust", target + bow @ offset, Vector((.18, .34, .34)), finish, bow)
+    for _ in range(66):
+        angle = spray.uniform(0, math.tau)
+        radius = spray.uniform(.75, 3.2)
+        offset = Vector((spray.uniform(-1.8, -.25), radius*math.cos(angle), radius*math.sin(angle)))
+        art.add_box("Ion fragment", target + bow @ offset, Vector((spray.uniform(.075, .24),)*3), rim)
+    # Dark chunks lead broken incandescent trails. Two tall fans escape above
+    # the shock ring and a shorter shower clears the underside of the cheek.
+    for i, (dx, dy, dz) in enumerate(((-3.4, -.74, 6.4), (-5.8, 1.1, 5.5), (-5.1, 2.7, 3.3),
+                                      (-2, -3, -3.6), (-2.8, 1.5, -3.4), (-2.4, -4, 1.4))):
+        reach = Vector((dx, dy, dz))
+        for j in range(7):
+            flight = reach * (1 if j == 0 else spray.uniform(.35, .94))
+            flight += Vector([randomizer.uniform(-.54, .54) for _ in range(3)])
+            end = target + bow @ flight
+            along = (end-target).normalized()
+            rotation = along.to_track_quat("X", "Z").to_matrix()
+            size = spray.uniform(.13, .31)
+            art.add_box("Impact debris", end, Vector((1.8*size, size, .82*size)), mats["iron"], rotation)
+            for t in (.32, .71, 1.14):
+                if spray.random() < .28:
+                    continue
+                art.add_box("Armor spall", end - along*t, Vector((.26, .09, .09)),
+                            heat if i < 3 else rim, rotation)
+            if j < 2:
+                start = target.lerp(end, .65 if i < 3 else .22)
+                art.add_beam_cylinder("Strike jet", start, end-along*.3, .042,
+                                      heat if i < 3 else rim, vertices=5, taper_end=.006)
+
+
 def sky_fire(gun, mats):
     # Keep the launch formation fixed when aiming off-center on the three-block plate.
     target = BATTLESHIP_BOW + Matrix.Rotation(BATTLESHIP_YAW, 3, "Z") @ Vector((0, 1, .7))
@@ -1967,27 +2009,15 @@ def sky_fire(gun, mats):
     puff("Ion impact", target, (.86, .86, .86), mats["plasma"])
     rim = art.solid_material("Ion edge", (.01, .38, .4, 1),
                              emission=(.015, .89, 1), emission_strength=3.65)
-    pixel_ring("Impact halo", target-axis*3.6, axis, 4.15, .26, rim, erosion=.26)
-    for i in range(42):
-        delta = Vector((randomizer.uniform(-2, 2), randomizer.uniform(-3, 3), randomizer.uniform(-3, 3)))
-        art.add_box("Impact debris", target+delta, Vector((.28, .25, .26)), mats["iron"])
-    spray = random.Random(31)
-    for _ in range(58):
-        delta = Vector((spray.uniform(-1.9, -.2), spray.uniform(-3.5, 2.35), spray.uniform(-3.3, 4.7)))
-        art.add_box("Ion fragment", target+delta, Vector((spray.uniform(.075, .24),)*3), rim)
-    # A broken incandescent edge on the struck bow, with cool ion spray in front.
-    for _ in range(30):
-        angle = spray.uniform(-1.45, 1.45)
-        offset = Vector((-.39, -1.84*math.cos(angle), 2.52*math.sin(angle)))
-        chip = target + offset + Vector([spray.uniform(-.42, .42) for _ in range(3)])
-        art.add_box("Armor spall", chip, Vector((spray.uniform(.06, .21),)*3), mats["wick"])
+    pixel_ring("Impact halo", target-axis*3.6, axis, 4.15, .26, rim, erosion=.13)
+    bow_impact(target, mats, rim, randomizer)
     for x, count, scale in ((muzzle, 47, 1), (target, 17, .34)):
         for _ in range(count):
             end = x + scale * Vector((randomizer.gauss(0, 3), randomizer.gauss(0, 2.6), randomizer.gauss(0, 2.7)))
             if x == muzzle and (end-x).dot(axis) < 0:
                 end -= 1.85 * axis * (end-x).dot(axis)
             art.add_beam_cylinder("Arc spark", x, end, .043, mats["plasma"], vertices=5, taper_end=.005)
-    art.add_point_light("Strike corona", target-Vector((1, .3, 0)), 13200, (.001, .95, 1), 1.7)
+    art.add_point_light("Strike corona", target-Vector((1, .3, 0)), 11700, (.001, .95, 1), 1.7)
     art.add_point_light("Bow ion spill", target+Vector((-.8, -4.2, 1)), 3200, (.018, .74, 1), 2.4)
     art.add_point_light("Plasma bounce", muzzle, 12900, (.12, .78, 1), 2)
     # Stagger the salvo. Only missiles that reach the dome produce a ripple.
