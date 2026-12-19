@@ -29,3 +29,9 @@ Follow the visible shores on both sides of the occluder. Mark the pool, narrow b
 Compare a map of the nearest terrain material with the graded frame. Record which objects, cutouts and atmospheric layers the map omits. Use several small sample windows along the channel. Total water coverage can look right with a missing bend. Check continuity on the terrain grid separately. On Skybattle the pool below the drive was mostly gravel and foliage in the earlier model. Changing the water shader could only affect a small fraction of the patch.
 
 Check the light on each receiving surface. Test a bank highlight against both the opposite shore and the foreground gravel. A local light that restores the distant patch can wash out the nearer ledge. Recheck distant silhouettes after terrain edits, since a procedural planting pass may now consume random numbers in a different order.
+
+## Separate a distant formation from its effects
+
+At 10× follow each hull from bow to propeller. Mark its highest mast, lowest fin and the daylight between neighboring ships. Trace light through an open bridge as carefully as the solid outer edge. A repeated generic ship can fill the right rectangle while erasing all three cues. Treat a warm silhouette as weak material evidence. Try an existing dark plate and bronze edge under the same atmosphere before inventing a brighter alloy.
+
+Inspect the projected mesh bounds without the trails, then compare the graded shot with the trails restored. Track the first visible ash separately from the inferred launcher. For a beam, cast the actual centerline against the target and check which face comes first. A halo in the right place can hide a beam ending in space or inside another plate. Verify the saved collections and linked parts after replacing the background cast. A preview can skip the export step.

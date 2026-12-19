@@ -2109,11 +2109,12 @@ def collect_ship(root: bpy.types.Object) -> None:
         scene.collection.objects.unlink(obj)
 
 
-def render_set(name: str, save_blend: bool, flagship: bpy.types.Object, output_dir: Path) -> Path:
+def render_set(name: str, save_blend: bool, flagship: bpy.types.Object, output_dir: Path,
+               fleet=("EnemyFlagship_rigging", "EnemyCruiser_rigging", "EnemyEscort_rigging")) -> Path:
     if save_blend:
         collect_ship(flagship)
-        for ship in ("EnemyFlagship", "EnemyCruiser", "EnemyEscort"):
-            collect_ship(bpy.data.objects[f"{ship}_rigging"])
+        for root in fleet:
+            collect_ship(bpy.data.objects[root])
         for area in bpy.context.screen.areas:
             if area.type == "VIEW_3D":
                 area.spaces.active.region_3d.view_perspective = "CAMERA"

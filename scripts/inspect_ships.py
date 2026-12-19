@@ -547,6 +547,40 @@ def check_ripples(scene, center, contacts):
     print("Two tangent ripple bands around each strike")
 
 
+def check_sky_fleet(scene):
+    """Verify the physical end of the beam and the separate silhouettes on the horizon."""
+    escort = scene.objects["Struck escort"]
+    beam = scene.objects["Arc"]
+    start, end = (beam.matrix_world @ Vector((0, 0, z)) for z in
+                  (min(v.co.z for v in beam.data.vertices), max(v.co.z for v in beam.data.vertices)))
+    plate = scene.objects["Strike plate"]
+    inverse = plate.matrix_world.inverted()
+    ray = end - start
+    hit, point, _, _ = plate.ray_cast(inverse @ start, (inverse.to_3x3() @ ray).normalized())
+    if not hit or plate.hide_render or (plate.matrix_world @ point - end).length > .001:
+        raise ValueError("End the beam at the first face of the escort strike plate")
+    check_path(escort.children_recursive, plate, start, ray.normalized(), ray.length)
+    fan = scene.objects["Escort rotor"]
+    local = fan.matrix_world.inverted()
+    engine = scene.objects["Escort engine"]
+    gap = min((local @ part.matrix_world @ v.co).x for part in fan.children for v in part.data.vertices)
+    gap -= max((local @ engine.matrix_world @ v.co).x for v in engine.data.vertices)
+    if gap < .1:
+        raise ValueError("Keep the escort fan clear of its engine")
+    for root, bounds in ((escort, (1065, 120, 1196, 220)),
+                         (scene.objects["Sunward destroyer"], (1206, 176, 1303, 220))):
+        points = [world_to_camera_view(scene, scene.camera, part.matrix_world @ v.co)
+                  for part in root.children_recursive if part.type == "MESH" and not part.hide_render
+                  for v in part.data.vertices]
+        xs = [1344*p.x for p in points]
+        ys = [756*(1-p.y) for p in points]
+        box = tuple(round(v) for v in (min(xs), min(ys), max(xs), max(ys)))
+        print(f"{root.name} projects to {box} against {bounds}")
+        if any(abs(a-b) > 9 for a, b in zip(box, bounds)):
+            raise ValueError(f"Recheck the silhouette of {root.name}")
+    print(f"S60 strike on armor, rotor gap {gap:.3f} in escort units")
+
+
 def check_salvo(scene, center, radius):
     """Check the static shot's nose centers and pair each strike with one round."""
     missiles = [obj for obj in scene.objects if obj.name.split(".")[0] == "Missile" and not obj.hide_render]
@@ -757,6 +791,7 @@ def inspect_scene(name, camera):
                      for part in parts if part.type == "MESH" for v in part.data.vertices)
         if extent >= radius:
             raise ValueError("Ship extends beyond the shield")
+        check_sky_fleet(scene)
         check_salvo(scene, shell.matrix_world.translation, radius)
         print(f"Eight forward rays clear. Shield margin {radius - extent:.3f} blocks")
     else:
