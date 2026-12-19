@@ -48,6 +48,14 @@ Both scenes use original 16×16 textures on a culled valley mesh. A close camera
 
 ## Skybattle
 
+### Battleship end studies
+
+Open the [full-frame comparison](../assets/concept/00-Start.html) locally. It shows the original, the 13-block study and the 15-block study, followed by matching 3× and 10× crops. The two packed Blender files in `studio/studies/` are independent art studies. Render the saved Sky Duel camera in each file to reproduce its frame. The procedural generator still produces the 15-block baseline below. Its inspection markers refer to that baseline.
+
+Both studies have a stepped counter below the intake, a broader foundation for the first chase gun, short sight slits, paired mooring posts and a raised timber forecastle stepping down into the stem. The camera and main cannon remain fixed. Width changes include the attached drive and fittings. The 13-block model carries the narrower wall farther aft. The 15-block version gains a shoulder beneath the boiler and a broader shelf through the forward gun ports. The extra lower plating hides more of the bow knee. Both stems still have a squarer termination than the painting, and the stern grille is darker. The fittings are proposed forms for the cinematic model.
+
+### Procedural baseline
+
 **Interpret the outline.** Follow the gold belt from left to right. It wraps a nearly square stern below the cargo and boilers. The flank projects outward below the gun platform and stays deep behind the drive. The upper iron plates and timber rail form a longer wedge beyond the gears. The lower courses end earlier, leaving daylight above the small projecting foot. Only the narrow stem continues through the end of the rail. The gearing, propellers, rudder and foot are attachments. Counting them as hull thickness would overestimate the beam.
 
 **Use the turret as a ruler.** The painting shows three separate edges under the breech. The red stepped base ends first, a strip of dark deck is visible beyond it, and brass posts stand on the outside edge. The wall below the posts steps out from the pair of aft valves. The little square socket belongs to that wider wall. The old model in `dc8af58` carried eleven blocks through the middle but put the projecting step almost against the posts. The top and side views have different jobs here. The top view measures usable deck while the side view shows where the width changes.

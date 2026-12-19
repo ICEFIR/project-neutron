@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Skybattle · Battleship hull studies</title>
+<style>
+body{color:#efece6;background:#111c27;font:17px/1.5 system-ui;margin:2em auto;padding:0 4%;max-width:1344px}
+h1,h2{line-height:1.12;margin:.5em 0} small,figcaption{color:#facb87;letter-spacing:.06em}
+p{max-width:75ch}figure{margin:1rem 0}figcaption{margin:.5em 0;font-weight:600}
+img{width:100%;display:block}a{color:#9cdeec}nav{display:flex;gap:1em;flex-wrap:wrap}
+button,select{color:inherit;background:#254257;padding:.55em .85em;border:1px solid #578498;font:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#edbc78;color:#111c27}
+#detail{overflow:auto}canvas{display:block}article{padding-top:1em}
+</style>
+<small>PROJECT NEUTRON &nbsp; / &nbsp; SKYBATTLE</small>
+<h1>Two battleship hulls</h1>
+<p>Follow the timber from the stern steps past the turret to the narrow bow. Both studies use the same camera, gun and lighting. Open a frame at its original resolution.</p>
+<figure><figcaption>01 &nbsp; Concept</figcaption><a href="banner-skybattle.jpg"><img src="banner-skybattle.jpg" alt="Painted ship behind a shield firing a beam at a distant battleship"></a></figure>
+<figure><figcaption>02 &nbsp; 13 blocks across</figcaption><a href="skybattle-13.png"><img src="skybattle-13.png" alt="Narrower gun deck and inward drive supports"></a></figure>
+<figure><figcaption>03 &nbsp; 15 blocks across</figcaption><a href="skybattle-15.png"><img src="skybattle-15.png" alt="Broader gun deck and longer shoulders around the wheel train"></a></figure>
+<h2>Inspect the construction</h2>
+<p>Both hulls are 48 blocks long. The wider one leaves another block on each side of the turret. The shafts and outriggers move with the sides. Both have a stepped counter below the exhaust, a terraced gun foundation and a raised foredeck that steps down into the stem.</p>
+<nav>
+<a href="../../../studio/studies/skybattle-13.blend">13-block Blender study</a>
+<a href="../../../studio/studies/skybattle-15.blend">15-block Blender study</a>
+<a href="render-blender-skybattle.png">Earlier 15-block render</a>
+</nav>
+<article>
+<nav>
+<select aria-label="Hull region" id="region"></select>
+<button type="button" data-scale="3" aria-pressed="true">Assembly · 3×</button>
+<button type="button" data-scale="10" aria-pressed="false">Detail · 10×</button>
+</nav>
+<p>Each row uses the same frame coordinates, with nearest sampling. Scroll sideways if needed.</p>
+<div id="detail"></div>
+</article>
+<script>
+const regions = [
+  ["Stern and rudder",40,396,363,341,103,499],
+  ["Boiler terrace",128,407,248,166,235,457],
+  ["Turret shoulder",274,365,313,258,359,458],
+  ["Gear train",395,435,304,235,477,479],
+  ["Forward battery",483,344,292,188,563,385],
+  ["Bow and cutwater",575,349,210,184,651,405]
+]
+const region = document.querySelector("#region")
+const detail = document.querySelector("#detail")
+const frames = Array.from(document.querySelectorAll("figure img"))
+const buttons = document.querySelectorAll("button[data-scale]")
+let scale = 3
+for (const [name] of regions) region.add(new Option(name))
+function draw() {
+  const [,x,y,w,h,u,v] = regions[region.selectedIndex]
+  const [left,top,width,height] = scale === 3 ? [x,y,w,h] : [u,v,116,84]
+  detail.replaceChildren()
+  for (const image of frames) {
+    const canvas = document.createElement("canvas")
+    canvas.width = width * scale
+    canvas.height = height * scale
+    const caption = image.closest("figure").querySelector("figcaption").cloneNode(true)
+    canvas.setAttribute("aria-label", caption.textContent + " · " + region.value)
+    const ctx = canvas.getContext("2d")
+    ctx.imageSmoothingEnabled = false
+    const k = image.naturalWidth / 1344
+    ctx.drawImage(image, left*k, top*k, width*k, height*k, 0, 0, canvas.width, canvas.height)
+    const row = document.createElement("figure")
+    row.append(caption, canvas)
+    detail.append(row)
+  }
+}
+region.onchange = draw
+for (const button of buttons) button.onclick = () => {
+  scale = Number(button.dataset.scale)
+  for (const b of buttons) b.setAttribute("aria-pressed", String(b === button))
+  draw()
+}
+window.addEventListener("load", draw)
+</script>
+</html>
