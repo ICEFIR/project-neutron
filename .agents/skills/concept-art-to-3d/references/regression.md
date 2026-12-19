@@ -41,6 +41,13 @@ Carry that choice in both directions. Aft, step back past the valves and cargo t
 
 For a tiered bridge, use the same reasoning with different evidence. Fit the lower deck against the foundation. Compare a uniform extension against progressively recessed upper decks. Hold the crane and camera fixed. Predict which option preserves the upper window position and daylight around the suspended load. Check the visible corner returns separately. A matching window can coexist with a boxy balcony.
 
+#### Worked example with the Skybattle stern
+
+1. At shot size cover the fittings. Check whether a broad dark underside visually joins the rudder, angled booster and drum. Save the gap between the rudder and nozzle as an independent check.
+2. At medium scale keep the cargo, boiler, valve pair and turret corner together. Follow timber above steel, then gold and the recessed lower courses. Determine whether the timber sits above the armor or projects over the valves. A bright stripe near the top can be the lit top of a shelf. Test both sections in profile.
+3. At 10× follow the grain around a corner, count ledges and check both dark sockets and the central regulator. Thin boards can still obscure the bottom of a fitting. Check the shaded side as well.
+4. Zoom out to check the valve faces and open deck, then the shadow mass and reserved gap. If a new light reveals the booster but removes the shadow separating it from the hull, revise the light and repeat.
+
 ### Recheck beam and light
 
 Measure the bare hull and the fitted silhouette separately. Slice at every block along the centerline and draw both edges in plan at a fixed scale. Mark the first and last full-width stations, the gun shoulders, rotor gaps, forward battery and tip. A single maximum width can hide a pinched bow. After changing beam, follow each port, pipe and rail out to its supporting face and test the full rotor and gear sweep.

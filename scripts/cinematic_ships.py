@@ -388,12 +388,12 @@ class Ship:
                             shelf = (.98 if raised else .71) - tier*.077
                             self.box("Belt shelf", (x+.5, edge-side*(1-shelf/2), -.108-tier*.212),
                                      (.997, shelf, .198), "plank")
-                        shoe = 1.18 if x in (-17, -16, -13, -12, -9) else .72
-                        height = 1.37 if depth == 6 else 1.03
+                        shoe = 1.41 if raised else 1.19
+                        height = 1.32 if depth == 6 else 1.1
                         self.box("Chine shoe", (x+.5, edge-side*(2-shoe/2), -.625-height/2),
                                  (.985, shoe, height), "iron")
                         self.box("Chine board", (x+.5, edge-side*1.74, -.778-height),
-                                 (.99, .57, .31), "spruce")
+                                 (.31, .77, .99), "plank", rotation=Euler((0, math.pi/2, 0)))
                     else:
                         shelf = .61 if x % 4 in (1, 2) else .31
                         self.box("Belt shelf", (x+.5, edge-side*(1-shelf/2), -.21),
@@ -540,13 +540,18 @@ def engine_room(ship):
             ship.box("Boiler panel", (x, y, 3.47+seat/2), (.94, 1.8, .94+seat), "pewter")
             ship.box("Boiler panel", (x, y, 4.41+seat), (.94, 1.8, .94), "pewter")
             if i in (1, 3):
-                for depth, width, finish in ((.94, .49, "iron"), (1.02, .34, "bronze"), (1.1, .22, "iron")):
+                for depth, width, finish in ((.94, .49, "iron"), (1.02, .36, "bearing steel"), (1.08, .28, "iron")):
                     ship.box("Inspection socket", (x, y+side*depth, 3.63+seat/2), (width, .1, width), finish)
+                for dx in (-.1, .1):
+                    for dz in (-.1, .1):
+                        ship.box("Socket fastener", (x+dx, y+side*1.14, 3.63+seat/2+dz),
+                                 (.065, .062, .065), "bearing steel")
             if i == 2:
                 ship.box("Regulator", (x, y+side*.99, 3.65+seat/2), (.65, .25, .47), "bronze")
-                ship.box("Regulator pin", (x, y+side*1.17, 3.65+seat/2), (.22, .16, .29), "drive gold")
-                for dx in (-.2, .2):
-                    ship.box("Regulator stud", (x+dx, y+side*1.15, 3.65+seat/2), (.12, .11, .21), "brass")
+                ship.box("Regulator pin", (x, y+side*1.17, 3.65+seat/2), (.18, .16, .18), "drive gold")
+                for dx, dz in ((-.19, 0), (.19, 0), (0, .15), (0, -.15)):
+                    ship.box("Regulator stud", (x+dx, y+side*1.15, 3.65+seat/2+dz),
+                             (.13, .14, .11), "gold")
         shaft_base, shaft_height = 5.26, 1.4
         for i, height in enumerate((5.17, shaft_base+shaft_height)):
             top = height + seat
@@ -579,25 +584,30 @@ def engine_room(ship):
                     local = Vector((x-drift+wind.uniform(-.32, .32), y+sign*size*.65,
                                     top+.12+j*.177+wind.uniform(-.11, .11)))
                     puff("Steam", ship.root.matrix_world @ local, (size, size, size*1.37), ship.mats["stack vapor"])
-        for i in range(3):
-            edge = .5+side*(5.36+.075*i)
-            ship.box("Boiler sill", (-11, edge, 2.484+i*.218),
-                     (3.99, 1.23, .205), "plank")
-            ship.box("Sill lip", (-11, edge+side*.61, 2.56+i*.218),
-                     (3.98, .055, .032), "bronze")
 
 
 def quarterdeck(ship):
     # Recessed courses follow the narrowing transom. Leave the working edge
     # in front of the cargo clear enough to see between the timber posts.
-    for i, half in enumerate((1.37, 1.94, 2.61, 2.98, 3.35)):
+    for i, half in enumerate((1.42, 2.29, 3.19, 3.79, 4.12)):
         for tier in range(3):
             ship.box("Stern terrace", (-18.87+i*.97, .5, 3.1+tier*.2),
-                     (.966, 2*half-tier*.14, .2), "plank")
+                     (.2, 2*half-tier*.14, .966), "plank", rotation=Euler((0, math.pi/2, 0)))
             if i < 4:
                 for side in (-1, 1):
                     ship.box("Terrace return", (-18.63+i*.97, .5+side*(half+.112-tier*.07),
-                                                3.1+tier*.2), (.48, .26, .192), "plank")
+                                                3.1+tier*.2), (.192, .26, .48), "plank",
+                             rotation=Euler((0, math.pi/2, 0)))
+    # Step the timber back from the outer steel course. The far bank
+    # sits lower, so its regulator needs a deeper recess than the near one.
+    for side in (-1, 1):
+        inset = 3.43 if side < 0 else 3.73
+        for i, reach in enumerate((4.27, 5.02, 5.02, 5.02, 5.02)):
+            for tier in range(3):
+                inner = inset if tier < 2 else 3.79
+                width = reach - tier*.04 - inner
+                ship.box("Sill board", (-14+i, .5+side*(inner+width/2), 3.078+tier*.156),
+                         (.156, width, .99), "plank", rotation=Euler((0, math.pi/2, 0)))
     # Low stair onto the machinery deck at the forward edge of the stores.
     for tier in range(2):
         ship.box("Locker step", (-14.19, .5, 3.1+tier*.2), (.61, 6.8-tier*.25, .2), "plank")
@@ -605,15 +615,15 @@ def quarterdeck(ship):
         # Short returns follow the stair between the two rail runs.
         for j in range(3):
             x = -18.87+j*.97
-            y = .5 + side*(.99, 1.56, 2.23)[j]
+            y = .5 + side*(1.25, 2.02, 2.94)[j]
             for u in (-.41, .41):
-                ship.box("Cargo rail post", (x+u, y, 3.87), (.146, .16, .56), "spruce")
-                ship.box("Post cap", (x+u, y, 4.15), (.16, .18, .07), "bronze")
+                ship.box("Cargo rail post", (x+u, y, 3.87), (.089, .1, .56), "spruce")
+                ship.box("Post cap", (x+u, y, 4.15), (.107, .12, .07), "bronze")
             for z in (3.73, 4.03):
-                ship.box("Cargo rail", (x, y, z), (.82, .1, .115), "spruce")
+                ship.box("Cargo rail", (x, y, z), (.82, .072, .077), "spruce")
                 if j < 2:
-                    gap = (.57, .67)[j]
-                    ship.box("Cargo return", (x+.485, y+side*gap/2, z), (.15, gap, .115), "spruce")
+                    gap = (.77, .92)[j]
+                    ship.box("Cargo return", (x+.485, y+side*gap/2, z), (.105, gap, .077), "spruce")
     # A single framed crate sits behind the near rail.
     ship.box("Cargo", (-17.01, .21, 4.03), (.9, .92, .86), "oak cap")
     for y in (-.19, .61):
@@ -718,6 +728,8 @@ def build_stern_controls(ship):
     for i in range(4):
         height = 3.51-.62*i
         ship.box("Skeg", (-15.56+.47*i, 0, -2.38-height/2), (.48, .47, height), "skeg")
+    for z in (-3.27, -4.59, -5.72):
+        ship.box("Stock band", (-16.03, 0, z), (.45, .69, .16), "bearing steel")
     leaf = group("Steering leaf", ship.root, (-16.32, 0, -4.63))
     for i in range(5):
         ship.box("Rudder plank", (-.18-i*.354, 0, 0), (.348, .38, 3.08), "oak cap", leaf)
@@ -735,7 +747,7 @@ def build_stern_controls(ship):
         ("Booster collar", -.42, .96, .41, "bronze"),
         ("Booster jacket", -1.36, .78, 1.58, "iron"),
         ("Booster band", -.98, .93, .15, "gunmetal"),
-        ("Throat band", -2.09, .88, .15, "bronze"),
+        ("Throat band", -2.09, .88, .15, "rim iron"),
         ("Throat", -2.45, .61, .62, "iron"),
         ("Exhaust lip", -2.71, .69, .15, "rim iron"),
         ("Exhaust recess", -2.8, .52, .04, "grate"),
@@ -779,13 +791,13 @@ def build_skyship(ship):
     # Low side brackets project past the cutback, independently of the end rail.
     for side in (-1, 1):
         y = .5 + side*1.62
-        ship.box("Bow shoe", (19.4, y, -.19), (1.28, 1.33, 1.85), "andesite")
-        ship.spar("Bow knee", (19.4, y, -1), (20.99, y, -3.63), .6, "bronze")
-        ship.box("Bow bracket", (20.96, y, -3.63), (2.44, 1.18, .67), "iron")
-        ship.box("Jaw plate", (22.18, y, -3.63), (1.32, 1.54, .36), "bronze")
-        ship.box("Bow end", (22.18, y, -3.63), (1.1, 1.46, .84), "gold")
-        ship.box("Jaw facing", (22.18, y+side*.74, -3.63), (.69, .12, .46), "bronze")
-        ship.box("Jaw rivet", (22.18, y+side*.81, -3.63), (.24, .08, .24), "brass")
+        ship.box("Bow shoe", (19.4, y, -.74), (1.28, 1.33, 2.95), "iron")
+        ship.spar("Bow knee", (19.4, y, -2.07), (20.08, y, -3.46), .48, "iron")
+        ship.box("Bow bracket", (20.61, y, -3.46), (2.44, 1.18, .67), "iron")
+        ship.box("Jaw plate", (21.83, y, -3.46), (1.32, 1.54, .36), "bronze")
+        ship.box("Bow end", (21.83, y, -3.46), (1.1, 1.46, .84), "gold")
+        ship.box("Jaw facing", (21.83, y+side*.74, -3.46), (.69, .12, .46), "bronze")
+        ship.box("Jaw rivet", (21.83, y+side*.81, -3.46), (.24, .08, .24), "brass")
         ship.box("Bow port", (13.66, .5+side*4.54, 2.24), (.49, .14, .49), "gold")
         ship.box("Bow plug", (13.66, .5+side*4.63, 2.24), (.29, .085, .29), "iron")
         # Recess the service line behind the double red manifold.
@@ -995,24 +1007,25 @@ def build_mount_shoulders(ship):
     for side in (-1, 1):
         edge = .5 + side*5.5
         # The toe board and iron shoes tie the outer rail to the deck.
-        ship.box("Walkway board", (-6.44, edge+side*.87, 3.264), (5.08, .14, .11), "dark oak")
+        ship.box("Walkway board", (-6.44, edge+side*.85, 3.264), (.14, .15, 5.08),
+                 "plank", rotation=Euler((0, math.pi/2, 0)))
         for x in (-8.93, -7.27, -5.61, -3.95):
-            ship.box("Walkway shoe", (x, edge+side*.87, 3.29), (.23, .25, .2), "iron")
+            ship.box("Walkway shoe", (x, edge+side*.85, 3.29), (.23, .25, .2), "iron")
         # Small square inspection port on the exposed flank between valve and gear.
         for offset, width, finish in ((1.05, .49, "bearing steel"), (1.12, .32, "grate")):
             ship.box("Waist socket", (-7.69, edge+side*offset, 1.48), (width, .09, width), finish)
         ship.box("Catwalk", (-5.1, edge-side*.25, 3.085), (7.8, 2.5, .17), "dark oak")
         for i in range(8):
-            ship.box("Catwalk tread", (-8.51+i*.975, edge-side*.25, 3.197), (.967, 2.44, .054), "gunmetal")
-        outside = edge+side*.87
+            ship.box("Catwalk tread", (-8.51+i*.975, edge-side*.25, 3.197), (.967, 2.44, .054), "plank")
+        outside = edge+side*.85
         # Leave the pipes clear beyond the last stanchion.
         for z in (3.39, 3.85):
-            ship.box("Walkway return", (-8.93, edge-side*.04, z), (.12, 1.82, .13), "gunmetal")
-            ship.box("Walkway rail", (-6.44, outside, z), (4.98, .13, .14), "gunmetal")
+            ship.box("Walkway return", (-8.93, edge-side*.05, z), (.10, 1.80, .11), "gunmetal")
+            ship.box("Walkway rail", (-6.44, outside, z), (4.98, .105, .095), "gunmetal")
         ship.box("Return post", (-8.93, edge-side*.95, 3.57), (.15, .15, 1.08), "brass")
         for x in (-8.93, -7.27, -5.61, -3.95):
-            ship.box("Walkway brass", (x, outside, 3.64), (.15, .22, .99), "brass")
-            ship.box("Walkway cap", (x, outside, 4.17), (.21, .27, .074), "brass")
+            ship.box("Walkway brass", (x, outside, 3.64), (.105, .18, .99), "brass")
+            ship.box("Walkway cap", (x, outside, 4.17), (.17, .215, .074), "brass")
 
 
 def cheek_plate(ship, bed, sign):
@@ -3511,6 +3524,8 @@ def render_ship(shot, args, output_dir):
         lamp.location = position
         lamp.rotation_euler = (Vector(aim) - lamp.location).to_track_quat("-Z", "Y").to_euler()
     if sky:
+        art.add_point_light("Transom sky", Vector((-21, -8, 3.8)), 280, (.86, .86, 1), 4)
+        art.add_point_light("Valley reflection", Vector((-13.6, -6.8, -6.2)), 470, (1, .88, .76), 3.6)
         art.add_point_light("Walkway bounce", Vector((-11.6, -9, 3.45)), 1340, (1, .58, .33), 2.7)
         art.add_point_light("Wheel spill", Vector((.35, -9.96, 1.28)), 1160, (1, .57, .29), 2.3)
         art.add_point_light("Port bounce", Vector((10.1, -8, 2.35)), 3800, (1, .68, .44), 3.75)

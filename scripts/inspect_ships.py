@@ -605,7 +605,7 @@ def surface_table(scene, parts, prefix):
         # of boxes can preserve the hull bounds while hiding the painted details.
         stern = ((171, 687, "Hinge"), (295, 667, "Booster jacket"), (278, 684, "Exhaust lip"),
                  (430, 460, "Plinth cap"), (425, 465, "Plinth step"), (732, 384, "Stem course"),
-                 (80, 514, "Stern post"), (64, 491, "Cleat"), (158, 523, "Terrace return"), (175, 523, "Stern terrace"),
+                 (80, 514, "Stern post"), (64, 491, "Cleat"), (165, 524, "Terrace return"), (175, 523, "Stern terrace"),
                  (159, 493, "Cargo"), (223, 480, "Locker stud"), (231, 504, "Red case"),
                  (304, 437, "Stack"), (252, 432, "Stack"), (418, 588, "Lower armor"))
         for x, y, name in stern:
@@ -636,10 +636,15 @@ def surface_table(scene, parts, prefix):
         for x, y, part, finish in (
             (167, 491, "Cargo diagonal", "Fresh oak"),
             (214, 468, "Locker knob", "Gilt seams"),
+            (297, 495, "Inspection socket", "Blackened hull iron"),
+            (317, 491, "Regulator pin", "Drive gold"),
+            (335, 489, "Inspection socket", "Blackened hull iron"),
+            (317, 501, "Sill board", "Quarterdeck oak"),
+            (699, 484, "Bow knee", "Blackened hull iron"),
             (389, 483, "Walkway return", "Cradle iron"),
             (428, 527, "Waist socket", "Bearing steel"),
             (421, 549, "Citadel", "Belt brass"),
-            (431, 475, "Walkway cap", "Gear brass"),
+            (431, 474, "Walkway cap", "Gear brass"),
             (652, 468, "Port coupling", "Gear brass"),
             (678, 434, "Bow port", "Collar gold"),
             (648, 402, "Foredeck board", "Fresh oak"),
@@ -689,6 +694,7 @@ def surface_table(scene, parts, prefix):
                 "L13": "Amber sight glass", "L14": "Amber sight glass",
                 "L15": "Amber sight glass", "L16": "Recoil gold"}
     faces = {"S08": ("Boiler panel", "Stove plates"), "S09": ("Stack", "Flue iron"),
+             "S11": ("Sill board", "Quarterdeck oak"),
              "S12": ("Quarter plate", "Warm hull steel"), "S13": ("Quarter plate", "Belt brass"),
              "S15": ("Valve collar", "Bearing steel"), "S16": ("Port return", "Annealed copper"),
              "S05": ("Cargo", "Oak rail cap"), "S06": ("Locker clasp", "Cradle iron"),

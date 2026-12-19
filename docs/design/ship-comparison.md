@@ -54,7 +54,7 @@ Both scenes use original 16×16 textures on a culled valley mesh. A close camera
 
 **Test the inference.** Use the saved Sky Duel camera and a deck plane at local Z = 3. On the 1344 × 756 reference the near corner under the back of the railing is about (402,507). Projecting that ray onto the plane gives (−9.08,−6.00). With the hull centered at Y = 0.5 this suggests a beam near 13 and a shoulder beginning at X = −9. The old corner at X = −8 and Y = −5 projected to (408,498). Moving the corner aft matters as much as adding width. A different reading of the painted seam at (394,503) would imply roughly 11.5 across. The painting cannot establish an exact block count.
 
-Hold the turret and camera fixed and compare three candidate widths at X = −9. The outer cap reaches Y = −4.535. With the posts set 0.13 blocks inboard and 0.22 thick, their inside faces sit 0.24 blocks inboard. The gap is the transverse separation in plan. It does not guarantee a traversable path around every fitting.
+Hold the turret and camera fixed and compare three candidate widths at X = −9. The outer cap reaches Y = −4.535. With the posts set 0.15 blocks inboard and 0.18 thick, their inside faces sit 0.24 blocks inboard. The gap is the transverse separation in plan. It does not guarantee a traversable path around every fitting.
 
 | Beam | Inside of near posts | Gap to projecting step | Projected shoulder corner | Interpretation |
 |---|---|---|---|---|
@@ -78,6 +78,16 @@ Hold the turret and camera fixed and compare three candidate widths at X = −9.
 | 25 to 27 | 3 | 1 | Stem with smaller cheeks and converging rails |
 
 **Mechanical fit.** The six wheels sit 6.96 blocks from the centerline with short spindles to the hull. The pods move outward with the wheels and slightly aft to preserve the projected hubs. The shorter forward shaft and revised blade phase retain the four exposed tip landmarks. Inspect all 48 deck stations and the three upper courses through the waist. The saved scene measures the nearest gap between the cap and posts. A longer tip previously moved the fitted shield and displaced the S58 missile. Recheck the field and all eight chase rays after a hull change.
+
+**Read the stern at three scales.** In the full scene the shadow beneath the belt connects the fin, canted nozzle and drum. Keep daylight between the fin and nozzle. At medium scale follow the cargo steps into the timber ledge. The earlier projecting shelf covered the upper steel above the valve boxes. Moving the boiler would also move the two stacks, so keep the casings fixed. Widen the three stepped courses under the stores, move the fence out with them and recess the three courses under the boiler. The far casing sits lower, so the inner edge of its ledge is farther out to clear the regulator.
+
+At 10× the dark sockets flank a bright multi-part center. A high ledge hid the fittings in the first trial. The revised courses are 0.156 blocks high with aligned grain. Rays on the 1344 × 756 grid reach the sockets at (297,495) and (335,489), gold pin at (317,491), oak at (317,501) and upper steel at (321,518). The raised fasteners and four studs interpret small highlights. The painting does not establish their count. Check the terrace corner at (165,524) separately from the board at (175,523).
+
+**Check the shadow on the way out.** Compare median grayscale bytes after Lanczos resizing to 1344 × 756. The rudder window (157,670) of size 35 × 43 reads 40 painted, 41 before, 52 with strong fill and 44 with reduced fill. The angled nozzle (273,653) at 40 × 30 reads 36, 37, 49 and 40. The belt (148,582) at 120 × 22 reads 64, 76, 91 and 81. The lighter fittings are easier to separate but the belt remains too bright and the dark transom is still cooler than painted. These windows mix faces and gaps.
+
+**Construction proposal.** Keep the structural steel in full cells. Treat the repeated three-course edge as one modeled oak trim section per bay. Three ordinary slabs would be 1.5 blocks tall and would cover the sockets. Place one casing with modeled bolt heads, then fit a separate connection only where a service line needs to attach. The iron stock and five plank faces belong to a rudder assembly. The nozzle and canister have separate mounting points. These are possible placement units. No runtime blocks or steering behavior were tested.
+
+**Check the other end.** Lifting the whole bow bracket closed the gap but pulled the gold end too high. The final iron shoe extends lower. Its knee drops 1.39 blocks over a run of 0.68 and meets the bracket. The knee is visible at (699,484). Along the turret the slimmer brass posts keep their inner edge fixed. The ray at (431,475) now sees a post. One pixel higher it sees the cap.
 
 **Chimneys.** Keep the right stack as the master. The left shaft was 0.98 blocks tall and the right 1.40. The far boiler projects higher in the shot, so matching shaft lengths alone would exaggerate the difference. Both shafts now measure 0.54 × 0.54 × 1.40. The far casing is 0.74 blocks lower. The upper edges of the four-piece lips project to rows 417.01 and 417.30 on the 756 grid. The adjacent short steam outlets are separate.
 
@@ -253,11 +263,11 @@ Compare the graded RGB medians for the bright turn from (1150,544) to (1172,562)
 | S01 | Transom | 91,565 | 97,550 | Close | The dark transom steps out beneath the post. A single brass course now wraps below two iron rows. The rear face remains darker than painted. | Preserve the stepped closure when changing the stern width. |
 | S02 | Slotted end box | 80,571 | 72,565 | Close | Five dark vertical slots now separate six pale stiles between two projecting lips. The far end still falls into shadow. | Keep the five slits separate at delivery size. The unseen duct remains unspecified. |
 | S03 | Stern post | 80,514 | 80,514 | Close | The short red post supports an overhanging horizontal yellow head above the deck edge. | Keep the projecting head inside the measured shield envelope. |
-| S04 | Quarterdeck | 158,534 | 158,523 | Close | Three staggered timber courses turn behind the cargo. The two low rails now follow the steps. | Expose more of the second tread on a deck-level shot and check access behind the post. |
+| S04 | Quarterdeck | 158,534 | 158,523 | Close | Three staggered timber courses turn behind the cargo. The two low rails follow the outer steps. There is still less open floor between the boxes than painted. | Expose more of the second tread on a deck-level shot and check access behind the post. |
 | S05 | Crate stack | 159,493 | 159,493 | Close | An oak box carries a diagonal brace and light battens behind the low fence. The far case is partially hidden. | Keep the lift path clear of the neighboring stack and locker lid. |
 | S06 | Brass chest | 225,480 | 225,480 | Close | A raised knob sits on a dark inset inside the gilt lid. A separate clasp and two gold straps face the low russet case. The body sits partly behind it, as painted. | A future lid hinge should open away from the red case. |
 | S07 | Red case | 231,504 | 231,504 | Close | The small warm red box has its own projecting lip and breaks the group of tan stores. | Preserve its separate footprint. Color provides no evidence of explosives. |
-| S08 | Machinery bank | 286,480 | 286,480 | Close | Two rows of five cool grey plates have narrow light edges. A gold fitting sits between two dark square sockets. The foreground bank has cleaner joints than painted. | Keep a service aisle in front of the two sockets when dressing the deck. |
+| S08 | Machinery bank | 286,480 | 286,480 | Close | Two rows of five cool grey plates have narrow light edges. A gold fitting sits between two dark square sockets. Four small fasteners break up each socket. The foreground bank has cleaner joints than painted. | Keep a service aisle in front of the two sockets when dressing the deck. |
 | S09 | Short funnels | 252,433 | 252,432 | Close | Both tall stacks match in length and their caps align in projection. Each has a separate low outlet. The near casing catches the key while the far casing stays in shadow. The rear marker lands on the iron just above a strap. | Keep the plume origins aligned with the individual rims. |
 | S10 | Exhaust | 257,413 | 254,405 | Close | Two short translucent plumes drift aft from the open outlets. The upper ends feather into the field. The near jet still has a smoother edge than the painting. | Check common wind direction with the trails when animating. |
 
@@ -265,7 +275,7 @@ Compare the graded RGB medians for the bright turn from (1150,544) to (1172,562)
 
 | ID | Part | Art | Render | Result | Comparison | Mechanical or visual follow-up |
 |---|---|---|---|---|---|---|
-| S11 | Deck edge | 321,518 | 322,520 | Close | Three thin projecting timber boards carry bronze edge strips. The lowest shadow leaves room to see the iron course behind the valves. | Maintain the cap over each step and keep the post feet supported. |
+| S11 | Deck edge | 321,518 | 320,515 | Close | Three recessed oak courses leave the steel top edge visible above the valves. The upper board sits below the two inspection sockets. | Maintain the cap over each step and keep the post feet supported. |
 | S12 | Armor course | 301,545 | 301,545 | Close | Warm steel squares show diagonal bands and an upper lit seam. Deep joints remain more regular than painted. | Retain this plate size at distance and keep port sockets proud of the face. |
 | S13 | Brass belt | 265,584 | 302,576 | Close | The bright yellow streak climbs to the right across the shaded ochre tile. The secondary highlight is weaker. The curved stern breaks the repetition. | Keep the gold line at a consistent structural layer through width changes. |
 | S14 | Inspection ring | 235,563 | 233,563 | Close | A tiny dark center and warm raised rim are distinct on the armor. The outline is square at this scale. | Keep it separate from lit ports and reserve the opening for inspection. |
@@ -284,7 +294,7 @@ Compare the graded RGB medians for the bright turn from (1150,544) to (1172,562)
 | S22 | Copper header | 520,474 | 520,475 | Close | The copper return sits below the mount above the gear teeth. Brass collars join two raised valves to a finer bypass. The two valves are a modeling choice. The painted rear connection is indistinct. | Follow the hidden connections into the machinery before defining a fluid loop. |
 | S23 | Forward ports | 653,460 | 653,460 | Close | The four square port insets now sit in a compact group above paired red pipes. The small plug near the bow stands apart. | Preserve the paired spacing when shortening the foredeck. |
 | S24 | Bow taper | 695,436 | 695,438 | Close | Eight brass plates rise toward the cutback below three courses of oak. The rails converge above a stepped timber prow. The painting softens this corner with glare. | Compare the tip in plan against the two forward pedestals before narrowing it again. |
-| S25 | Bow projection | 714,493 | 714,488 | Close | The short iron arm ends in a gold shoe. The marker on its upper edge sits five pixels above the painted sample. The brace is more exposed than painted. | Keep both side brackets clear of the terminal rail and of the cooling echo in projection. |
+| S25 | Bow projection | 714,493 | 716,496 | Close | The short iron arm ends in a gold shoe. The gold lower edge sits three pixels below the painted sample. The dark knee tucks under the deeper shoe. | Keep both side brackets clear of the terminal rail and of the cooling echo in projection. |
 | S26 | Raised chase gun | 555,400 | 555,401 | Close | A raised oak base carries a single dark hood with two sloping gold straps. The paired tubes nearly overlap. The painting has a brighter platform edge. | Keep the raised station above its neighbor. Both forward rays clear. |
 | S27 | Forward battery | 648,398 | 643,391 | Close | The lower hood clears the raised mount in profile. Its pewter tube crosses the railing above sunlit boards. The two smaller stations have steel cheeks and read more distinctly than painted. | All eight centerlines clear in this pose. Test traverse and physical projectile width separately. |
 | S28 | Foredeck rail | 732,385 | 724,386 | Close | Two thin spruce courses and small brass caps follow the stepped taper. Both horns remain visible on either side of the handling gap. Their silhouette is darker than painted. | Keep the working end open between the cleats. |
@@ -475,6 +485,6 @@ Moving every bridge tier three blocks forward put the tracked pilot pane at (106
 The viewer checks these SHA-256 digests before pairing crops. Reinspect changed images before replacing their digests.
 
 - `banner-skybattle.jpg` `41f1af29d37059a67d5eafbfb3ea273475de42b22940e94683fca8963b25f69a`
-- `render-blender-skybattle.png` `49150f59fecdfcbdaadd7ed05f8673affd8a3627b36f03b1d525ac2b61e10774`
+- `render-blender-skybattle.png` `1f04a25e7c3084f6a06a9933820648a73724256fcfecf65c1fa6bf0dd9f84376`
 - `concept-super-cannon.jpg` `6aa930ca0fe680e1d2c9ba2c488a8da56ccddfe5f5a63370b4b775900f7c8e1e`
 - `render-blender-super-cannon.png` `27da35b5896fd79728de4cfc9c99721a2396b2c73b3711001fcf49f93eaa22d4`

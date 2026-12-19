@@ -24,6 +24,18 @@ Before modeling and whenever a comparison fails, run the [context and shape revi
 3. **Reconstruct.** Compare simple alternatives with one variable changed at a time. Fit the main load and its support together. Derive each end and dependent attachment separately. For an audit, describe the proposed tests and leave untested predictions open.
 4. **Repeat.** Compare the reserved observation, surrounding assembly and whole shot. Check ambiguous edges at 6× and 10×. Record the decision, uncertainty and what would reverse it. Reopen a failed assumption before polishing.
 
+### Run a separate loop at each scale
+
+Run all four steps above at each scale. Read the original first, predict the result, then inspect the candidate. Record one comparison and a verdict per scale, including the change since the previous trial.
+
+| Pass | View | Decide before moving inward |
+|---|---|---|
+| Whole scene | Thumbnail and full frame | Do the silhouette, perspective, mass, action and light groups agree? Track the largest gaps between subjects. |
+| Assembly | Usually 2–4× with the parent and neighboring parts in view | Does the construction explain that mass? Trace continuous courses, setbacks, overlaps, support paths and cast shadows. Compare what stays visible through each opening. |
+| Detail | Native pixels, 6× context and 10× nearest | Can the same part explain the edge profile, joints, texture direction, material and highlights? Mark ambiguous pixels and check another instance. |
+
+Return through **detail → assembly → whole scene** after every revision. If the part fits but the group fails, reopen the assembly. If several groups drift together, reopen the camera or large shapes. Use a close crop to resolve an earlier ambiguity whenever needed. Keep the larger question open until the result survives zooming out. Show the complete pair first even when reporting a local fix.
+
 ## Establish the evidence
 
 1. Identify the original, candidate, dimensions, revision or file digest, intended shot and relevant design documents. Verify that the original is the actual painting and that the candidate is the intended frame. If the painting is unavailable, leave fidelity pending. If starting from the painting alone, complete the reference inventory before pairing crops.
@@ -43,7 +55,7 @@ When the still is ambiguous, inspect neutral front, side, overhead or section vi
 
 Write down what the subject must look like from across the room. Identify three or four silhouette cues, the scale of the smallest repeating pattern and which edges remain sharp. When a new revision loses that character, correct the geometry first. A pixel filter on the final frame cannot give a round tube a stepped silhouette.
 
-For a Minecraft brief, use the [block silhouette and material guidance](../../../docs/design/assets-and-models.md#block-silhouettes-in-cinematic-shots). Run the following review after the blockout and again on the graded frame.
+For a Minecraft brief, apply the [construction choices at each scale](references/construction.md) to every inventory item. Record the player placement unit, visible geometry and implementation status separately. Then use the [block silhouette and material guidance](../../../docs/design/assets-and-models.md#block-silhouettes-in-cinematic-shots). Run the following review after the blockout and again on the graded frame.
 
 - At about 320 pixels wide, check the hull, weapon, machinery and terrain separately. Look for unbroken smooth cylinders, thin rails dominating the mass, rounded shoulders and evenly spaced glowing dots. Restore broad square faces, visible courses and stepped corners in the local build grid. Tilt the assembled grid around its real pivot.
 - In an end view, trace the bore and each surrounding jacket. Preserve the opening and the axis through profile changes. Keep square outlines for small bosses. Use the recorded profile for each family. Separate continuous planar cuts from actual stairs. Look for repeated top faces and riser shadows before adding treads. Check the [slope test](references/proportions.md#distinguish-a-flat-slope-from-steps) on both sides. Keep individual gear teeth. Check corners at the actual motion envelope.
