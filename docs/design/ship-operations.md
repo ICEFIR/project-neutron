@@ -15,7 +15,20 @@ Build hull courses from blocks and service surfaces from slabs or stairs. Make e
 
 **Cruiser cycle.** Support the mount on the thirteen-block waist, engage the drive and verify steering authority. Route energy from storage to the receiver and coolant through the jackets. Check charge, heat, a clear firing line and permission to cross the friendly field. Aim, energize the guide, sustain the beam while resources permit, cut off and cool. The picture shows an outgoing beam and intercepted incoming rounds. The exact friendly-field rule and source of stored power remain open.
 
-**Battleship extension.** The wider hull carries four banks of four vertical cells. Each cell needs a loaded round, an open door and clearance past the current gun pose. Reserve a cell, open its door, recheck the swept launch volume, consume one round on accepted launch, then close and reload after clearance. A jammed lid isolates that cell. The saved pose passed five parallel rays per cell. The test does not cover every turret angle, moving doors or the origin of the painted trails.
+### Outgoing missile cycle
+
+The painting supplies two direct approaches and five flanking tips. Their early paths and the launcher type are inferred. The baseline image does not establish their sources. Both class files now show vertical banks beside the chase guns. Each tube has a recessed floor, four walls with a brass lip and an outward-opening door. Empty throats show dark interiors. Copper caps mark the rounds still aboard.
+
+| Saved pose | Capacity | Tubes for outbound rounds 1 through 7, in order | Still loaded |
+|---|---|---|---|
+| [Battlecruiser deck](../assets/concept/skybattle-cruiser-deck.png) | Two banks of four | 04, 08, 03, 02, 01, 07, 06 | 05 |
+| [Battleship deck](../assets/concept/skybattle-deck.png) | Four banks of four | 04, 12, 08, 07, 03, 11, 06 | 01, 02, 05, 09, 10, 13, 14, 15, 16 |
+
+Read the lower row of each overhead view first, left to right, then the upper row. The gun and effects are hidden for inspection. In Blender reveal **Launch path 1** through **Launch path 7** in the Outliner. Each curve references its round, which references the source tube. The guide rises along the tube axis, bends outboard and ends at the current nose aimed toward the struck ship. The visible terminal trails are illustrative. The seven paths express a proposed history of this still.
+
+Reserve a loaded cell, open the door, check the moving launch volume and friendly field permission, then release exactly one round. Close the door after tail clearance. A jam isolates that cell. Replenishment needs a compatible round and access to the magazine. No hidden reload is required to explain the frame. The cruiser has one shot left in this loadout.
+
+Run `just ship-inspect` to compare both packed inventories, tube mouths, initial directions, nose positions, final headings and clearance against the firing ship. The static envelope uses a conservative fin radius along each polyline. It excludes moving hardware, round-to-round timing, shield authorization, terminal guidance and gameplay simulation.
 
 | ID | Part | Proposed operation and connection | Failure or verification check |
 |---|---|---|---|
@@ -27,7 +40,7 @@ Build hull courses from blocks and service surfaces from slabs or stairs. Make e
 | S06 | Brass chest | Store precision fittings separately from bulk plates under the brass lid. | Check lid sweep and access from the aisle before allowing a repair. |
 | S07 | Red case | Keep a conspicuous emergency kit near the crew route. | Treat the red paint as identification. An empty case cannot repair the engine. |
 | S08 | Machinery bank | Feed the paired uptake banks from one service aisle. Convert supplied heat and water to steam if fitted as boilers. | Shut off water and check that steam output falls before the shaft runs down. |
-| S09 | Short funnels | Route each uptake vertically to a clear outlet above cargo at equal height. | Block one outlet and inspect its own route before reducing capacity. |
+| S09 | Short funnels | Mirror both casings, service fittings and 1.40-block shafts across the deck centerline. Each uptake vents above its own boiler. | Block one outlet and inspect its own route before reducing capacity. |
 | S10 | Exhaust | Show steam drifting aft from the active outlet with the local airflow. | Stop flow. Existing puffs disperse while new emission stops. |
 | S11 | Deck edge | Carry the three-step oak sill over the wider boiler shoulder and keep the walkway level. | Check replacement boards leave the valve faces and chest lids clear. |
 | S12 | Armor course | Attach iron courses to the hull frame to protect the machinery behind them. | Remove one plate and expose the actual backing rather than a second painted surface. |

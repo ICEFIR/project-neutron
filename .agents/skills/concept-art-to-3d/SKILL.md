@@ -1,6 +1,6 @@
 ---
 name: concept-art-to-3d
-description: Turn concept art into reusable editable 3D models and cinematic scenes. Use for modeling from paintings, rebuilding existing geometry, close-up fidelity and mechanical reviews, or iterating renders against a reference. Also supports report-only audits. Gameplay conversion is a later stage.
+description: Turn concept art into reusable editable 3D models and cinematic scenes. Use for modeling from paintings, rebuilding existing geometry, close-up fidelity and mechanical reviews, or iterating renders against a reference. Also supports report-only audits. Explain operation before modeling.
 ---
 
 # Concept art to 3D
@@ -80,7 +80,7 @@ Pair one foreground, middle-distance and horizon crop. Trace the river width, ba
 
 ## Deliver and repeat
 
-Use one row per ID. A table can join the original inventory and comparison by stable ID.
+Join each ID to its [operating explanation and verification](references/operation.md) before modeling. Trace each effect back to its source.
 
 | ID and part | Original point and cue | Candidate point and difference | Visual result | Role and evidence | Next check or correction |
 |---|---|---|---|---|---|

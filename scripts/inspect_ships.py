@@ -1294,3 +1294,16 @@ if __name__ == "__main__":
     parser.add_argument("--scene", choices=sets, default="skybattle")
     args = parser.parse_args(sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else [])
     inspect_scene(args.scene, sets[args.scene])
+    if args.scene == "skybattle":
+        from inspect_launchers import check_boilers, check_launchers
+
+        for width, capacity in ((13, 8), (15, 16)):
+            study = ROOT / "studio" / "studies" / f"skybattle-{width}.blend"
+            bpy.ops.wm.open_mainfile(filepath=str(study))
+            scene = bpy.context.scene
+            shell = scene.objects["Containment"]
+            radius = max(v.co.length for v in shell.data.vertices)
+            check_boilers(scene)
+            check_launchers(scene, capacity)
+            check_salvo(scene, shell.matrix_world.translation, radius)
+            check_chase_battery(scene, scene.objects["skybattle"].children_recursive)
