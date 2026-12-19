@@ -41,3 +41,9 @@ Inspect the projected mesh bounds without the trails, then compare the graded sh
 At 10× sample the supposed gap, a nearby unobstructed background and a known lit plate. Where the gap is darker than the sky and follows a regular sequence of panels, test recessed armor under the same lighting. On Skybattle, bright patches beneath the bridge led to a skeletal escort. The target needed a deep battleship hull. Keep the impact point fixed and vary heading, depth and beam. Compare an isolated broadside and a bow quarter with the battle view. Record design choices for the hidden side. Check the full model in block units before accepting its projected outline.
 
 For crossing trails mark the nose and jacket end separately. Use the tangent to check foreshortening, then fit the crest and cooling tail. Cast rays to the edges of smoke clusters and the mast as well as the path center. Move an obstructing cloud and inspect the changed light on the rest of the frame.
+
+## Fit a luminous boundary across the frame
+
+A single matched point on a dome can hide a large miss at either side. Sample the visible crown, both shoulders and lower limbs away from impacts. For a sphere, compare the distance from each camera ray to its center with the radius. Report the geometric miss separately from the colored edge in the graded frame. State the sampling scale, color threshold and exclusions. Check the shadowed lattice, glare and rear layer at 10×. Vary radiance in the field's coordinates so a camera move does not drag the pattern.
+
+Fit against the outermost fittings in the firing pose. Inspect which parts determine the radius before changing them. After a refit, check each contact in 3D and compare the projected nose, tangent and luminous tail with the previous shot. Keep launch points independent of the point being struck. A ray hitting the right plate can still miss the painted landmark. Test both.

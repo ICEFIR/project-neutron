@@ -580,6 +580,10 @@ def check_sky_fleet(scene):
     if not hit or plate.hide_render or (plate.matrix_world @ point - end).length > .001:
         raise ValueError("End the beam at the first face of the battleship strike plate")
     check_path(battleship.children_recursive, plate, start, ray.normalized(), ray.length)
+    u, v, depth = world_to_camera_view(scene, scene.camera, end)
+    print(f"S60 projects to ({1344*u:.1f}, {756*(1-v):.1f})")
+    if depth <= 0 or max(abs(1344*u-1084), abs(756*(1-v)-179)) > 2:
+        raise ValueError("Check the projected beam contact against S60")
     hull = scene.objects["Battleship armored hull"]
     if hull.hide_render or any(abs(dim-size) > .01 for dim, size in zip(hull.dimensions, (60, 11, 6))):
         raise ValueError("Keep the full 60 by 11 by 6 battleship hull")
@@ -621,6 +625,32 @@ def check_sky_fleet(scene):
         if any(abs(a-b) > 9 for a, b in zip(box, bounds)):
             raise ValueError(f"Recheck the silhouette of {root.name}")
     print("S60 strike on armor, six clear barrels")
+
+
+def check_sky_rim(scene, shell, radius):
+    """Compare the apparent sphere with unoccluded landmarks on the 1344 × 756 painting."""
+    if shell.hide_render or any(abs(scale-1) > .0001 for scale in shell.matrix_world.to_scale()):
+        raise ValueError("Keep the containment sphere visible at unit scale")
+    crown = (368, 323, 287, 257, 232, 213, 196, 184, 175, 168, 166, 167, 170, 177, 188, 204)
+    samples = [(25+40*i, y) for i, y in enumerate(crown)]
+    samples.extend(((816, 350), (832, 375), (846, 400), (870, 450), (880, 475), (888, 500),
+                    (894, 525), (898, 550), (905, 625), (903, 650), (899, 700), (893, 750)))
+    camera = scene.camera
+    tr, _, bl, tl = camera.data.view_frame(scene=scene)
+    center = camera.matrix_world.inverted() @ shell.matrix_world.translation
+    if center.z >= -radius:
+        raise ValueError("Keep the field in front of the battle camera")
+    # Convert the signed miss distance of each camera ray to pixels at center depth.
+    scale = 1344 * abs(tl.z) / ((tr.x-tl.x) * -center.z)
+    errors = []
+    for x, y in samples:
+        ray = tl + (tr-tl)*(x/1344) + (bl-tl)*(y/756)
+        errors.append((center.cross(ray.normalized()).length-radius)*scale)
+    rms = math.sqrt(sum(e*e for e in errors)/len(errors))
+    worst = max(map(abs, errors))
+    print(f"S54 rim at {len(samples)} rays, RMS {rms:.2f}, maximum {worst:.2f} equivalent pixels")
+    if rms > 6 or worst > 14:
+        raise ValueError("Check the whole S54 silhouette, including the left shoulder and right limb")
 
 
 def check_salvo(scene, center, radius):
@@ -831,8 +861,9 @@ def inspect_scene(name, camera):
         radius = max(v.co.length for v in shell.data.vertices)
         extent = max((part.matrix_world @ v.co - shell.location).length
                      for part in parts if part.type == "MESH" for v in part.data.vertices)
-        if extent >= radius:
-            raise ValueError("Ship extends beyond the shield")
+        if radius - extent < .24:
+            raise ValueError("Keep at least .24 blocks between fittings and the shield radius")
+        check_sky_rim(scene, shell, radius)
         check_sky_fleet(scene)
         check_high_clouds(scene)
         check_salvo(scene, shell.matrix_world.translation, radius)

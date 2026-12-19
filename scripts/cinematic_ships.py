@@ -311,8 +311,10 @@ class Ship:
                     if x in (19, 21, 22, 24, 25, 27):
                         self.box("Bow stanchion", (x+.5, edge-side*.23, 3.4), (.107, .12, .84), "spruce")
                         self.box("Stanchion cap", (x+.5, edge-side*.23, 3.85), (.15, .15, .09), "brass")
+                    # Terminate both handrails on the final stanchion.
+                    span = .5 if x == 27 else 1
                     for z in (3.34, 3.78):
-                        self.box("Bow rail", (x+.5, edge-side*.23, z), (1, gauge, gauge), "spruce")
+                        self.box("Bow rail", (x+span/2, edge-side*.23, z), (span, gauge, gauge), "spruce")
                     continue
                 if x % 2 == 0 or width < 6:
                     self.box("Bulwark", (x + .5, edge - side * .23, 3.41), (.15, .18, .88), "spruce")
@@ -470,8 +472,8 @@ def build_skyship(ship):
     for tier in range(3):
         ship.box("Stern fascia", (-17.22, -2.41+tier*.28, 3.16+tier*.26),
                  (3.71-tier*.39, .78, .28), "spruce")
-    ship.box("Stern post", (-19.84, .5, 3.76), (.42, .41, 1.54), "copper")
-    ship.box("Cleat", (-19.84, .5, 4.48), (1.33, .45, .38), "brass")
+    ship.box("Stern post", (-19.68, .96, 3.69), (.42, .41, 1.4), "copper")
+    ship.box("Cleat", (-19.68, .96, 4.34), (1.33, .45, .38), "brass")
     for side in (-1, 1):
         for x in (-17, -15.9):
             ship.box("Stowage", (x, .5 + side * 2.15, 3.86), (1, 1, .95), "crate")
@@ -1392,7 +1394,7 @@ def stepped_field(center, radius, material):
     # Tilt the cells before voxelizing to stagger the crown rows.
     sphere.transform(Matrix.Rotation(.38, 4, (-.47, -.46, .75)))
     cells = art.VoxelGrid()
-    pitch = .095
+    pitch = .104
     for edge in sphere.edges:
         a, b = (face.calc_center_median().normalized() for face in edge.link_faces)
         steps = math.ceil((b-a).length * radius * 3 / pitch)
@@ -1447,7 +1449,7 @@ def salvo_round(position, tail, mats, incoming, ember):
 
 
 def sky_shield(center, radius, muzzle, axis):
-    field = art.make_translucent_energy_material("Dome", (.002, .79, 1), 4.03, .008, .335)
+    field = art.make_translucent_energy_material("Dome", (.001, .76, 1), 3.45, .008, .292)
     # Restrict radiance to grazing angles so the deck stays legible through the field.
     tree = field.node_tree
     falloff = next(node for node in tree.nodes if node.type == "MAP_RANGE")
@@ -1458,7 +1460,7 @@ def sky_shield(center, radius, muzzle, axis):
     dome.data.materials.append(field)
     for polygon in dome.data.polygons:
         polygon.use_smooth = True
-    grid = art.make_translucent_energy_material("Grid", (.08, .93, 1), 3.28, .002, .203)
+    grid = art.make_translucent_energy_material("Grid", (.015, .91, 1), 3.75, .002, .203)
     # Use the sphere normal on all six voxel faces.
     tree = grid.node_tree
     geometry = tree.nodes.new("ShaderNodeNewGeometry")
@@ -1484,7 +1486,7 @@ def sky_shield(center, radius, muzzle, axis):
     side = tree.nodes.new("ShaderNodeMapRange")
     side.inputs["From Min"].default_value = -.12
     side.inputs["From Max"].default_value = .08
-    side.inputs["To Min"].default_value = .185
+    side.inputs["To Min"].default_value = .21
     tree.links.new(facing.outputs["Value"], side.inputs["Value"])
     # Glare hides both layers along sight lines passing near the beam exit.
     # A near-side cell can be many blocks in front of the flash on the far side.
@@ -1513,21 +1515,34 @@ def sky_shield(center, radius, muzzle, axis):
     tree.links.new(recovery.outputs[0], fade.inputs[1])
     strength = tree.nodes.new("ShaderNodeMath")
     strength.operation = "MULTIPLY"
-    strength.inputs[1].default_value = falloff.inputs["To Max"].default_value
+    # Modulate the lattice in field space. A bright patch crosses several
+    # adjoining steps without swimming as the camera moves.
+    charge = tree.nodes.new("ShaderNodeTexNoise")
+    charge.inputs["Scale"].default_value = .72
+    charge.inputs["Detail"].default_value = 1
+    tree.links.new(radial.outputs[0], charge.inputs["Vector"])
+    gain = tree.nodes.new("ShaderNodeMapRange")
+    gain.inputs["From Min"].default_value = .29
+    gain.inputs["From Max"].default_value = .71
+    gain.inputs["To Min"].default_value = .095
+    gain.inputs["To Max"].default_value = .31
+    tree.links.new(charge.outputs["Fac"], gain.inputs["Value"])
+    tree.links.new(gain.outputs[0], strength.inputs[1])
     tree.links.new(fade.outputs[0], strength.inputs[0])
     tree.links.new(strength.outputs[0], falloff.inputs["To Max"])
     stepped_field(center, radius, grid)
 
 
-SKY_STRIKE = Vector((93, -4.7, 16.8))
+BATTLESHIP_YAW = .1
+BATTLESHIP_BOW = Vector((93, -4.7, 16.8))
 
 
 def battleship(mats):
     """Full-size enemy capital ship. Local X runs from the strike face to the fan."""
     ship = Ship("Struck battleship", mats)
     root = ship.root
-    root.location = SKY_STRIKE
-    root.rotation_euler.z = .1
+    root.location = BATTLESHIP_BOW
+    root.rotation_euler.z = BATTLESHIP_YAW
     box = ship.box
     box("Strike plate", (.25, 0, 0), (.5, 3, 5), "iron")
     # Each station is solid through the belt. Narrow the stern before the drive
@@ -1706,7 +1721,8 @@ def sky_fleet(mats):
 
 
 def sky_fire(gun, mats):
-    target = SKY_STRIKE
+    # Keep the launch formation fixed when aiming off-center on the three-block plate.
+    target = BATTLESHIP_BOW + Matrix.Rotation(BATTLESHIP_YAW, 3, "Z") @ Vector((0, 1, .7))
     bpy.context.view_layer.update()
     axis = (target - gun.matrix_world.translation).normalized()
     local_axis = gun.parent.matrix_world.to_3x3().inverted() @ axis
@@ -1726,12 +1742,12 @@ def sky_fire(gun, mats):
         point = muzzle + axis*dist
         art.add_mach_shock_ring("Wave", point, axis, radius - 1.3, radius, mats["shock"])
         pixel_ring("Wavelet", point, axis, radius, .275, pulse)
-    center = Vector((2.815, 8.01, -12.29))
+    center = Vector((2.87256, 6.16787, -10.14237))
     # Fit the full vessel after the accelerator is aimed, including the fittings.
     hull_radius = max(((part.matrix_world @ vertex.co) - center).length
                       for part in gun.parent.children_recursive if part.type == "MESH"
                       for vertex in part.data.vertices)
-    radius = hull_radius + .45
+    radius = hull_radius + .25
     sky_shield(center, radius, muzzle, axis)
     randomizer = random.Random(199)
     for i in range(273):
@@ -1744,29 +1760,31 @@ def sky_fire(gun, mats):
     puff("Muzzle flash", muzzle, (2.1, 1.56, 1.56), mats["plasma_core"])
     vapor = art.make_volumetric_smoke_material("Ion mist", (.21, .85, 1), .52, 3.8)
     puff("Arc haze", muzzle, (5.2, 3.9, 3.82), vapor)
-    puff("Strike haze", target, (6.4, 4.1, 4.1), vapor)
+    puff("Strike haze", target, (3.5, 2.6, 2.6), vapor)
     puff("Ion impact", target, (.86, .86, .86), mats["plasma"])
-    pixel_ring("Impact halo", target-axis*5, axis, 4.05, .19, pulse)
+    rim = art.solid_material("Ion edge", (.01, .38, .4, 1),
+                             emission=(.015, .89, 1), emission_strength=3.65)
+    pixel_ring("Impact halo", target-axis*3.6, axis, 4.15, .18, rim)
     for i in range(42):
         delta = Vector((randomizer.uniform(-2, 2), randomizer.uniform(-3, 3), randomizer.uniform(-3, 3)))
-        art.add_box("Impact debris", target+delta, Vector((.36, .3, .34)), mats["iron"])
+        art.add_box("Impact debris", target+delta, Vector((.28, .25, .26)), mats["iron"])
     spray = random.Random(31)
     for _ in range(58):
         delta = Vector((spray.uniform(-1.9, -.2), spray.uniform(-2, 2), spray.uniform(-3.1, 3.1)))
-        art.add_box("Ion fragment", target+delta, Vector((spray.uniform(.06, .24),)*3), pulse)
+        art.add_box("Ion fragment", target+delta, Vector((spray.uniform(.065, .21),)*3), rim)
     # A broken incandescent edge on the struck bow, with cool ion spray in front.
     for _ in range(30):
         angle = spray.uniform(-1.45, 1.45)
         offset = Vector((-.39, -1.84*math.cos(angle), 2.52*math.sin(angle)))
         chip = target + offset + Vector([spray.uniform(-.42, .42) for _ in range(3)])
         art.add_box("Armor spall", chip, Vector((spray.uniform(.06, .21),)*3), mats["wick"])
-    for x, count, scale in ((muzzle, 47, 1), (target, 17, .61)):
+    for x, count, scale in ((muzzle, 47, 1), (target, 17, .34)):
         for _ in range(count):
             end = x + scale * Vector((randomizer.gauss(0, 3), randomizer.gauss(0, 2.6), randomizer.gauss(0, 2.7)))
             if x == muzzle and (end-x).dot(axis) < 0:
                 end -= 1.85 * axis * (end-x).dot(axis)
             art.add_beam_cylinder("Arc spark", x, end, .043, mats["plasma"], vertices=5, taper_end=.005)
-    art.add_point_light("Strike corona", target-Vector((1, .3, 0)), 7500, (.12, .86, 1), 2)
+    art.add_point_light("Strike corona", target-Vector((1, .3, 0)), 13200, (.001, .95, 1), 1.7)
     art.add_point_light("Plasma bounce", muzzle, 12900, (.12, .78, 1), 2)
     # Stagger the salvo. Only missiles that reach the dome produce a ripple.
     ripple = art.solid_material("Ripple blue", (.004, .12, .28, 1),
@@ -1774,7 +1792,7 @@ def sky_fire(gun, mats):
     ember = art.solid_material("Intercept amber", (.89, .29, .024, 1),
                                emission=(1, .32, .028), emission_strength=14)
     burst = random.Random(168)
-    echo = Vector((.0368, -.8869, .4605)).normalized()
+    echo = Vector((0.003998, -0.904357, 0.426757)).normalized()
     echo_center = center + echo*radius
     for r in (1.04, 1.56):
         pixel_ring("Fading echo", echo_center, echo, r, .14, ripple)
@@ -1785,23 +1803,23 @@ def sky_fire(gun, mats):
     # Last sample, launch offset, shield normal, then cubic handles relative
     # to launch and contact. The lower trails bend independently at both ends.
     flights = (
-        (97, (1.0, 6.02, 2.45), (-0.161111, -0.373648, 0.913471), (-42.005865, -1.263834, 10.17441), (17.840343, 8.734042, 12.177286)),
-        (96, (2.2, 4.3, 3.18), (0.007558, -0.381776, 0.924224), (-46.825991, 18.693838, 8.515723), (7.778514, -3.309413, 8.786717)),
-        (106, (3.4, 2.58, 3.91), (0.322698, -0.321989, 0.89005), (-29.976341, -1.010618, -11.920158), (17.950871, -5.544494, 25.290902)),
-        (93, (1.0, 0.86, 2.45), (-0.097839, -0.549112, 0.830002), (-42.775545, 10.449793, 0.847818), (9.992776, 4.051007, 13.258746)),
-        (89, (2.2, -0.86, 3.18), (0.342845, -0.518235, 0.783511), (-22.626777, 21.259131, 2.138111), (-5.302976, -1.320291, 13.754643)),
-        (82, (3.4, -2.58, 3.91), (0.461504, -0.674359, 0.576415), (-18.713039, 11.806582, -2.637048), (-27.14544, -3.541965, 28.177688)),
-        (81, (1.0, -4.3, 2.45), (0.431785, -0.614197, 0.660548), (-16.242131, 25.307839, 2.637005), (28.513152, 20.735989, 14.934921)),
-        (69, (2.2, -6.02, 3.18), (0.518381, -0.725924, 0.452012), (-26.805267, 12.097208, -0.886685), (29.178365, 22.207107, 23.592624)),
-        (106, (9.5043, -1.4284, -4.5687), (0.2611, -0.7994, 0.5411), (-32.9207, -15.6815, -6.5089), (22.8561, 1.9173, 1.7544)),
-        (96, (1.1833, 3.7379, -5.0407), (0.44331, -0.65297, 0.61421), (-77.4902, -19.558, -.0803), (27.2666, -8.1759, 2.8782)),
-        (95, (6.5817, -2.7759, -4.185), (0.4435, -0.7277, 0.5232), (-27.0845, -6.9778, -5.7725), (74.4912, -6.7979, 0.7384)),
-        (88, (7.6655, -3.9696, -3.5738), (-0.0172, -0.7897, 0.6132), (-37.3387, -15.2123, -4.5195), (48.0633, -11.7891, -6.6421)),
-        (82, (5.1897, -5.8138, -3.099), (0.0573, -0.7851, 0.6168), (-38.0186, -18.9276, -7.7606), (34.8367, -19.2742, -2.5854)),
-        (87, (5.8498, -6.6727, -3.0983), (0.134, -0.8807, 0.4544), (-92.9956, -32.626, -3.9462), (28.2364, -9.5606, 3.6412)),
-        (106, (6.5654, -7.4867, -2.7405), (0.2853, -0.9202, 0.2682), (-21.36, -22.888, -7.8216), (17.1396, -9.0127, -0.5838)),
-        (106, (6.3, -10.4, -1.77), (-0.2113, -0.9026, 0.375), (-96.4243, -34.2467, -5.1494), (-6.7326, -19.8929, -0.0162)),
-        (102, (5.12, -8.39, -2.95), (-0.0426, -0.9516, 0.3044), (-69.3609, -33.5801, -5.4248), (-1.2436, -13.6456, 1.9703)),
+        (97, (1.0, 6.02, 2.45), (-0.204554, -0.371295, 0.905703), (-43.102735, -1.629414, 10.160977), (17.851899, 9.07091, 11.882682)),
+        (96, (2.2, 4.3, 3.18), (-0.041861, -0.393477, 0.918381), (-47.817666, 18.372602, 8.523607), (7.362229, -3.279951, 8.364973)),
+        (106, (3.4, 2.58, 3.91), (0.44822, -0.192934, 0.872855), (-21.823717, 1.552667, -12.389263), (19.646679, -5.293634, 26.872201)),
+        (93, (1.0, 0.86, 2.45), (-0.140132, -0.556195, 0.819152), (-44.396761, 9.947571, 0.877019), (9.524555, 3.770671, 12.877282)),
+        (89, (2.2, -0.86, 3.18), (0.260398, -0.567672, 0.780988), (-26.556797, 20.093788, 2.169066), (-6.779688, -2.399837, 12.628526)),
+        (82, (3.4, -2.58, 3.91), (0.43744, -0.705051, 0.558166), (-19.660477, 11.642403, -2.48623), (-28.47266, -3.706939, 27.134797)),
+        (81, (1.0, -4.3, 2.45), (0.357292, -0.664629, 0.65621), (-18.209696, 24.897801, 2.684723), (25.642528, 19.226408, 13.78134)),
+        (69, (2.2, -6.02, 3.18), (0.527804, -0.739583, 0.417661), (-26.659024, 12.179058, -0.859842), (28.109221, 22.250163, 23.229153)),
+        (106, (9.5043, -1.4284, -4.5687), (0.221594, -0.824045, 0.521388), (-32.788257, -15.669733, -6.501913), (23.528433, 2.716654, 1.2909)),
+        (96, (1.1833, 3.7379, -5.0407), (0.35068, -0.709768, 0.610944), (-79.324337, -20.254483, -0.068519), (23.325191, -8.375841, 2.938441)),
+        (95, (6.5817, -2.7759, -4.185), (0.389017, -0.766551, 0.510946), (-30.024344, -7.881233, -5.680467), (68.198366, -6.929065, 0.989825)),
+        (88, (7.6655, -3.9696, -3.5738), (-0.053357, -0.803996, 0.592236), (-38.591581, -15.541512, -4.493337), (47.330797, -11.340599, -6.610264)),
+        (82, (5.1897, -5.8138, -3.099), (0.02493, -0.802399, 0.596267), (-39.304965, -19.262713, -7.726952), (33.710585, -18.631615, -2.501385)),
+        (87, (5.8498, -6.6727, -3.0983), (0.105424, -0.899127, 0.424801), (-93.311327, -32.717474, -3.948925), (28.311048, -9.018945, 3.421289)),
+        (106, (6.5654, -7.4867, -2.7405), (0.27822, -0.933925, 0.22445), (-21.974587, -23.012254, -7.800744), (17.345826, -8.651535, -0.808374)),
+        (106, (6.3, -10.4, -1.77), (-0.240161, -0.911481, 0.333954), (-96.770204, -34.315134, -5.150396), (-6.481987, -19.564737, -0.121089)),
+        (102, (5.12, -8.39, -2.95), (-0.061898, -0.963765, 0.259472), (-69.69177, -33.647622, -5.412473), (-0.98116, -13.345097, 1.794317)),
     )
     # Keep each wake independent. The first tuple marks visible ash after
     # dispersion near launch. The second counts hot samples behind each motor.
@@ -1812,7 +1830,7 @@ def sky_fire(gun, mats):
         path = group(f"Wake {i+1:02}")
         direction = Vector(radial).normalized()
         contact = center + direction * radius
-        start = target + Vector(launch)
+        start = BATTLESHIP_BOW + Vector(launch)
         first = start + Vector(outbound)
         second = contact + Vector(inbound)
 
@@ -1872,7 +1890,7 @@ def sky_fire(gun, mats):
                 jitter = Vector([dust.uniform(-.21, .21) for _ in range(3)])
                 if i < 8:
                     # The painted return catches light almost to the launcher.
-                    spread = .13 + spread*.81
+                    spread = .11 + spread*.78
                 spread *= density
                 cluster = wake_cluster(pos + jitter, spread * wake_scale, (i+j) % 6, mats)
                 cluster.parent = path
@@ -1891,9 +1909,9 @@ def sky_fire(gun, mats):
                 if i < 8 and age < 6:
                     for _ in range(4):
                         offset = Vector([dust.uniform(-.27, .27) for _ in range(3)])
-                        width = dust.uniform(.13, .34)*(1-age*.12)
+                        width = dust.uniform(.10, .25)*(1-age*.12)
                         art.add_box("Launch ember", pos+offset-segment*dust.random(), Vector((width,)*3),
-                                    mats["core" if age < 2 else "flare"])
+                                    mats["flare" if age < 2 else "apricot"])
                 elif 0 < age <= 6 and i in (8, 11, 12, 14):
                     # A short taper joins the first scattered embers at long range.
                     art.add_beam_cylinder("Distant exhaust", pos-segment, pos, .126-.014*age,
