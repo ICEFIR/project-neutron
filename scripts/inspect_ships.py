@@ -618,6 +618,14 @@ def check_study_markers(scene, parts, page, variant):
     if [m["id"] for m in markers] != [f"L{i:02d}" for i in range(1, 65)]:
         raise ValueError("Keep the 64 original Leviathan locations in order")
     sample = ship_face_sampler(scene, parts)
+    # A visible muzzle can still leave the sloped armor hidden by a gallery pier.
+    # The counter should support the hatch and rise in steps behind it.
+    for x, y, expected in ((1197, 475, "Battery face"), (1245, 527, "Hatch pane"),
+                           (1246, 527, "Hatch pane"), (1245, 538, "Hatch lintel"),
+                           (1280, 545, "Transom strake"), (1284, 555, "Outside ship"),
+                           (1270, 560, "Transom shoe"), (1270, 565, "Outside ship")):
+        if sample(x, y)[0].split(".")[0] != expected:
+            raise ValueError(f"Expected {expected} at {(x, y)} on {variant} stern")
     for marker in markers:
         key = marker["id"]
         title, coords = report[key][:2]

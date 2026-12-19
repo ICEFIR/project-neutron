@@ -443,7 +443,17 @@ Start with the [full-frame study](../assets/concept/leviathan-study.html). Switc
 | 6× | A red vertical fitting interrupts the dark side. Short highlights follow the curve above the step in the keel. | A copper service pipe with accessible unions marks the end of the plated belt. The lower return turns back into the hull. These are proposed cooling connections. The image cannot establish fluid type or flow direction. |
 | 10× | A dark framed opening contains one pale upright mark beside a short horizontal projection. The light edge beneath it is thicker than a rail. | Model the frame and sill in partial blocks. Recess a pilot lamp in the service opening so the jamb casts a shadow. Bracket a short inspection walk against the outer plating for access to the strakes. A figure or reflected sky could also explain the pale mark. The walk has no demonstrated crew route yet. |
 
-The earlier check used a turret center as a proxy for the whole group. Check the tip positions, number of levels, visible recess and lower silhouette independently. An unchanged center can hide a change to any of those features.
+**Why the gun looked short.** The original model put the muzzle tips close to the painted marks, but at L61 the first visible surface was the raised side plating. Lowering it exposed a bridge brace on Solis. The revised Solis gallery keeps three pointed bays over a shorter run. Both studies carry the upper mounts farther forward and inboard. Their tubes extend beyond the gallery. The lower pair has a pitched end plate beside its sloping side shield. At (1197, 475) the camera now sees that face on both ships, with 23 of the surrounding 25 rays landing on the same panel. The upper tubes still overlap each other. The lower shield reads as two different planes where the painted highlight is almost continuous.
+
+**Counter and hatch.** Follow the line from the low gun through the copper downpipe to the hatch. The thinner recessed light at (1245, 527) sits next to a dark mullion above a projecting sill. The bracketed ledge starts beside the frame. The L62 sample on the ledge is still 13 pixels right of the painted mark. The ten short outer plates now end in rising shoes, with ties spanning the gap back to the narrower hull. The original 120 structural sections stay fixed. At x = 1270 a ray hits a shoe at y = 560 and clears the ship at y = 565. The painted edge uses finer steps. These rays test the view in the saved pose. They cannot establish crew access or a safe moving gun arc.
+
+The Solis samples below use the same mean sRGB method as the discharge study. The extra fill under the overhang brings back the corner. The hatch still looks brighter and more regular than the pale mark in the painting. The discharge table above records the earlier pass. After the stern lighting change its lower hull and middle plate samples are 31 / 29 / 28 and 156 / 115 / 82.
+
+| Region | Origin and size | Concept | Before stern pass | After stern pass |
+|---|---|---|---|---|
+| Lower turret | 1189,457 · 32 × 17 | 120 / 91 / 75 | 82 / 68 / 59 | 99 / 83 / 73 |
+| Framed opening | 1226,513 · 39 × 26 | 91 / 69 / 58 | 94 / 75 / 59 | 95 / 80 / 68 |
+| Under the ledge | 1257,539 · 27 × 19 | 104 / 77 / 57 | 26 / 19 / 13 | 107 / 85 / 68 |
 
 #### Following the loads through the ship
 

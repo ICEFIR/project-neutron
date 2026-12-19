@@ -100,3 +100,4 @@ See [Recheck after every change](regression.md) for sampling the revised shot, m
 - After assigning materials per instance, reopen the scene and inspect the actual slots on distant subjects. Check a deliberately broken copy or earlier failed trial to show that the review catches missing finishes.
 - At 10× check which dots repeat at each seam. Trace the material under each mark. Sparks can cross a fastener even when a ray finds the right surface.
 - Sample adjacent faces separately under a flash. Check which face is brighter and by how much. Return to the full frame with atmosphere on to check whether haze hides the far side.
+- Check the visible root and tip separately. Sample both sides of each step where the ship meets the sky.
