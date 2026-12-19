@@ -97,9 +97,9 @@ See [Recheck after every change](regression.md) for sampling the revised shot, m
 ## Recheck light, environment and motion cues together
 
 - Compare fixed regions on the full reference grid after each lighting change. Record the size, coordinates, color space, earlier values and final values. Sample a shadow, a lit edge and an independent background area. A close mean can hide green and violet blocks averaging to grey. Inspect the distribution of neighboring faces at 6× and 10× before accepting a material.
-- Trace gaps in the skyline down to the ground. A missing river can come from a ridge in front of it. A bare slope can come from a planting exclusion even when the scene contains thousands of trees. Verify the visible bank, snow ledges, foliage and water through the shot camera. Treat terrain scale, cloud thickness and atmospheric depth as separate controls.
+- Trace skyline gaps to the ground. A ridge can hide a river. A planting exclusion can leave a bare slope. Verify the visible bank, snow ledges, foliage and water through the shot camera. Treat terrain scale, cloud thickness and atmospheric depth as separate controls.
 - For a ring or tube recover the cross sections from connected edges before changing its shape. Compare neighboring angles and thickness after subdivision. A matching vertex count can still produce a twisted surface. Check the strongest edge against both sky and solid geometry.
 - After assigning materials per instance, reopen the scene and inspect the actual slots on distant subjects. Check a deliberately broken copy or earlier failed trial to show that the review catches missing finishes.
 - At 10× check which dots repeat at each seam. Trace the material under each mark. Sparks can cross a fastener even when a ray finds the right surface.
 - Sample adjacent faces separately under a flash. Check which face is brighter and by how much. Return to the full frame with atmosphere on to check whether haze hides the far side.
-- Check the visible root and tip separately. Sample both sides of each step where the ship meets the sky.
+- Check root and tip separately. For an offset pivot, trace both bearing centers through the saddle. Recheck support feet and gear teeth after moving it. Sample both sides of each step where the ship meets the sky.

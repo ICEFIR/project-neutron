@@ -1379,7 +1379,7 @@ def check_chamber_joints(bore):
         # The flats and their diagonal midpoints can drift independently.
         points = [obj.matrix_local @ v.co for v in obj.data.vertices]
         return sorted({round(abs(p.y), 4) for p in points
-                       if abs(p.y) >= abs(p.z) and (abs(abs(p.y) - abs(p.z)) < .0001) == diagonal})
+                       if abs(p.y) + .0001 >= abs(p.z) and (abs(abs(p.y) - abs(p.z)) < .0001) == diagonal})
 
     chambers = [o for o in bore.children if o.name.startswith("Honey hydraulic recoil cylinder")]
     joints = [o for o in bore.children if o.name.startswith("Sight glass joint")]
@@ -1530,9 +1530,21 @@ def check_study_gear(parts):
         vertices = [obj.matrix_world @ v.co for v in obj.data.vertices]
         return BVHTree.FromPolygons(vertices, [list(face.vertices) for face in obj.data.polygons])
 
+    saddle, = (o for o in parts if o.name == "Elevation saddle")
+    if bpy.data.objects["Siege battery"].parent != saddle:
+        raise ValueError("The complete battery must elevate on its saddle")
+    frame = saddle.matrix_world.inverted()
+    for name in ("Reduction gear hub", "Axle", "Axle boss", "Axle stub", "Axle collar"):
+        pair = [frame @ o.matrix_world.translation for o in parts if o.name.split(".")[0] == name]
+        if (len(pair) != 2 or pair[0].y * pair[1].y >= 0 or abs(pair[0].y + pair[1].y) > .001
+                or any(math.hypot(pt.x, pt.z) > .001 for pt in pair)):
+            raise ValueError(f"{name} must share the transverse elevation axis on both sides")
+
     gears = {o: surface(o) for o in parts if o.type == "MESH" and o.name.startswith("Reduction gear")}
     expected = {"Receiver lip": 12, "Receiver rim": 12, "Lip stud": 24, "Trunnion web": 14,
-                "Carriage foot": 6, "Foot band": 6, "King post": 4}
+                "Carriage foot": 6, "Foot band": 6, "King post": 4, "Carriage": 4,
+                "Socket flange": 36, "Bearing cheek": 4, "Bearing rebate": 4, "Cheek outline": 4,
+                "Cast ledge": 4, "Recoil gusset": 6, "Gusset edge": 6, "Gusset seat": 3}
     guards = [o for o in parts if o.name.split(".")[0] in expected]
     if not gears or Counter(o.name.split(".")[0] for o in guards) != expected:
         raise ValueError("Check the elevation gear, three receiver surrounds and two bearing supports")

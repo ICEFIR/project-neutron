@@ -400,7 +400,7 @@ For each hardware marker the inspector traces the first ship polygon through a p
 | Mark | Finding from both studies | Next visual test |
 |---|---|---|
 | Group L06–L12 | The paired iron pins now sit closer in value to the plates. Some airborne flecks still overlap the seams. At L10 the sampled cyan edge lands 22 pixels right on the two-stage ship and six left on Solis. | Keep the matched envelope. Track the flecks across frames and judge the two stage counts separately. |
-| Group L17–L28 | The bronze surrounds remain partially hidden behind the damper and wheel. At L26 the visible collar sample lies 11 pixels left and 23 up. | Compare axle height against the bottom of the pilot house before changing the bearing. |
+| Group L17–L28 | At L26 the collar sample moved from 11 pixels left and 23 up to one right and one up. L24 and L27 hit a spoke and a leg at the painted points. The platform sample at L28 remains 16 right and 18 down. | Compare the entire outline. The plate under the axle still extends too low even with the shaft near its mark. |
 | Group L29–L40 | The inner load is close beneath its trolley. The painted gap exposes more chain. The outer falls remain clear in front of the bridge. | Test a longer inner fall against the gear and sling, then recheck the hook path in motion. |
 | Group L41 and L60 | Tracing endpoints distinguishes the upper stay from the lower diagonal. The lower brace is at 1177,378 against 1181,381. One thick member stands in for two fine lines. | Check a twin brace against both the boom tip and the deck landing. |
 | Group L42–L56 | The Solis riser overlaps one inset diamond. The middle service boxes lack the painted seams. The aft lamp interrupts the pipe. The exposed keel vent at 845,707 is 27 pixels right and 15 down from the marked recess. | Inspect each lamp separately. Trace the pipe around the bracket and verify the vent from below. |
@@ -479,11 +479,22 @@ The Solis samples below use the same mean sRGB method as the discharge study. Th
 
 #### Following the loads through the ship
 
+In both 120-block studies the receiver sits ahead of the wheel. The original bore datum stays at ship-local X 2, Z 8.3. The new saddle pivots at X 3.68, Z 7.42 beneath the bore line. This offset is an inference from the side view. The tilted battery, three square jackets and three pairs of braces under the receivers sit above the fixed platform. An offset drive would also load the elevation lock during recoil. In play, check lock engagement before discharge and hold elevation until the carriage returns to battery.
+
+**Lighting check on the 1344 × 756 grid.** Each mean uses 8-bit sRGB. The before column is Solis at 1022694. L26 locates the lower edge of the collar. Its center still projects around 1015,403. At 10× the iron face is cooler than the painting and the near receiver still exposes too much bright honey. At 6× the thinner plume no longer covers the entire diagonal bed. The dark platform and the gap under the far glass still need attention.
+
+| Patch at x,y | Art | Before | Two stages | Solis |
+|---|---|---|---|---|
+| Bearing shadow 45 × 25 at 955,391 | 62/43/37 | 93/68/53 | 46/44/42 | 47/45/43 |
+| Lit receiver edge 30 × 29 at 867,354 | 102/67/40 | 202/125/43 | 209/132/56 | 216/137/60 |
+| Vent 40 × 22 at 772,433 | 75/54/45 | 78/63/56 | 81/50/29 | 83/53/32 |
+| Hull control 86 × 49 at 825,592 | 30/27/27 | 31/29/28 | 33/31/30 | 33/31/30 |
+
 At full size the reference reads as one heavy machine from the amber sleeves down to the side belt. At 3× the brightest gap in the earlier study was open sky between the inclined legs. At 10× the painting has a dark vertical plate there, a narrow edge catching light and a succession of ledges across the foot.
 
 | Assembly | Interpretation and build | Review limit |
 |---|---|---|
-| Glass to breech | A four-sided bronze surround seats the damper at the moving receiver. Shallow side plates clear the reduction gear. The upper and lower lips stand proud to give a shadow around the glass. Treat this as a fitted part of the receiver, outside the straight barrel run. | The first deep side plates crossed several teeth. The revised mesh check tests the surfaces of both gears against the new guards in the saved firing pose. A full elevation sweep still needs testing. |
+| Glass to breech | A four-sided bronze surround seats the damper at the moving receiver. Shallow side plates clear the reduction gear. The upper and lower lips stand proud to give a shadow around the glass. Treat this as a fitted part of the receiver, outside the straight barrel run. | The first deep side plates crossed several teeth. Lowering the axle also caught a tooth on a foot band. Both wheels now have a 4% smaller radius and narrower hubs. The revised mesh check tests the surfaces of both gears against the new guards in the saved firing pose. A full elevation sweep still needs testing. |
 | Elevation bearing | The wheel turns the battery about its transverse axle. Two inclined legs spread the force onto the projecting platform. A stepped iron web and a split central post stiffen each support. Shoes and struts carry the reaction into the side structure. | Alternate full plates and shorter ledges across the web. At 6× the dark mass should read through steam while the teeth remain distinct above it. Static members do not prove a working drive or a structural rating. |
 | Command tower | Three bracketed lookout levels put the watch above the working deck. Narrow rails and dark undersides separate the floors. The existing signal yard stays with the tower, behind the hoist. | Check the two hoist loads against the rail silhouette. The human refit keeps its pointed arches. The source is too small to establish the glazing pattern. |
 | Forward shoulder | Half courses soften the largest drops below the blunt deck lip. The two diamond lights share an armored seat below the short pipe. Both would be serviced from inside the hull. | These slabs are outer plating and remain outside the structural station count. The light placement is a visual cue. No source establishes a navigation code. |
