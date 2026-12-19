@@ -6,6 +6,7 @@
 <style>
 *{box-sizing:border-box}
 body{margin:auto;padding:3vw;max-width:1500px;background:#10171e;color:#f1f3f3;font:17px/1.5 system-ui}
+a{color:#92e1ff}
 header,nav{display:flex;align-items:center;flex-wrap:wrap;gap:.6em}
 header{justify-content:space-between;color:#a7bcc8;letter-spacing:.12em;font-size:.8em}
 nav{margin:1.5em 0}h1{font-size:clamp(22px,3vw,36px);margin:.2em 0}
@@ -24,6 +25,13 @@ aside{border-top:1px solid #3a505d;color:#b7cdd7}aside b{color:#fff}
 <article><h2>Original painting</h2><img id="conceptFrame" alt="Complete concept painting"></article>
 <article><h2>Cycles render</h2><img id="renderFrame" alt="Complete Blender render"></article>
 </section>
+<div id="classes" hidden>
+<section aria-label="Beam fleet">
+<article><h2>Battlecruiser · 13 blocks</h2><img id="cruiser" alt="Extended boiler shoulder under the paired stacks"></article>
+<article><h2>Battleship · 15 blocks</h2><img id="heavy" alt="Larger beam cannon and four banks of missile cells"></article>
+</section>
+<p>The numbered comparison below uses the original Cycles baseline. <a href="../../docs/assets/concept/00-Start.html">Inspect both new classes at 3×, 6× and 10×</a>.</p>
+</div>
 <nav>
 <select id="filter" aria-label="Filter by result"><option>All</option><option>Close</option><option>Partial</option><option>Missing</option><option>Obscured</option></select>
 <button id="prev" aria-label="Previous part">←</button>
@@ -45,6 +53,11 @@ aside{border-top:1px solid #3a505d;color:#b7cdd7}aside b{color:#fff}
 <script>
 const data = /*AUDIT*/;
 const el = id => document.getElementById(id);
+if (data.variants.length) {
+  el('cruiser').src = data.variants[0];
+  el('heavy').src = data.variants[1];
+  el('classes').hidden = false;
+}
 const images = {};
 for (const [key, urls] of Object.entries(data.images)) {
   images[key] = urls.map(url => {

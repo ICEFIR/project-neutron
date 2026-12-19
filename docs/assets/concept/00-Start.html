@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Skybattle · Battleship hull studies</title>
+<title>Skybattle · Beam fleet</title>
 <style>
 body{color:#efece6;background:#111c27;font:17px/1.5 system-ui;margin:2em auto;padding:0 4%;max-width:1344px}
 h1,h2{line-height:1.12;margin:.5em 0} small,figcaption{color:#facb87;letter-spacing:.06em}
@@ -13,22 +13,24 @@ button[aria-pressed=true]{background:#edbc78;color:#111c27}
 #detail{overflow:auto}canvas{display:block}article{padding-top:1em}
 </style>
 <small>PROJECT NEUTRON &nbsp; / &nbsp; SKYBATTLE</small>
-<h1>Two battleship hulls</h1>
-<p>Follow the timber from the stern steps past the turret to the narrow bow. Both studies use the same camera, gun and lighting. Open a frame at its original resolution.</p>
+<h1>Beam battlecruiser and battleship</h1>
+<p>The 13-block battlecruiser follows the painting. The 15-block battleship carries a heavier beam and sixteen missile cells. Both use the same camera and lighting. Open a frame at its original resolution.</p>
 <figure><figcaption>01 &nbsp; Concept</figcaption><a href="banner-skybattle.jpg"><img src="banner-skybattle.jpg" alt="Painted ship behind a shield firing a beam at a distant battleship"></a></figure>
-<figure><figcaption>02 &nbsp; 13 blocks across</figcaption><a href="skybattle-13.png"><img src="skybattle-13.png" alt="Narrower gun deck and inward drive supports"></a></figure>
-<figure><figcaption>03 &nbsp; 15 blocks across</figcaption><a href="skybattle-15.png"><img src="skybattle-15.png" alt="Broader gun deck and longer shoulders around the wheel train"></a></figure>
+<figure><figcaption>02 &nbsp; Battlecruiser · 13 blocks across</figcaption><a href="skybattle-13.png"><img src="skybattle-13.png" alt="Widened boiler shoulder and a slim gun deck"></a></figure>
+<figure><figcaption>03 &nbsp; Battleship · 15 blocks across</figcaption><a href="skybattle-15.png"><img src="skybattle-15.png" alt="Heavy beam cannon with four open missile banks"></a></figure>
 <h2>Inspect the construction</h2>
-<p>Both hulls are 48 blocks long. The wider one leaves another block on each side of the turret. The shafts and outriggers move with the sides. Both have a stepped counter below the exhaust, a terraced gun foundation and a raised foredeck that steps down into the stem.</p>
+<p>Both hulls are 48 blocks long. The cruiser widens to 11 blocks under the boilers two stations earlier. The battleship increases the gun diameter by 32% and raises its pivot by 0.92 blocks. The wider one leaves another block on each side of the turret. The shafts and outriggers move with the sides. Both have a stepped counter below the exhaust, a terraced gun foundation and a raised foredeck that steps down into the stem.</p>
 <nav>
-<a href="../../../studio/studies/skybattle-13.blend">13-block Blender study</a>
-<a href="../../../studio/studies/skybattle-15.blend">15-block Blender study</a>
+<a href="../../../studio/studies/skybattle-13.blend">Battlecruiser · Blender</a>
+<a href="../../../studio/studies/skybattle-15.blend">Battleship · Blender</a>
 <a href="render-blender-skybattle.png">Earlier 15-block render</a>
 </nav>
+<details><summary>Battleship launch deck · overhead cutaway</summary><p>The accelerator and battle effects are hidden from this camera to show all four banks. Its shadow remains on the deck.</p><img src="skybattle-deck.png" alt="Four rows of four open launch cells around the chase mounts"></details>
 <article>
 <nav>
 <select aria-label="Hull region" id="region"></select>
 <button type="button" data-scale="3" aria-pressed="true">Assembly · 3×</button>
+<button type="button" data-scale="6" aria-pressed="false">Close · 6×</button>
 <button type="button" data-scale="10" aria-pressed="false">Detail · 10×</button>
 </nav>
 <p>Each row uses the same frame coordinates, with nearest sampling. Scroll sideways if needed.</p>
@@ -36,6 +38,9 @@ button[aria-pressed=true]{background:#edbc78;color:#111c27}
 </article>
 <script>
 const regions = [
+  ["Boiler shoulder and valves",122,421,300,222,285,513],
+  ["Heavy beam and cradle",267,291,393,208,296,348],
+  ["Launch cells",466,369,230,119,520,388],
   ["Stern and rudder",40,396,363,341,103,499],
   ["Boiler terrace",128,407,248,166,235,457],
   ["Turret shoulder",274,365,313,258,359,458],
@@ -51,7 +56,7 @@ let scale = 3
 for (const [name] of regions) region.add(new Option(name))
 function draw() {
   const [,x,y,w,h,u,v] = regions[region.selectedIndex]
-  const [left,top,width,height] = scale === 3 ? [x,y,w,h] : [u,v,116,84]
+  const [left,top,width,height] = scale === 3 ? [x,y,w,h] : scale === 6 ? [u-32,v-18,180,120] : [u,v,116,84]
   detail.replaceChildren()
   for (const image of frames) {
     const canvas = document.createElement("canvas")

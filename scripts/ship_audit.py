@@ -76,18 +76,22 @@ def add_materials(pairs, markdown):
         row["material"] = f"{target} · {confidence}. {evidence}"
 
 
+def encode_frame(comparison, name):
+    data = (ART / name).read_bytes()
+    digest = hashlib.sha256(data).hexdigest()
+    if comparison.splitlines().count(f"- `{name}` `{digest}`") != 1:
+        raise ValueError(f"Reinspect changed image {name} before revising the report")
+    mime = "jpeg" if name.endswith(".jpg") else "png"
+    return f"data:image/{mime};base64," + base64.b64encode(data).decode()
+
+
 def images(comparison, selected=None):
     shots = {selected: SHOTS[selected]} if selected else SHOTS
     encoded = {}
     for prefix, (_, _, *files) in shots.items():
         encoded[prefix] = []
         for name in files:
-            data = (ART / name).read_bytes()
-            digest = hashlib.sha256(data).hexdigest()
-            if comparison.splitlines().count(f"- `{name}` `{digest}`") != 1:
-                raise ValueError(f"Reinspect changed image {name} before revising the report")
-            mime = "jpeg" if name.endswith(".jpg") else "png"
-            encoded[prefix].append(f"data:image/{mime};base64," + base64.b64encode(data).decode())
+            encoded[prefix].append(encode_frame(comparison, name))
     return encoded
 
 
@@ -101,7 +105,12 @@ def main():
     comparison = (DESIGN / "ship-comparison.md").read_text()
     pairs = validate((DESIGN / "ship-anatomy.md").read_text(), comparison, selected)
     add_materials(pairs, (DESIGN / "ship-materials.md").read_text())
-    payload = json.dumps(dict(rows=pairs, images=images(comparison, selected))).replace("<", r"\u003c")
+    frames = images(comparison, selected)
+    variants = []
+    if selected == "S":
+        for beam in (13, 15):
+            variants.append(encode_frame(comparison, f"skybattle-{beam}.png"))
+    payload = json.dumps(dict(rows=pairs, images=frames, variants=variants)).replace("<", r"\u003c")
     page = Path(__file__).with_name("ship_audit.html").read_text()
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(page.replace("/*AUDIT*/", payload))

@@ -48,11 +48,18 @@ Both scenes use original 16×16 textures on a culled valley mesh. A close camera
 
 ## Skybattle
 
-### Battleship end studies
+### Beam fleet
 
-Open the [full-frame comparison](../assets/concept/00-Start.html) locally. It shows the original, the 13-block study and the 15-block study, followed by matching 3× and 10× crops. The two packed Blender files in `studio/studies/` are independent art studies. Render the saved Sky Duel camera in each file to reproduce its frame. The procedural generator still produces the 15-block baseline below. Its inspection markers refer to that baseline.
+[Review both classes](../assets/concept/00-Start.html) with the painting first, then the full shots and matching 3×, 6× and 10× crops. Both use the same lighting, camera, 48-block hull length, seven-block structural depth and four twin chase mounts. Width counts structural blocks before armor and outriggers.
 
-Both studies have a stepped counter below the intake, a broader foundation for the first chase gun, short sight slits, paired mooring posts and a raised timber forecastle stepping down into the stem. The camera and main cannon remain fixed. Width changes include the attached drive and fittings. The 13-block model carries the narrower wall farther aft. The 15-block version gains a shoulder beneath the boiler and a broader shelf through the forward gun ports. The extra lower plating hides more of the bow knee. Both stems still have a squarer termination than the painting, and the stern grille is darker. The fittings are proposed forms for the cinematic model.
+| Class | Construction and operating intent | Editable set |
+|---|---|---|
+| [Beam battlecruiser](../assets/concept/skybattle-13.png) | Primary interpretation of the painting. The boiler shelf widens from nine to eleven blocks at station −15, two stations earlier. A three-course oak sill carries the paired stacks above the recessed red return. The valve bank shifts 0.64 block aft. Thirteen blocks under the gun keep a slim profile toward the bow. | [Cruiser](../../studio/studies/skybattle-13.blend) |
+| [Beam battleship](../assets/concept/skybattle-15.png) | Heavy derivative. The fifteen-block waist supports a wider cradle. The accelerator gains 32% in diameter, sits 0.92 block higher and loses 6% in axial length to fit inside the shield. Four banks of four vertical missile cells flank the forward guns. | [Battleship](../../studio/studies/skybattle-15.blend) |
+
+The [overhead cutaway](../assets/concept/skybattle-deck.png) hides the accelerator from the camera. The open doors obscure most missile caps from the duel camera. The first inboard arrangement put a launch path through a field winding. Moving the banks outward cleared the center and four edge rays per cell for twenty blocks in the saved firing pose. Traverse, door animation, ammunition feed and playable placement remain untested. The larger weapon deliberately moves the breech pilot to (319, 386), pivot pin to (483, 366) and terminal to (675, 290) on the reference grid.
+
+Render each packed set with its saved Sky Duel camera. The numbered results below and the procedural generator cover the earlier 15-block baseline. The two class files are independent Blender assets. Both retain a squarer stem and darker stern intake than the painting.
 
 ### Procedural baseline
 
@@ -502,3 +509,5 @@ The viewer checks these SHA-256 digests before pairing crops. Reinspect changed 
 - `render-blender-skybattle.png` `7d23990a6c4abf3bc979b4aedb852060905f7edf1cd75549a49d0b4fc80f61ee`
 - `concept-super-cannon.jpg` `6aa930ca0fe680e1d2c9ba2c488a8da56ccddfe5f5a63370b4b775900f7c8e1e`
 - `render-blender-super-cannon.png` `27da35b5896fd79728de4cfc9c99721a2396b2c73b3711001fcf49f93eaa22d4`
+- `skybattle-13.png` `aabfc97cfe542f76d21d833222de18daf38ae749d8772137b66a4af5b2a6d503`
+- `skybattle-15.png` `1ff424bb12b6cd7807028a231001adeff1d02e840966814ef2f90c86cacc9073`
