@@ -53,3 +53,9 @@ Fit against the outermost fittings in the firing pose. Inspect which parts deter
 Find the most distant vertices in the posed assembly. View their supports in plan and compare the same area with the painting at 10×. A rail hanging beyond its last upright or a wide end course can distort the fit of the entire sphere. Preserve the overall length, structural support and clearance when testing an alternative. Measure the new extent from the actual vertices again.
 
 Trace individual rays to a post and its projecting head, a chest and its latch, and the near and far outlets. Then check the graded frame at those points. A mesh hit can be correct while a bright lattice edge or steam hides the feature. Try rotating the complete lattice around the field center before changing intensity. Check the opposing limb and crown after every rotation.
+
+### Resolve a distant propeller against haze
+
+Project the hub, shaft ends and paddle tips through the shot camera. Measure how many pixels one more block along the shaft would buy. When several blocks collapse into a few pixels, compare the broadside before extending anything. Check the silhouette of the stepped blade and hub in a neutral view. Verify that each shaft runs through its hub and compare the sum of the swept radii with the distance between parallel axes.
+
+Sample the fan, hull below the bridge, deck and adjacent sky separately. Compare each with the same patch in the painting at native resolution. A change to high-altitude haze can restore the fan while flattening the horizon or darkening the bridge. Check all four patches after changing a light, including the gap to the next ship. Distinguish overlapping blades from a hole in the hull with a view along the deck.

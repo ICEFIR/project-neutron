@@ -1415,13 +1415,16 @@ def siege_fire(mouths, axis, mats):
                 vertex.co.z += .04*math.sin(7*theta + layer)
 
 
-def pixel_ring(name, center, axis, radius, pitch, mat):
+def pixel_ring(name, center, axis, radius, pitch, mat, *, erosion=0):
     """Build a one-cell outline in the impact plane, then orient the whole grid."""
     orientation = axis.to_track_quat("Z", "Y")
+    chips = random.Random(53) if erosion else None
     cells = round(radius / pitch)
     for x in range(-cells, cells+1):
         for y in range(-cells, cells+1):
             if abs(math.hypot(x, y)-cells) <= .52:
+                if chips and chips.random() < erosion:
+                    continue
                 offset = orientation @ Vector((x*pitch, y*pitch, 0))
                 art.add_box(name, center+offset, Vector((pitch*.98,)*3), mat, orientation.to_euler())
 
@@ -1492,7 +1495,7 @@ def sky_shield(center, radius, muzzle, axis):
     # Restrict radiance to grazing angles so the deck stays legible through the field.
     tree = field.node_tree
     falloff = next(node for node in tree.nodes if node.type == "MAP_RANGE")
-    falloff.inputs["From Min"].default_value = .437
+    falloff.inputs["From Min"].default_value = .43
     bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=5, radius=radius, location=center)
     dome = bpy.context.active_object
     dome.name = "Containment"
@@ -1515,8 +1518,8 @@ def sky_shield(center, radius, muzzle, axis):
     tree.links.new(normal.outputs[0], facing.inputs[0])
     tree.links.new(geometry.outputs["Incoming"], facing.inputs[1])
     falloff = next(node for node in tree.nodes if node.type == "MAP_RANGE")
-    falloff.inputs["From Min"].default_value = .658
-    falloff.inputs["From Max"].default_value = .26
+    falloff.inputs["From Min"].default_value = .619
+    falloff.inputs["From Max"].default_value = .306
     incidence = tree.nodes.new("ShaderNodeMath")
     incidence.operation = "ABSOLUTE"
     tree.links.new(facing.outputs["Value"], incidence.inputs[0])
@@ -1563,8 +1566,8 @@ def sky_shield(center, radius, muzzle, axis):
     gain = tree.nodes.new("ShaderNodeMapRange")
     gain.inputs["From Min"].default_value = .29
     gain.inputs["From Max"].default_value = .71
-    gain.inputs["To Min"].default_value = .095
-    gain.inputs["To Max"].default_value = .31
+    gain.inputs["To Min"].default_value = .067
+    gain.inputs["To Max"].default_value = .346
     tree.links.new(charge.outputs["Fac"], gain.inputs["Value"])
     tree.links.new(gain.outputs[0], strength.inputs[1])
     tree.links.new(fade.outputs[0], strength.inputs[0])
@@ -1572,7 +1575,7 @@ def sky_shield(center, radius, muzzle, axis):
     stepped_field(center, radius, grid)
 
 
-BATTLESHIP_YAW = .1
+BATTLESHIP_YAW = .119
 BATTLESHIP_BOW = Vector((93, -4.7, 16.8))
 
 
@@ -1700,20 +1703,23 @@ def battleship(mats):
         ship.axle("Battleship engine", 55, y, .82, 1.24, 9, "pod copper")
         for x in (51, 55, 59):
             ship.axle("Cowl band", x, y, .82, 1.38, .85, "brass")
-        ship.axle("Battleship shaft", 61, y, .82, .46, 4.6, "iron")
+        ship.axle("Battleship shaft", 61.15, y, .82, .46, 4.9, "iron")
         fan = group("Battleship rotor", root, (61.7, y, .82))
-        fan.rotation_euler.x = side*.07
+        fan.rotation_euler.x = side*.065
+        ship.axle("Fan boss", .575, 0, 0, 1.21, 1.6, "gunmetal", fan)
+        ship.axle("Fan lock", 1.6, 0, 0, .86, .52, "bronze", fan)
+        ship.axle("Shaft cap", 2.21, 0, 0, .61, .72, "bronze", fan)
         box("Fan spar", (0, 0, 0), (.7, .87, 6.2), "gunmetal", fan)
         for end in (-1, 1):
-            box("Fan paddle", (0, 0, end*1.92), (1, 1.55, 2.11), "iron", fan)
-            box("Fan tip", (0, 0, end*2.96), (1.12, 1.28, .35), "brass", fan)
+            box("Fan paddle", (0, 0, end*1.55), (1.2, 1.85, 1.54), "gunmetal", fan)
+            box("Fan tip", (0, 0, end*2.76), (1.08, 1.18, .88), "iron", fan)
         for x in (32, 38):
             y = side*(beam_at(x)+.45)
             box("Stern duct", (x, y, .65), (4.4, .68, .9), "rim copper")
             for u in (-1.7, 0, 1.7):
                 box("Duct bracket", (x+u, y, .65), (.33, .93, 1.3), "iron")
-    art.add_point_light("Forecastle bounce", Vector((90, -10, 19)), 2800, (1, .47, .2), 2)
-    art.add_point_light("Battleship rim", Vector((110, -12, 17)), 8500, (1, .52, .24), 3)
+    art.add_point_light("Forecastle bounce", Vector((90, -10, 19)), 4350, (1, .59, .35), 2)
+    art.add_point_light("Battleship rim", Vector((110, -12, 17)), 14600, (1, .68, .46), 4)
     return root
 
 
@@ -1803,14 +1809,14 @@ def sky_fire(gun, mats):
     puff("Ion impact", target, (.86, .86, .86), mats["plasma"])
     rim = art.solid_material("Ion edge", (.01, .38, .4, 1),
                              emission=(.015, .89, 1), emission_strength=3.65)
-    pixel_ring("Impact halo", target-axis*3.6, axis, 4.15, .18, rim)
+    pixel_ring("Impact halo", target-axis*3.6, axis, 4.15, .26, rim, erosion=.26)
     for i in range(42):
         delta = Vector((randomizer.uniform(-2, 2), randomizer.uniform(-3, 3), randomizer.uniform(-3, 3)))
         art.add_box("Impact debris", target+delta, Vector((.28, .25, .26)), mats["iron"])
     spray = random.Random(31)
     for _ in range(58):
-        delta = Vector((spray.uniform(-1.9, -.2), spray.uniform(-2, 2), spray.uniform(-3.1, 3.1)))
-        art.add_box("Ion fragment", target+delta, Vector((spray.uniform(.065, .21),)*3), rim)
+        delta = Vector((spray.uniform(-1.9, -.2), spray.uniform(-3.5, 2.35), spray.uniform(-3.3, 4.7)))
+        art.add_box("Ion fragment", target+delta, Vector((spray.uniform(.075, .24),)*3), rim)
     # A broken incandescent edge on the struck bow, with cool ion spray in front.
     for _ in range(30):
         angle = spray.uniform(-1.45, 1.45)
@@ -2483,7 +2489,7 @@ def render_ship(shot, args, output_dir):
                 stop.color = (*color, 1)
         gradient.outputs["Result"].links[0].to_node.inputs["Factor"].default_value = .46
         sunset = next(n for n in world.nodes if n.type == "MIX" and n.blend_type == "ADD")
-        sunset.inputs["B"].default_value = (10.2, 5.9, .001, 1)
+        sunset.inputs["B"].default_value = (8.8, 4.3, .001, 1)
         mats["cloud_low"] = art.solid_material("Cloud shelf", (.32, .19, .14, 1), roughness=.95,
                                                emission=(.23, .115, .095), emission_strength=.43)
         # Cool the high sky above the amber horizon, including the gaps in the banks.
@@ -2758,6 +2764,19 @@ def render_ship(shot, args, output_dir):
         separate = haze_nodes.nodes.new("ShaderNodeSeparateXYZ")
         haze_nodes.links.new(position.outputs["Generated"], separate.inputs[0])
         # Thin the veil below the distant ridgeline to preserve the valley floor.
+        # Leave clearer air above the valley inversion at fleet altitude.
+        ceiling = haze_nodes.nodes.new("ShaderNodeMapRange")
+        ceiling.inputs["From Min"].default_value = .76
+        ceiling.inputs["From Max"].default_value = .87
+        ceiling.inputs["To Max"].default_value = .36
+        ceiling.inputs["To Min"].default_value = 1
+        haze_nodes.links.new(separate.outputs["Z"], ceiling.inputs["Value"])
+        # The deeper bank behind the fleet still catches the setting sun.
+        bank = haze_nodes.nodes.new("ShaderNodeMapRange")
+        bank.inputs["From Min"].default_value = .51
+        bank.inputs["From Max"].default_value = .71
+        haze_nodes.links.new(separate.outputs["Y"], bank.inputs["Value"])
+        haze_nodes.links.new(ceiling.outputs[0], bank.inputs["To Min"])
         for socket, minimum, maximum in (("Density", .00069, .0041), ("Emission Strength", .000065, .00097)):
             altitude = haze_nodes.nodes.new("ShaderNodeMapRange")
             altitude.inputs["From Min"].default_value = .39
@@ -2765,7 +2784,11 @@ def render_ship(shot, args, output_dir):
             altitude.inputs["To Min"].default_value = minimum
             altitude.inputs["To Max"].default_value = maximum
             haze_nodes.links.new(separate.outputs["Z"], altitude.inputs["Value"])
-            haze_nodes.links.new(altitude.outputs[0], fog.inputs[socket])
+            layer = haze_nodes.nodes.new("ShaderNodeMath")
+            layer.operation = "MULTIPLY"
+            haze_nodes.links.new(altitude.outputs[0], layer.inputs[0])
+            haze_nodes.links.new(bank.outputs[0], layer.inputs[1])
+            haze_nodes.links.new(layer.outputs[0], fog.inputs[socket])
         palette = haze_nodes.nodes.new("ShaderNodeValToRGB")
         dusk, dawn = palette.color_ramp.elements
         dusk.position, dusk.color = .42, (.3, .284, .36, 1)
@@ -2785,7 +2808,7 @@ def render_ship(shot, args, output_dir):
         art.add_point_light("Pool glint", Vector((103, 93, -69)), 6150, (1, .57, .26), 2.5)
         art.add_point_light("Oak edge", Vector((58, 67, -57)), 2400, (1, .94, .38), 2)
         art.add_point_light("Gravel glint", Vector((55, 101, -68)), 2750, (1, .68, .38), 4)
-        art.add_point_light("Horizon gold", Vector((134, -28, 10)), 39000, (1, .55, .065), 23)
+        art.add_point_light("Horizon gold", Vector((134, -28, 10)), 12000, (1, .55, .065), 23)
         art.add_point_light("Island break", Vector((70, -4, -11)), 10300, (1, .58, .43), 8)
         art.add_point_light("Sun patch", Vector((55, 10, -37)), 67000, (1, .53, .19), 12)
         art.add_point_light("Canopy light", Vector((82, 3, -10)), 9700, (1, .58, .35), 4)

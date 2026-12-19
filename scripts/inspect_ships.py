@@ -614,8 +614,26 @@ def check_sky_fleet(scene):
     fans = [o for o in battleship.children if o.name.split(".")[0] == "Battleship rotor"]
     if len(fans) != 2:
         raise ValueError("Keep both stern rotors")
+    shafts = [o for o in battleship.children if o.name.split(".")[0] == "Battleship shaft"]
+    radii = []
     for fan in fans:
         local = fan.matrix_world.inverted()
+        # A static blade gap can hide a collision a quarter turn later.
+        axis = fan.matrix_local.to_quaternion() @ Vector((1, 0, 0))
+        if (axis - Vector((1, 0, 0))).length > .001:
+            raise ValueError("Keep fan spin axes parallel to the hull")
+        aligned = [o for o in shafts if (o.location.yz - fan.location.yz).length < .001]
+        if len(aligned) != 1 or aligned[0].hide_render:
+            raise ValueError("Center each fan on one visible shaft")
+        shaft = aligned[0]
+        ends = [local @ shaft.matrix_world @ Vector((x, 0, 0)) for x in (-.5, .5)]
+        if max(p.yz.length for p in ends) > .001 or not min(p.x for p in ends) < 0 < max(p.x for p in ends):
+            raise ValueError("Carry each shaft through its fan hub")
+        for name, count in (("Fan boss", 1), ("Fan paddle", 2), ("Fan tip", 2)):
+            if sum(o.name.split(".")[0] == name and not o.hide_render for o in fan.children) != count:
+                raise ValueError(f"Restore {name} on {fan.name}")
+        radii.append(max((part.matrix_local @ v.co).yz.length for part in fan.children
+                         for v in part.data.vertices))
         gap = min((local @ part.matrix_world @ v.co).x for part in fan.children for v in part.data.vertices)
         gap -= max((local @ part.matrix_world @ v.co).x for part in battleship.children
                    if part.type == "MESH" and part.name.split(".")[0] != "Battleship shaft"
@@ -623,6 +641,10 @@ def check_sky_fleet(scene):
         if gap < .1:
             raise ValueError("Keep the battleship fan clear of its engine")
         print(f"{fan.name} gap {gap:.3f} blocks")
+    disc_gap = (fans[0].location.yz - fans[1].location.yz).length - sum(radii)
+    if disc_gap < .1:
+        raise ValueError("Keep both battleship fan discs separate")
+    print(f"Battleship fan disc gap {disc_gap:.3f} blocks")
     for root, bounds in ((battleship, (1065, 120, 1196, 220)),
                          (scene.objects["Sunward destroyer"], (1206, 176, 1303, 220))):
         points = [world_to_camera_view(scene, scene.camera, part.matrix_world @ v.co)
