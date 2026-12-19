@@ -62,7 +62,7 @@ Both scenes use original 16×16 textures on a culled valley mesh. A close camera
 
 **Material review.** S44 is gold by direction. The old clamps borrowed gear brass for the lugs and the band looked peach under warm fill. The revised stepped facing and lugs share a dedicated yellow 16 × 16 tile. Compare the yellow tread, shaded return and iron pad against S29 gear brass, S34 turbine brass and S48 red copper. S20 lost its bright cyan stripe after comparison with the muted reference. The changes to sky and lighting also affect the image. These frames cannot isolate the contribution of the new textures.
 
-**Gold comparison.** Center the viewer on S44 at 357,369 in the painting and 351,374 in the still. The median over an eight by eight patch on the review grid is RGB 201/148/74 in the painting, 206/149/88 in `022e192` and 205/148/89 in the latest frame. A first yellow tile reached 223/183/129. Testing darker tile variants under the same lights helped recover the ochre return. The viewer samples source pixels before overlays. This measures one graded patch. The outer iron plate used to leave just 0.17 blocks of the 2.03 radius visible along each flat. The new 1.67 radius leaves 0.36. Shorter lips bring the pilot closer to the rear facing. Both copper returns now enter from above. This exposes a wider shaded gold strip. At 10× the tread wear remains more regular than painted. The first mottled tile averaged 0.549 on red and failed the packed gold check. Broken horizontal highlights lift the generated mean to 0.571 without changing the test.
+**Gold comparison.** Center the viewer on S44 at 357,369 in the painting and 351,374 in the still. The median over an eight by eight patch on the review grid is RGB 201/148/74 in the painting, 206/149/88 in `022e192` and 206/148/90 in the latest frame. A first yellow tile reached 223/183/129. Testing darker tile variants under the same lights helped recover the ochre return. The viewer samples source pixels before overlays. This measures one graded patch. The outer iron plate used to leave just 0.17 blocks of the 2.03 radius visible along each flat. The new 1.67 radius leaves 0.36. Shorter lips bring the pilot closer to the rear facing. Both copper returns now enter from above. This exposes a wider shaded gold strip. At 10× the tread wear remains more regular than painted. The first mottled tile averaged 0.549 on red and failed the packed gold check. Broken horizontal highlights lift the generated mean to 0.571 without changing the test.
 
 **Crown plumbing at 10×.** In `2275914` the near ferrules projected to (365,347), (385,342), (404,337) and (423,333). The S45 marker hit a gold strap, masking an offset of roughly one whole clamp interval. The painting suggests near clamp centers around (386,335), (407,330), (426,326) and (444,321). Intersect those camera rays with the receiver plane at local Y = −0.78. This suggests moving the supports about 1.16 forward and 0.34 up. The new near iron cheeks project to (387,336), (408,331), (427,327) and (445,322). All four saddles belong to the receiver, including the last one beyond local X = 0 where the forward barrel uses a different scale.
 
@@ -80,7 +80,11 @@ In the earlier shadow study we rendered the same 1344 × 756 crop at 12 samples 
 
 **Material study.** The first Skybattle trial held the lights, camera and grade fixed. Removing metalness, bump and shader bevels softened the shine on S22 and S47. The repeated triangular highlights on S13 remained. They came from a diagonal split in the color tile. The final belt carries a faint two-texel accent over mottled ochre. The forward accelerator retains continuous diagonal faces. The collar and dark gears use separate palettes. Compare the belt and stove plates with the shaded iron beside them before adding more fill.
 
-**Light and distance.** The warm gold bands, copper ribs, cyan threads and warm cut across the valley separate at shot scale. The stepped clouds read as long shelves. A fine shore curves below the keel. Five oak crowns sit on a turf shelf with a bank and a stepped stone underside. The near ridge carries snow and dark conifers. Some leaves merge into one mass at trailer size. The painted sunset is yellower, with finer silhouettes at the horizon. Two smaller signal masts flank the main aerial of the struck ship. Four small pickets share the cruiser meshes beyond the two larger escorts. Their bridges and hull lights stand out more sharply than the painted silhouettes.
+**Light and distance.** The warm gold bands, copper ribs, cyan threads and warm cut across the valley separate at shot scale. The stepped clouds read as long shelves. A fine shore curves below the keel. Five oaks stand on a broken turf shelf. A more distant grove shows through the haze above it. Three spruces pick out the snowline on the right. The painting has more detail on the shaded side of the trees. The painted sunset is yellower, with finer silhouettes at the horizon. Two smaller signal masts flank the main aerial of the struck ship. Four small pickets share the cruiser meshes beyond the two larger escorts. Their bridges and hull lights stand out more sharply than the painted silhouettes.
+
+**Island and ridge at 10×.** The earlier near island occupied rows 409–508 with its crowns merging into a green block. In the painting the leaves start near 438 and the rock ends near 510. Back-project the trunk bases onto the grass, then check their tips separately. Using a 0.428-block pitch here separates the short trees from the taller middle oak. The grass height and underlying soil vary by column. At this distance the 16 × 16 pixels mostly blend. Read the grass edge and stone in steps across several blocks.
+
+The old snow, rock and foliage had similar average color to the reference in a broad crop, yet snow continued down the exposed wall. Check the ridge in two bands on the review grid. Sample every second pixel from (1140,460) to (1320,510) for needles and snow, then (1140,510) to (1320,581) for rock. Stop before the upper bounds. Intersect just the valley and thin snow meshes, taking the nearer hit. This ignores smoke, haze, cutout alpha and flying objects. The saved camera found oak starting at row 440 and stone at 3236 of 3240 wall samples. A quarter-block layer sits above the ledges. The spruce tops and the smoke trails crossing the crest still differ in spacing from the painting. The bare spur beneath the low missile and the foreground pine bank now step down toward the viewer. Moving the amber haze back brought out the rock grooves but cooled the floor under the keel. Its red median fell from 72 to 66 against 79 in the painting. Revisit the light below the hull before changing the grass palette again.
 
 In the low camera study the gravel steps and grass fringe remain distinct, but shallow water still ends abruptly at the dark channel. The refitted bend exposes pale banks below the nacelle. The floor now has more contrast. The gravel is broader and the near bank is darker than painted.
 
@@ -90,11 +94,11 @@ A global saturation trial pushed the blue median of the distant ridge down to 26
 
 | Region | Bounds | Painting | ae08d70 | 022e192 | Latest |
 |---|---|---|---|---|---|
-| Solar halo | 1240,125 to 1323,173 | 251/224/166 | 250/220/175 | 250/223/182 | 250/223/182 |
-| Distant ridge | 918,384 to 998,421 | 193/137/98 | 173/128/86 | 177/133/94 | 177/134/94 |
-| Island | 916,441 to 1007,501 | 113/83/57 | 113/91/45 | 118/92/50 | 118/92/51 |
-| Snow and trees | 1170,464 to 1328,532 | 135/106/78 | 141/108/67 | 144/115/93 | 144/115/93 |
-| Valley floor | 400,665 to 600,739 | 79/73/66 | 74/66/53 | 73/73/62 | 72/77/65 |
+| Solar halo | 1240,125 to 1323,173 | 251/224/166 | 250/220/175 | 250/223/182 | 251/223/183 |
+| Distant ridge | 918,384 to 998,421 | 193/137/98 | 173/128/86 | 177/133/94 | 188/145/110 |
+| Island | 916,441 to 1007,501 | 113/83/57 | 113/91/45 | 118/92/50 | 105/84/53 |
+| Snow and trees | 1170,464 to 1328,532 | 135/106/78 | 141/108/67 | 144/115/93 | 143/106/83 |
+| Valley floor | 400,665 to 600,739 | 79/73/66 | 74/66/53 | 73/73/62 | 66/74/63 |
 
 ### Field and missile paths
 
@@ -333,6 +337,6 @@ The previous trial used the origins of `Muzzle frame` and `Glazing bar.025`. Mov
 The viewer checks these SHA-256 digests before pairing crops. Reinspect changed images before replacing their digests.
 
 - `banner-skybattle.jpg` `41f1af29d37059a67d5eafbfb3ea273475de42b22940e94683fca8963b25f69a`
-- `render-blender-skybattle.png` `d9b943fa040561d28c0f87a3dea7c79351a0fc0de8376fa233d88151a073aa22`
+- `render-blender-skybattle.png` `b67101a9d02f5094aab738104d489ca4652cacb455b6c0230ce3fb710496b38d`
 - `concept-super-cannon.jpg` `6aa930ca0fe680e1d2c9ba2c488a8da56ccddfe5f5a63370b4b775900f7c8e1e`
 - `render-blender-super-cannon.png` `ddf9f1aaf1bbe433ea3c4f84e983a6be57f61c374ba5375e5adb60f8df3046cc`

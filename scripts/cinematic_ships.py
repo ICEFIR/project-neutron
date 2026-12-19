@@ -1693,8 +1693,9 @@ def valley_materials(mats, sky):
         *water_tiles,
     ):
         water = key in ("stream", "run", "shallows", "shoal")
-        if sky and key == "shingle":
-            color = (.4, .36, .29)
+        if sky:
+            color = {"shingle": (.4, .36, .29), "needles": (.049, .125, .076),
+                     "oak": (.151, .213, .066), "bank": (.295, .198, .148)}.get(key, color)
         shades = [1.] * 256
         for _ in range(30 if water else 62):
             x, y = rng.randrange(16), rng.randrange(16)
@@ -1735,11 +1736,11 @@ def valley_materials(mats, sky):
             shader.inputs["IOR"].default_value = 1.333
 
 
-def tree_crown(grid, rng, x, y, ground, conifer=True):
+def tree_crown(grid, rng, x, y, ground, conifer=True, *, tiered=False):
     """Layer needles in alternating skirts or build a wider, irregular oak crown."""
     if conifer:
         top = ground + rng.randint(7, 10)
-        layers = (2, 1, 2, 1, 1, 0, 0)
+        layers = (2, 2, 0, 2, 1, 0, 1) if tiered else (2, 1, 2, 1, 1, 0, 0)
         leaves = rng.choice(("fir", "needles"))
     else:
         top = ground + rng.randint(5, 7)
@@ -1755,16 +1756,61 @@ def tree_crown(grid, rng, x, y, ground, conifer=True):
                 grid.cells.setdefault((x+i, y+j, z), leaves)
 
 
+def sky_islands(mats):
+    """Broken rock ledges with a thin sod fringe and separate oak silhouettes."""
+    rng = random.Random(371)
+    for center, size, pitch in (((78, 3, -17), 15, .428), ((147, 31, -30), 14, .55),
+                                ((102, 27, -23), 3, .58), ((177, 50, -29), 3, .28),
+                                ((163, -25, -24), 3, .42), ((160, -22, -28), 2, .48)):
+        island = art.VoxelGrid()
+        ground = {}
+        for x in range(-size, size+1):
+            for y in range(-size, size+1):
+                edge = size - math.hypot(x, 1.15*y) + .72*math.sin(x*.9) + rng.uniform(-.62, .62)
+                if edge <= 0:
+                    continue
+                top = int(edge > 6 and x > 1) - int(edge < 1.6 and y < 0) + int(y > 2 and x < -6)
+                ground[x, y] = top
+                base = -round(min(8, 5+edge*.65) + .64*math.sin(x*.83+y*.4))
+                stone = "slate" if (x//3+y//2) % 4 == 0 else "mtn_stone"
+                soil = rng.choice((0, 1, 1, 2))
+                island.fill(x, x, y, y, base, top-soil-1, stone)
+                island.fill(x, x, y, y, top-soil, top-1, "bank")
+                island.set(x, y, top, "turf" if rng.random() < .64 else "moss")
+        if size > 5:
+            trees = ((-5, 11, 6), (-8, 4, 4), (-2, 1, 8), (-3, -6, 4), (7, -4, 5))
+        else:
+            trees = ((0, 0, 3),)
+        for x, y, height in trees:
+            top = ground[x, y] + height
+            island.fill(x, x, y, y, ground[x, y]+1, top-1, "bark")
+            # Shift the highest cluster by one cell to open the branching silhouette.
+            lean = 1 if x % 2 else -1
+            for z in range(max(ground[x, y]+2, top-3), top+1):
+                span = 1 if z == top or height < 5 else 2
+                for dx in range(-span, span+1):
+                    for dy in range(-span, span+1):
+                        if dx*dx+dy*dy <= span*span + rng.randrange(3):
+                            island.cells.setdefault((x+dx, y+dy+(lean if z == top else 0), z), "oak")
+        for (x, y), top in ground.items():
+            if (x, y, top+1) not in island.cells and rng.random() < .045:
+                island.set(x, y, top+1, "oak")
+        island.build_object("Sky island", mats, Matrix.Translation(Vector(center)), voxel_size=pitch,
+                            side_materials={"turf": "sod", "moss": "sod"})
+
+
 def mountains(mats, sky):
     # Work in the camera's horizontal basis. Continue the range past the fog line.
     rng = random.Random(103)
     grid = art.VoxelGrid()
-    peaks = (((-48, 71, 20), (61, 52, 26), (66, 58, 25), (53, 49, 21),
-              (72, 68, 19), (25, 25, 23), (51, 26, 18), (44, 34, 14),
+    peaks = (((-48, 71, 20), (61, 52, 15), (66, 58, 18), (53, 49, 15),
+              (51, 51, 19), (72, 81, 20), (82, 87, 20), (87, 83, 17),
+              (48, 75, 16), (61, 75, 17), (65, 45, 17), (72, 68, 19), (25, 25, 23), (51, 26, 18), (44, 34, 14),
               (34, 70, 16), (45, 67, 18), (-21, 113, 21), (8, 183, 23)) if sky else
              ((-66, 79, 20), (-57, 93, 18), (53, 52, 19), (67, 78, 18), (-23, 109, 21), (8, 183, 18)))
     heights = {}
     banks = {}
+    shelves = set()
     # Smaller voxels keep the relief at the same world scale while making room for copses.
     scale = 1.85 if sky else 2.02
     reach = 215 if sky else 196
@@ -1781,7 +1827,21 @@ def mountains(mats, sky):
             ridge = max(h - math.hypot(u - px, v - py) * .87 for px, py, h in peaks)
             rock = math.sin(u * .45) + math.cos(v * .35) + rng.uniform(-.45, .45)
             if sky:
-                height = max(1, round(scale * (max(ridge, min(9, river * .23)) + rock)))
+                relief = max(ridge, min(9, river * .23)) + rock
+                if 46 < u < 88 and 39 < v < 76:
+                    shelves.add((x, y))
+                    # Two snow shelves break sharply above the exposed rock face.
+                    crest = min(math.hypot(u-63, v-57), math.hypot(u-73, v-57))
+                    lip = 4.61 + .6*math.sin(u*1.7) + .33*math.sin(u*3.9)
+                    ledge = 24.04 - .34*crest - 6.8*max(0, crest-lip)
+                    relief = max(relief, ledge + .17*rock)
+                # The small bare spur and pine bank frame the low incoming missile.
+                if 16 < u < 72 and 18 < v < 49:
+                    spur = math.hypot(u-30, v-33)
+                    spur_height = 24.17 - .37*spur - 1.67*max(0, spur-2)
+                    bank = min(math.hypot(u-42, v-32), math.hypot(u-54, v-33))
+                    relief = max(relief, spur_height + .23*rock, 17.5 - bank*.58 + .46*rock)
+                height = max(1, round(scale * relief))
             else:
                 # Low foothills leave the switchback visible below the elevated bow.
                 height = max(1, round(scale*(ridge+rock)), round(2+rock+max(0, v-148)*(.55+.26*math.sin(u*.17))))
@@ -1791,6 +1851,7 @@ def mountains(mats, sky):
             if not heights[x, y]:
                 banks[x, y] = river
     valley_materials(mats, sky)
+    snow = art.VoxelGrid()
     for (x, y), h in heights.items():
         base = min(heights.get(k, h) for k in ((x-1, y), (x+1, y), (x, y-1), (x, y+1)))
         if not h:
@@ -1802,21 +1863,33 @@ def mountains(mats, sky):
             grid.set(x, y, 0, water)
             continue
         stone = "slate" if (h//3 + x//9) % 3 else "mtn_stone"
-        grid.fill(x, x, y, y, base+1, h-1, stone if h > 14*scale else "bank")
         snowline = 21 if sky else 17
-        if sky and y < 68:
+        if sky and y < 70:
             # The lower spur under the shield is bare stone below the snowy range.
-            snowline = 26
+            snowline = 27
+        if (x, y) in shelves:
+            snowline = 23.58
         if h > scale*snowline + rng.randint(-2, 2):
             cap = "ice"
         elif h > (16 if sky else 12)*scale or h-base > 3:
             cap = stone
         else:
             cap = "shingle" if h <= 2 else "turf"
+        if (x, y) in shelves and cap == "ice":
+            snow.set(x, y, 4*(h+1), "ice")
+            cap = "slate"
+        if (x, y) in shelves and h-base >= 3:
+            for z in range(base+1, h):
+                band = (x//2 + y//4 + z//9) % 5
+                grid.set(x, y, z, "slate" if band < 2 else "mtn_stone")
+        else:
+            grid.fill(x, x, y, y, base+1, h-1, stone if h > 14*scale else "bank")
         grid.set(x, y, h, cap)
     # Plant after surfacing. Avoid burying branches in cliffs or growing through neighbors.
     occupied = set()
     for (x, y), h in heights.items():
+        if (x, y) in shelves:
+            continue
         summit = sky and grid.cells[x, y, h] == "ice" and x > 0 and rng.random() < .023
         if (not summit and grid.cells[x, y, h] != "turf") or y > (218 if sky else 310) or (x, y) in occupied:
             continue
@@ -1830,17 +1903,34 @@ def mountains(mats, sky):
             continue
         if any(abs(heights.get((x+i,y+j), 0)-h) > (2 if summit else 1) for i,j in ((0,1),(1,0),(-1,0),(0,-1))):
             continue
-        tree_crown(grid, rng, x, y, h, h > 13 or rng.random() < .55)
+        tree_crown(grid, rng, x, y, h, h > 13 or rng.random() < .55, tiered=sky)
         space = 3 if sky else 2
         for i in range(-space, space+1):
             for j in range(-space, space+1):
                 occupied.add((x+i,y+j))
                 if grid.cells.get((x+i,y+j,h)) == "turf" and rng.random() < .6:
                     grid.set(x+i,y+j,h,"moss")
+    if sky:
+        for u, v in ((40, 32), (43, 33), (51, 32), (54, 33), (56.5, 32), (51, 51)):
+            x, y = round(u*scale), round(v*scale)
+            tree_crown(grid, rng, x, y, heights[x, y], tiered=True)
+        for u, v in ((63.5, 57), (70.4, 57), (72.9, 57)):
+            x, y = round(u*scale), round(v*scale)
+            h = heights[x, y]
+            snow.cells.pop((x, y, 4*(h+1)), None)
+            grid.fill(x, x, y, y, h+1, h+5, "bark")
+            for z, span in ((2, 2), (4, 1), (6, 1)):
+                for dx in range(-span, span+1):
+                    for dy in range(-span, span+1):
+                        if abs(dx)+abs(dy) <= (1 if z == 6 else span+1):
+                            grid.set(x+dx, y+dy, h+z, "needles")
     matrix = Matrix.Translation(Vector((0, 0, -76 if sky else -47))) @ Matrix.Rotation(-.8, 4, "Z")
     terrain = grid.build_object("Alpine river", mats, world_matrix=matrix, voxel_size=1.75/scale,
                                 side_materials={"turf": "sod", "moss": "sod"})
     if sky:
+        # Keep the turf and rock grid intact, then lay shallow snow on exposed tops.
+        snow.build_object("Snow shelves", mats, world_matrix=matrix @ Matrix.Diagonal((1, 1, .25, 1)),
+                          voxel_size=1.75/scale)
         # Whole-texel offsets break the tiled ripple pattern without changing texel size or direction.
         water = {mats[key] for key in ("stream", "run", "shallows", "shoal")}
         mesh = terrain.data
@@ -2237,40 +2327,20 @@ def render_ship(shot, args, output_dir):
         haze_nodes.links.new(separate.outputs["X"], palette.inputs[0])
         haze_nodes.links.new(palette.outputs["Color"], fog.inputs["Emission Color"])
         haze_nodes.links.new(fog.outputs[0], haze_nodes.nodes.new("ShaderNodeOutputMaterial").inputs["Volume"])
-        art.add_box("Valley atmosphere", Vector((146, 142, -46)), Vector((620, 318, 160)), veil,
+        art.add_box("Valley atmosphere", Vector((149, 145, -46)), Vector((620, 309, 160)), veil,
                     Euler((0, 0, -.8)))
         art.add_point_light("Canyon rim", Vector((53, -3, -32)), 3100, (.76, .68, .58), 10)
         art.add_point_light("Bank light", Vector((86, 114, -57)), 5900, (1, .72, .41), 14)
-        art.add_point_light("Snow light", Vector((147, -16, -17)), 11000, (1, .78, .46), 12)
+        art.add_point_light("Pine edge", Vector((100, 3, -38)), 14300, (1, .68, .38), 10)
+        art.add_point_light("Pine bank sun", Vector((102, -9, -29)), 22000, (1, .79, .51), 13)
+        art.add_point_light("Mountain rim", Vector((182, -14, -27)), 32000, (1, .61, .26), 15)
+        art.add_point_light("Snow light", Vector((147, -16, -17)), 3400, (1, .78, .46), 12)
         art.add_point_light("Riverbank sun", Vector((69, 86, -64)), 3100, (1, .64, .39), 13)
         art.add_point_light("Horizon gold", Vector((128, -24, 13)), 56000, (1, .55, .065), 23)
-        art.add_point_light("Island break", Vector((69, -3, -12)), 8500, (1, .68, .32), 5)
+        art.add_point_light("Island break", Vector((70, -4, -11)), 10300, (1, .58, .43), 8)
         art.add_point_light("Sun patch", Vector((55, 10, -37)), 67000, (1, .53, .19), 12)
-        # Mid-distance islands give the salvo a scale cue above the river.
-        rng = random.Random(371)
-        for center, size in (((78, 3, -16), 11), ((93, 62, -10), 4), ((102, 27, -24), 3),
-                             ((105, 16, -11), 4), ((126, 11, -13), 4), ((112, -27, -16), 4)):
-            island = art.VoxelGrid()
-            for x in range(-size, size + 1):
-                for y in range(-size, size + 1):
-                    depth = round(size - math.hypot(x, y * 1.21) + rng.uniform(-.8, .8))
-                    if depth > 0:
-                        island.fill(x, x, y, y, -min(depth+1, 6), -2, "slate" if x%3 else "mtn_stone")
-                        if depth > 2 and (x or y) and (x*7+y*11) % 9 == 0:
-                            island.set(x, y, 1, "moss")
-                        island.set(x, y, -1, "bank")
-                        island.set(x, y, 0, "turf")
-            if size <= 5:
-                for dx, dy in ((-size-2, 0), (size+1, -2), (size+2, -3)):
-                    island.set(dx, dy, -1, "slate")
-                    island.set(dx, dy, 0, "moss")
-                island.set(0, 0, 1, "bark")
-                island.fill(-1, 1, -1, 1, 2, 3, "oak")
-            trees = ((-7, 2), (7, -2), (0, 0), (5, 5), (-4, -5)) if size > 5 else ()
-            for x, y in trees:
-                if (x, y, 0) in island.cells:
-                    tree_crown(island, rng, x, y, 0, False)
-            island.build_object("Sky island", mats, Matrix.Translation(Vector(center)), voxel_size=.70, side_materials={"turf": "sod"})
+        art.add_point_light("Canopy light", Vector((82, 3, -10)), 9700, (1, .58, .35), 4)
+        sky_islands(mats)
         for x, y, size in ((12, 48, 8), (43, 36, 9), (96, 29, 9)):
             puff("Valley haze", (x, y, -19), (size, size, 4), mats["steam"])
         art.add_point_light("River break", Vector((80, 58, -19)), 35000, (1, .72, .32), 18)

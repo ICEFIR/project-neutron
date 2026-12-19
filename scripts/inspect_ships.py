@@ -430,6 +430,11 @@ def surface_table(scene, parts, prefix):
     yield "</tbody></table>"
 
 
+def landscape_meshes(scene):
+    return [obj for obj in scene.objects if obj.type == "MESH" and
+            obj.name.split(".")[0] in {"Alpine river", "Snow shelves", "Sky island"}]
+
+
 def tile_sheet(parts, path, scene, prefix):
     """Show the packed base tiles before sunset, fog, emission or color grading."""
     page = ['<meta charset="utf-8"><title>Ship materials</title>',
@@ -439,7 +444,7 @@ def tile_sheet(parts, path, scene, prefix):
             'tr:hover{background:#253e50}img{image-rendering:pixelated}figcaption{margin-top:8px}</style>',
             f'<h1>{escape(path.stem)} / Packed base colors</h1>',
             '<p>Each square shows a 16 × 16 tile enlarged 10×. Lighting, emission and procedural surfaces are excluded.</p>']
-    for group, objects in (("Ship", parts), ("Landscape", [bpy.data.objects["Alpine river"]])):
+    for group, objects in (("Ship", parts), ("Landscape", landscape_meshes(scene))):
         page.append(f'<h2>{group}</h2>')
         materials = {mat for obj in objects if obj.type == "MESH" for mat in obj.data.materials}
         for mat in sorted(materials, key=lambda m: m.name):
@@ -544,6 +549,50 @@ def check_salvo(scene, center, radius):
     print(f"Seventeen round centers outside the shield, four paired strikes, low pass by {low_pass[0]}")
 
 
+def check_sky_landscape(scene):
+    """Sample solid terrain faces on the review grid, before smoke and leaf alpha."""
+    camera = scene.camera
+    upper_right, lower_right, lower_left, upper_left = camera.data.view_frame(scene=scene)
+
+    def samples(names, bounds):
+        layers = []
+        for name in names:
+            obj = scene.objects[name]
+            if obj.hide_render:
+                raise ValueError(f"Missing landscape mesh {name}")
+            local = obj.matrix_world.inverted() @ camera.matrix_world
+            layers.append((obj, local.translation, local.to_3x3()))
+        x0, y0, x1, y1 = bounds
+        for y in range(y0, y1, 2):
+            left = upper_left.lerp(lower_left, (y+.5)/756)
+            right = upper_right.lerp(lower_right, (y+.5)/756)
+            for x in range(x0, x1, 2):
+                ray = left.lerp(right, (x+.5)/1344)
+                nearest, material = float("inf"), None
+                for obj, origin, basis in layers:
+                    hit, point, _, index = obj.ray_cast(origin, basis @ ray)
+                    if hit:
+                        distance = (obj.matrix_world @ point - camera.matrix_world.translation).length
+                        if distance < nearest:
+                            nearest = distance
+                            slot = obj.data.polygons[index].material_index
+                            material = obj.data.materials[slot].name
+                yield y, material
+
+    leaves = [y for y, mat in samples(["Sky island"], (885, 400, 1040, 490)) if mat == "Alpine oak"]
+    if not leaves or not 430 <= min(leaves) <= 445:
+        raise ValueError("Recheck the top of the near oak canopy against y = 438")
+    layers = ["Alpine river", "Snow shelves"]
+    crest = Counter(mat for _, mat in samples(layers, (1140, 460, 1320, 510)))
+    cliff = Counter(mat for _, mat in samples(layers, (1140, 510, 1320, 581)))
+    rock = cliff["Alpine slate"] + cliff["m_mtn_stone"]
+    if rock < .75 * cliff.total():
+        raise ValueError("Keep the exposed rock face below the snow shelves")
+    if not crest["Alpine ice"] or not crest["Alpine needles"]:
+        raise ValueError("Keep snow and spruce on the crest")
+    print(f"Near canopy starts at y = {min(leaves)}, rock at {rock}/{cliff.total()} cliff samples")
+
+
 def check_river_tiles(mesh):
     """Check UV pitch and phase diversity on the visible river surface."""
     names = {"Alpine " + key for key in ("stream", "run", "shallows", "shoal")}
@@ -575,15 +624,23 @@ def inspect_scene(name, camera):
         if image.source == "FILE" and not image.packed_file:
             raise ValueError(f"Pack {image.name} into {name}")
     valley = bpy.data.objects["Alpine river"].data
-    tiles = {node.image.name for material in valley.materials for node in material.node_tree.nodes
-             if node.type == "TEX_IMAGE" and node.image and node.image.packed_file
-             and node.interpolation == "Closest" and tuple(node.image.size) == (16, 16)}
-    required = ("turf", "sod", "bank", "slate", "ice", "bark", "oak", "moss", "needles", "fir", "shingle", "stream", "shoal")
+
+    def check_tiles(mesh, required):
+        tiles = {node.image.name for material in mesh.materials for node in material.node_tree.nodes
+                 if node.type == "TEX_IMAGE" and node.image and node.image.packed_file
+                 and node.interpolation == "Closest" and tuple(node.image.size) == (16, 16)}
+        for tile in required:
+            if "alpine_" + tile not in tiles:
+                raise ValueError(f"Missing packed nearest-neighbor terrain tile {tile} on {mesh.name}")
+
+    required = ("turf", "sod", "bank", "slate", "bark", "oak", "moss", "needles", "fir", "shingle", "stream", "shoal")
     if name == "skybattle":
         required += ("run", "shallows")
-    for tile in required:
-        if "alpine_" + tile not in tiles:
-            raise ValueError(f"Missing packed nearest-neighbor terrain tile {tile}")
+        check_tiles(scene.objects["Snow shelves"].data, ("ice",))
+        check_tiles(scene.objects["Sky island"].data, ("turf", "sod", "bank", "slate", "bark", "oak", "moss"))
+    else:
+        required += ("ice",)
+    check_tiles(valley, required)
     ship = Ship.from_scene(name)
     parts = ship.root.children_recursive
     sky = name == "skybattle"
@@ -594,6 +651,7 @@ def inspect_scene(name, camera):
     check_framing(scene, parts, sky)
     if sky:
         check_river_tiles(valley)
+        check_sky_landscape(scene)
         check_sky_mount(parts)
         check_sky_shadows(scene, parts)
         guns = [p for p in parts if p.name.split(".")[0] == "Chase gun"]

@@ -31,6 +31,8 @@ Inspect the same regions at delivery size and enlarged. On Skybattle use the tim
 
 ## Compare atmospheric depth
 
+For terrain, trace rays through a crest, wall and foot. Check the nearest solid material in each band before tuning fog. Record which layers and transparency you ignored. Compare a snow layer with a full cube and check its thickness in profile. Locate trunks at ground level before comparing crowns.
+
 Use the same screen rectangles for a lighting comparison, then independently recenter on the same physical features for a material comparison. Sample the floor, near ridge, distant ridge and sky. Record the bounds and check whether the order of light and dark layers survives. A moved skyline changes the pixels inside a fixed box. Inspect 6× silhouettes and 10× edges before attributing that change to fog or material. Compare separate trail segments at launch, mid-flight and impact. Check that smoke breaks into the right-sized clusters against both sky and terrain.
 
 ## Read repeating machinery through perspective
