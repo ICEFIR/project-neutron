@@ -480,6 +480,47 @@ def quarterdeck(ship):
         ship.box("Case seam", (-15.02+dx, -2.605, 3.93), (.068, .053, .63), "rim copper")
 
 
+def build_chase_battery(ship):
+    """Keep the paired tubes under one stepped hood per station."""
+    stations = ((7.16, 1, 4.29), (12.68, .87, 3.29), (18, .5, 3.12), (22.2, .31, 3.09))
+    for station, (x, scale, base) in enumerate(stations):
+        width = 3.8 if station == 0 else 2.85*scale
+        length = 4.58 if station == 0 else 3.1*scale
+        ship.box("Pedestal", (x, .5, (base+2.98)/2), (length, width, base-2.98), "plank")
+        ship.box("Gun plinth", (x, .5, base+.12), (length+.18, width+.18, .26), "gunmetal")
+        for end in (-1, 1):
+            ship.box("Foot band", (x+end*(length/2-.19), .5, (base+3)/2),
+                     (.14, width+.08, base-2.94), "bronze")
+            if station == 0:
+                ship.box("Pedestal runner", (x, .5+end*(width/2+.02), 3.83), (length, .14, .17), "spruce")
+                ship.box("Pedestal latch", (x, .5+end*(width/2+.13), 3.65), (.38, .18, .33), "gold")
+        mount = group("Chase turret", ship.root, (x, .5, base+.25))
+        mount.scale = (scale,)*3
+        ship.box("Deck gun", (0, 0, .52), (2.15, 1.86, 1.04), "iron", mount)
+        ship.box("Sighting hood", (-.18, 0, 1.09), (1.77, 1.67, .15), "gunmetal", mount)
+        facing = "gold" if station < 2 else "bearing steel"
+        for dx in (.28, .88):
+            ship.box("Gun strap", (dx, 0, .55), (.35, 1.99, 1.13), facing, mount,
+                     Euler((0, -.15, 0)))
+        if station == 0:
+            for side in (-1, 1):
+                ship.box("Pedestal corner", (x-length/2+.08, .5+side*width/2, 3.67),
+                         (.19, .17, 1.27), "saddle")
+                ship.box("Pedestal pin", (x-length/2-.05, .5+side*width/2, 3.91),
+                         (.12, .13, .19), "gold")
+            for z in (3.34, 3.88):
+                ship.box("Pedestal step", (x-length/2-.04, .5, z), (.12, width-.19, .11), "spruce")
+        cradle = group("Chase elevation", mount, (-.47, 0, .51))
+        cradle.rotation_euler.y = -.18
+        for side in (-1, 1):
+            ship.box("Trunnion nut", (-.47, side*.96, .51), (.34, .19, .39), "brass", mount)
+            ship.box("Breech catch", (-1.1, side*.38, .53), (.16, .28, .45), "bronze", mount)
+            ship.box("Chase gun", (1.85, side*.185, 0), (.235, .235, 3.82), "gunmetal", cradle,
+                     Euler((0, math.pi/2, 0)))
+    for x in (10.15, 15.4, 20.25):
+        ship.box("Magazine hatch", (x, .5, 3.09), (1.03, 1.31, .19), "plank")
+
+
 def build_skyship(ship):
     # Trim the bow down around the trunnion while keeping the weapon on target.
     pivot = Vector((MOUNT_X, 0, PIVOT_Z))
@@ -559,15 +600,21 @@ def build_skyship(ship):
         ship.axle("Trim engine", -6.2, drum_y, drum_z, .82, 5.42, "iron", outline=BREECH)
         ship.axle("Trim end", -8.94, drum_y, drum_z, .7, .15, "gunmetal", outline=BREECH)
         ship.axle("Trim socket", -9.06, drum_y, drum_z, .41, .12, "iron")
-        ship.axle("Trim plug", -9.15, drum_y, drum_z, .215, .09, "ember")
+        ship.axle("Trim plug", -9.15, drum_y, drum_z, .17, .09, "ember")
         for x in (-7.55, -5.62, -3.7):
             ship.box("Drum hanger", (x, drum_y, -3.71), (.36, .68, 1.43), "iron")
             ship.axle("Drum clamp", x, drum_y, drum_z, .94, .31, "brass", outline=BREECH)
+            ship.box("Clamp shoe", (x, drum_y + side*.924, drum_z), (.34, .13, .74), "iron")
+            ship.box("Clamp catch", (x, drum_y + side*1.02, drum_z-.09), (.22, .105, .36), "saddle")
         for x, width in ((-6.585, 1.62), (-4.66, 1.61)):
-            ship.box("Trim insert", (x, drum_y + side*.82, drum_z - .18),
-                     (width, .18, .57), "enamel")
-            ship.box("Trim strip", (x, drum_y + side*.87, drum_z + .22),
-                     (width, .16, .22), "saddle")
+            ship.box("Trim insert", (x, drum_y + side*.795, drum_z - .22),
+                     (width, .15, .44), "enamel")
+            ship.box("Trim strip", (x, drum_y + side*.87, drum_z + .16),
+                     (width, .16, .23), "saddle")
+            for z in (-.48, .34):
+                ship.box("Drum edging", (x, drum_y + side*.846, drum_z + z),
+                         (width, .125, .107), "bronze")
+        ship.box("Drum return", (-8.17, drum_y+side*.813, drum_z-.1), (.89, .107, .63), "bearing steel")
         ship.box("Trim telltale", (-7.87, drum_y + side*.44, drum_z - .75), (.19, .24, .25), "ember")
         # Neighboring centers are the sum of pitch radii apart. Offset the idler
         # by half a tooth so it meets the gaps on both neighboring wheels.
@@ -599,12 +646,15 @@ def build_skyship(ship):
         # A four-piece bezel leaves the square key below the gold rim.
         pod.box("Engine plate", (center, y + side*2.08, .2), (1.16, .16, 1.24), "bronze")
         for sign in (-1, 1):
-            pod.box("Service rail", (center + sign*.38, y + side*2.25, .2),
-                    (.2, .20, 1.02), "drive gold")
-            pod.box("Service lintel", (center, y + side*2.25, .2 + sign*.41),
-                    (.56, .20, .2), "drive gold")
-        pod.box("Plug", (center, y + side*2.19, .2), (.56, .08, .62), "iron")
-        pod.box("Service stud", (center, y + side*2.25, .2), (.15, .06, .18), "bronze")
+            pod.box("Service rail", (center + sign*.456, y + side*2.25, .2),
+                    (.154, .20, 1.115), "drive gold")
+            pod.box("Service lintel", (center, y + side*2.25, .2 + sign*.48),
+                    (.76, .20, .155), "drive gold")
+        pod.box("Plug", (center, y + side*2.19, .2), (.762, .08, .806), "iron")
+        pod.box("Service stud", (center, y + side*2.25, .2), (.15, .06, .21), "bronze")
+        for sign in (-1, 1):
+            pod.box("Plate border", (center+sign*.582, y+side*2.152, .2), (.061, .064, 1.26), "brass")
+            pod.box("Plate sill", (center, y+side*2.152, .2+sign*.615), (1.12, .064, .064), "brass")
         for lip in (-1.45, .69):
             pod.axle("Saddle edge", lip, y, 0, 2.055, .09, "drive highlight", outline=SADDLE)
         # Broken dark tool marks along the crown of the folded strap.
@@ -618,7 +668,7 @@ def build_skyship(ship):
         for dx in (-2.2, 1.74):
             pod.box("Service hatch", (dx, y + side*1.66, 0), (1.05, .14, 1.29), "pod copper")
             pod.box("Hatch lock", (dx, y + side*1.77, 0), (.41, .14, .46), "bronze")
-            pod.box("Lock bolt", (dx, y + side*1.87, 0), (.21, .12, .27), "iron")
+            pod.box("Lock bolt", (dx, y + side*1.87, 0), (.19, .12, .23), "saddle")
             for corner in (-1, 1):
                 pod.box("Hatch rivet", (dx + .38*corner, y + side*1.47, .905),
                         (.109, .13, .127), "saddle")
@@ -649,29 +699,7 @@ def build_skyship(ship):
                     for x, depth, finish in ((-.04, .15, "paddle"), (.075, .08, "edge steel")):
                         pod.box("Blade", (x, distance * math.cos(a), distance * math.sin(a)),
                                 (depth, end-start, width), finish, rotor, Euler((a, 0, 0)))
-        for station, x in enumerate((5.65, 10.65, 15.65, 20.65)):
-            # The decreasing carriage size exposes deck between the forward pairs.
-            scale = 1 - station*.155
-            y = .5+side*1.35
-            base = 3.08 + (3-station)**2*.104
-            ship.box("Pedestal", (x, y, (base+2.98)/2), (2.76*scale, 2.17*scale, base-2.98), "plank")
-            ship.box("Gun plinth", (x, y, base+.12), (2.88*scale, 2.28*scale, .26), "gunmetal")
-            for dx in (-1.19, 1.19):
-                ship.box("Foot band", (x+dx*scale, y, (base+3)/2),
-                         (.12, 2.23*scale, base-2.94), "bronze")
-            ship.box("Deck gun", (x, y, base+.24+.55*scale), (1.73*scale, 1.47*scale, 1.11*scale), "iron")
-            for dx in (-.68, .34):
-                ship.box("Gun strap", (x+dx*scale, y, base+.24+.56*scale),
-                         (.22*scale, 1.56*scale, 1.16*scale), "gold")
-            ship.box("Trunnion nut", (x-.12*scale, y+side*.77*scale, base+.21+.57*scale),
-                     (.31*scale, .19, .35*scale), "brass")
-            ship.box("Sighting hood", (x-.28*scale, y, base+.24+1.16*scale),
-                     (.86*scale, .93*scale, .16*scale), "andesite")
-            tube = ship.box("Chase gun", (x+1.81*scale, y, base+.24+.93*scale),
-                            (.26*scale, .26*scale, 3.23*scale), "andesite")
-            tube.rotation_euler = Vector((1, 0, .078)).to_track_quat("Z", "Y").to_euler()
-    for x in (7, 12, 17):
-        ship.box("Magazine hatch", (x, .5, 3.25), (2.73, .85, .46), "plank")
+    build_chase_battery(ship)
     for x in range(-6, 4, 3):
         ship.box("Deck fascia", (x, -4.08, 3.04), (2.96, .3, .32), "plank")
         ship.box("Deck beading", (x, -4.18, 3.23), (2.96, .15, .11), "brass")
@@ -2362,7 +2390,7 @@ def honey_glass(root):
     return mat
 
 
-def painted_plate(name, color, *, trim=False, diagonal=False, worn=False, emission_strength=0):
+def painted_plate(name, color, *, trim=False, diagonal=False, wear=0, emission_strength=0):
     """Flat 16-pixel faces with a broken highlight and a few clustered wear marks."""
     rng = random.Random(name)
     shades = [[rng.choice((.86, .92, .96, 1, 1.05)) for _ in range(16)] for _ in range(16)]
@@ -2385,11 +2413,12 @@ def painted_plate(name, color, *, trim=False, diagonal=False, worn=False, emissi
                 shade *= .77 if y == 2 else 1.16
             elif not trim and x in (2, 13) and y in (2, 13):
                 shade = .52
-            if worn:
+            if wear:
                 # Broken horizontal tooling marks across the steps and scattered pits.
-                shade *= rng.choice((.71, .85, .93, .97, 1.02, 1.12, 1.19))
+                patina = rng.choice((.71, .85, .93, .97, 1.02, 1.12, 1.19))
                 if y in (4, 8, 11) and x % 6 != 1:
-                    shade *= 1.23
+                    patina *= 1.23
+                shade *= 1 + wear*(patina-1)
             pixels.append((*[min(1, v*shade) for v in color], 1))
     return art.make_voxel_material(name, art.make_pixel_image(name, pixels), metallic=0,
                                    emission_strength=emission_strength, roughness=.86, bevel_radius=0, bump_strength=0)
@@ -2638,16 +2667,16 @@ def render_ship(shot, args, output_dir):
         mats["coil copper"] = painted_plate("Winding copper", (.296, .091, .047), trim=True)
         mats["drive highlight"] = painted_plate("Gilt seams", (.786, .642, .255), trim=True)
         mats["ember"] = painted_plate("Amber indicator", (.953, .485, .147), emission_strength=.68)
-        mats["enamel"] = painted_plate("Blue grey enamel", (.46, .528, .499), trim=True)
-        mats["drive gold"] = painted_plate("Drive gold", (.669, .496, .045), trim=True)
+        mats["enamel"] = painted_plate("Blue grey enamel", (.403, .454, .44), trim=True)
+        mats["drive gold"] = painted_plate("Drive gold", (.648, .458, .036), trim=True, wear=.4)
         mats["pod copper"] = painted_plate("Weathered drive copper", (.442, .263, .174), trim=True)
         mats["bearing steel"] = painted_plate("Bearing steel", (.423, .397, .383), trim=True)
         mats["edge steel"] = painted_plate("Polished steel", (.533, .493, .455), trim=True)
         mats["paddle"] = painted_plate("Paddle iron", (.322, .299, .337))
         mats["saddle"] = painted_plate("Turbine brass", (.70, .525, .205), trim=True)
         mats["copper"] = painted_plate("Hammered copper", (.50, .25, .16), trim=True)
-        mats["breech gold"] = painted_plate("Breech gold", (.61, .421, .008), trim=True, worn=True)
-        mats["gold"] = painted_plate("Collar gold", (.644, .47, .012), trim=True, worn=True)
+        mats["breech gold"] = painted_plate("Breech gold", (.61, .421, .008), trim=True, wear=1)
+        mats["gold"] = painted_plate("Collar gold", (.644, .47, .012), trim=True, wear=1)
         mats["bronze"] = painted_plate("Cast bronze", (.50, .34, .175))
         mats["red"] = painted_plate("Annealed copper", (.485, .20, .129), trim=True)
         mats["grate"] = art.solid_material("Vent shadow", (.003, .004, .007, 1))
@@ -2662,7 +2691,7 @@ def render_ship(shot, args, output_dir):
             grain.append((.29*shade, .17*shade, .094*shade, 1))
         mats["plank"] = art.make_voxel_material("Quarterdeck oak", art.make_pixel_image("Quarterdeck grain", grain),
                                                 metallic=0, roughness=.84, bevel_radius=.012)
-        mats["oak cap"] = painted_plate("Oak rail cap", (.6, .407, .251), trim=True)
+        mats["oak cap"] = painted_plate("Oak rail cap", (.365, .237, .132), trim=True)
         mats["belt"] = painted_plate("Belt brass", (.575, .423, .155), trim=True, diagonal=True)
         gun = build_skyship(ship)
         apply_block_finish(ship.root)
@@ -2723,7 +2752,7 @@ def render_ship(shot, args, output_dir):
         art.add_point_light("Propeller rim", Vector((-5, -9, 1.7)), 270, (1, .79, .61), 1.7)
         art.add_point_light("Collar reflection", Vector((8, -10, 11)), 2400, (1, .86, .6), 6)
         art.add_point_light("Bow reflection", Vector((19, -9, 3)), 7300, (1, .84, .66), 5)
-        art.add_point_light("Chase glint", Vector((9, -4, 6.5)), 4400, (1, .79, .44), 2.4)
+        art.add_point_light("Chase glint", Vector((9, -4, 6.5)), 1750, (1, .71, .37), 2.4)
         art.add_point_light("Foredeck rake", Vector((16, -2, 5.4)), 3200, (1, .79, .51), 2.8)
     else:
         # Staggered warm haze behind the gantry separates the tower and the distant ridge.

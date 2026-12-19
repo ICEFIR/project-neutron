@@ -355,6 +355,48 @@ def check_sky_mount(parts):
         raise ValueError("Keep square steps on the shield lattice")
 
 
+def check_chase_battery(scene, parts):
+    """Check the four twin mounts in the saved firing pose."""
+    guns = [p for p in parts if p.name.split(".")[0] == "Chase gun"]
+    cradles = {gun.parent for gun in guns}
+    if len(guns) != 8 or len(cradles) != 4 or None in cradles:
+        raise ValueError("Expected eight chase guns on four cradles")
+    mounts = {cradle.parent for cradle in cradles}
+    if len(mounts) != 4 or None in mounts:
+        raise ValueError("Keep a separate turret for each chase pair")
+    stations = sorted(mounts, key=lambda mount: mount.location.x)
+    if any(abs(mount.location.y-.5) > .001 for mount in mounts):
+        raise ValueError("Step the chase mounts down along the deck centerline")
+    for aft, fore in zip(stations, stations[1:]):
+        if aft.location.z <= fore.location.z:
+            raise ValueError("Step the chase mounts down along the deck centerline")
+    for cradle in cradles:
+        pair = [gun for gun in guns if gun.parent == cradle]
+        if len(pair) != 2 or any(gun.hide_render for gun in pair):
+            raise ValueError("Keep two visible barrels per chase mount")
+        nuts = [o for o in cradle.parent.children if o.name.split(".")[0] == "Trunnion nut"]
+        if (len(nuts) != 2 or nuts[0].location.y*nuts[1].location.y >= 0
+                or any((nut.location.xz-cradle.location.xz).length > .001 for nut in nuts)):
+            raise ValueError("Align the elevation pivot with both trunnion nuts")
+        # Check both ends in the common elevation frame before testing the rays.
+        for z in (-.5, .5):
+            a, b = [gun.matrix_local @ Vector((0, 0, z)) for gun in pair]
+            if (a.xz-b.xz).length > .001 or abs(a.y+b.y) > .001 or abs(a.y-b.y) < .3:
+                raise ValueError("Align the chase tubes on opposite sides of their cradle")
+        for gun in pair:
+            if (gun.matrix_local.to_quaternion() @ Vector((0, 0, 1))).x < .99999:
+                raise ValueError("Face each tube forward along its elevation cradle")
+            if (gun.matrix_local @ Vector((0, 0, -.5))).x >= 0:
+                raise ValueError("Extend the chase tube root through the elevation pivot")
+            tip = gun.matrix_world @ Vector((0, 0, .5))
+            if cradle.parent == stations[0]:
+                u, v, depth = world_to_camera_view(scene, scene.camera, tip)
+                if depth <= 0 or max(abs(1344*u-594), abs(756*(1-v)-380)) > 6:
+                    raise ValueError("Keep the raised chase muzzles near the painted tip")
+            direction = (tip - gun.matrix_world.translation).normalized()
+            check_path(parts, gun, tip, direction, 30)
+
+
 def check_sky_shadows(scene, parts):
     """Guard the static setup. Judge shadow contrast from matched render passes."""
     key = scene.objects["SunsetKeySun"]
@@ -443,6 +485,17 @@ def surface_table(scene, parts, prefix):
             if obj.split(".")[0] != name:
                 raise ValueError(f"Expected {name} at {(x, y)}, found {obj}")
         print("S03–09 cleat, stores and two tall stacks visible")
+        # The hood and paired straps need distinct rays. The first fitting
+        # can otherwise mask the second while every barrel still clears.
+        fittings = ((388, 642, "Clamp catch"), (555, 401, "Deck gun"),
+                    (570, 398, "Gun strap"), (575, 395, "Gun strap.001"),
+                    (583, 387, "Chase gun"), (643, 391, "Chase gun.002"),
+                    (593, 582, "Plug"), (594, 584, "Service stud"))
+        for x, y, expected_object in fittings:
+            actual, _ = sample(x, y)
+            if actual != expected_object:
+                raise ValueError(f"Expected {expected_object} at {(x, y)}, found {actual}")
+        print("S20, S26–27 and S35 fittings visible")
         # S45. A single marker cannot distinguish a clamp from its adjacent opening.
         crown = ((386, 335, "Oxidized clamp iron"), (397, 330, "Sea glass"),
                  (407, 330, "Oxidized clamp iron"), (416, 325, "Amber glass"),
@@ -882,13 +935,7 @@ def inspect_scene(name, camera):
         check_drive(scene, parts)
         check_sky_mount(parts)
         check_sky_shadows(scene, parts)
-        guns = [p for p in parts if p.name.split(".")[0] == "Chase gun"]
-        if len(guns) != 8:
-            raise ValueError("Expected eight chase guns")
-        for gun in guns:
-            tip = gun.matrix_world @ Vector((0, 0, max(v.co.z for v in gun.data.vertices)))
-            direction = (tip - gun.matrix_world.translation).normalized()
-            check_path(parts, gun, tip, direction, 30)
+        check_chase_battery(scene, parts)
         shell = bpy.data.objects["Containment"]
         radius = max(v.co.length for v in shell.data.vertices)
         extent = max((part.matrix_world @ v.co - shell.location).length

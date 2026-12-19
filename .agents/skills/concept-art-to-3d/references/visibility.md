@@ -59,3 +59,9 @@ Trace individual rays to a post and its projecting head, a chest and its latch, 
 Project the hub, shaft ends and paddle tips through the shot camera. Measure how many pixels one more block along the shaft would buy. When several blocks collapse into a few pixels, compare the broadside before extending anything. Check the silhouette of the stepped blade and hub in a neutral view. Verify that each shaft runs through its hub and compare the sum of the swept radii with the distance between parallel axes.
 
 Sample the fan, hull below the bridge, deck and adjacent sky separately. Compare each with the same patch in the painting at native resolution. A change to high-altitude haze can restore the fan while flattening the horizon or darkening the bridge. Check all four patches after changing a light, including the gap to the next ship. Distinguish overlapping blades from a hole in the hull with a view along the deck.
+
+### Check repeated mounts and recessed details
+
+Count distinct housing silhouettes separately from the possible number of tubes. Trace the sky between neighboring rooflines. Compare one shared housing with two separate carriages from the same camera. Check both ends of paired tubes in their common cradle frame and trace each firing ray in the assembled pose. Record any inferred pairing. Recheck the hood, each strap and a tube on the next station with separate sight lines.
+
+When a dark key looks bright inside a metallic frame, count how many rays land on the key, stud and surrounding rails. Compare their individual colors and the mixed patch with the painting. Test opening width and rim depth before darkening a material shared with the rest of the hull. A small change in one rim can shift the median even when its neighbors keep their original finish.
