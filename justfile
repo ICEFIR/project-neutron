@@ -61,9 +61,14 @@ audio-check:
 render-blender *args:
     PATH=/usr/bin:/bin:$PATH blender --background --python scripts/render_blender.py -- {{args}}
 
-# Apply Pass 5 satin-metallic, curved hex-ripple & Battleship citadel upgrades non-destructively into .agent-tmp/skybattle-pass5/
+# Apply Pass 5 satin-metallic, curved hex-ripple & Battleship citadel upgrades and refresh latest-compare.html
 render-skybattle-pass5 *args:
     PATH=/usr/bin:/bin:$PATH blender --background --factory-startup --python-exit-code 1 --python scripts/upgrade_skybattle_pass5.py -- {{args}}
+    python3 scripts/build_compare_page.py
+
+# Regenerate the permanent bookmarked Before / After visual comparison page (docs/assets/concept/latest-compare.html)
+compare-page *args:
+    python3 scripts/build_compare_page.py {{args}}
 
 render-sim *args:
     {{_cargo_rel}} run --release --manifest-path sim/Cargo.toml --bin neutron-render -- --out docs/assets/concept/render-wgpu-live-battle.png {{args}}

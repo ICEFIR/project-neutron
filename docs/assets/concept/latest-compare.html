@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Project Neutron — Live Visual Before / After Comparison Hub</title>
+<style>
+  :root {
+    --bg: #0f1219; --panel: #161b26; --border: #2a3346;
+    --text: #e7ecf5; --muted: #98abc2; --gold: #f4d378; --cyan: #72e6ff; --green: #7ef2a6;
+  }
+  * { box-sizing: border-box; }
+  body { background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, sans-serif; margin: 0 auto; max-width: 1520px; padding: 24px 18px 64px; }
+  header { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 18px 22px; margin-bottom: 24px; }
+  h1 { margin: 0 0 6px; color: var(--gold); font-size: 24px; }
+  h2 { margin: 0 0 4px; color: var(--gold); font-size: 20px; }
+  .meta { color: var(--cyan); font-size: 13px; font-family: ui-monospace, monospace; margin-bottom: 8px; }
+  .spec { color: var(--muted); font-size: 13px; margin: 0 0 12px; }
+  nav { display: flex; flex-wrap: wrap; gap: 10px; }
+  nav a { color: var(--text); text-decoration: none; background: #1e2534; border: 1px solid var(--border); border-radius: 6px; padding: 6px 12px; font-size: 13px; }
+  nav a:hover { border-color: var(--gold); color: var(--gold); }
+  .scene { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px; margin-bottom: 28px; }
+  .scene-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 14px; }
+  .sub { margin: 0; color: var(--muted); font-size: 13px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btn { background: #1f2737; color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 12px; font-size: 13px; cursor: pointer; }
+  .btn.active { border-color: var(--gold); color: var(--gold); background: #292c25; }
+  .slider-wrap { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid var(--border); border-radius: 8px; user-select: none; background: #090b10; }
+  .slider-wrap img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+  .slider-wrap .img-right { clip-path: inset(0 0 0 50%); }
+  .slider-bar { position: absolute; top: 0; bottom: 0; left: 50%; width: 3px; background: var(--gold); box-shadow: 0 0 10px #000; pointer-events: none; }
+  .slider-input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; margin: 0; }
+  .badge { position: absolute; top: 12px; padding: 5px 10px; background: rgba(12,15,22,0.84); border: 1px solid #3c475d; border-radius: 5px; font-size: 12px; font-weight: 600; pointer-events: none; }
+  .badge.left { left: 12px; color: #c7d5e8; }
+  .badge.right { right: 12px; color: var(--green); }
+  .side-wrap { display: none; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .side-wrap figure { margin: 0; }
+  .side-wrap figcaption { font-size: 12px; color: var(--gold); margin-bottom: 6px; }
+  .side-wrap img { width: 100%; border: 1px solid var(--border); border-radius: 6px; display: block; }
+  .viewer.side .slider-wrap { display: none; }
+  .viewer.side .side-wrap { display: grid; }
+  .changes { margin: 14px 0 16px; padding: 10px 14px; background: #121722; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; }
+  .changes summary { cursor: pointer; color: var(--gold); font-weight: 600; }
+  .changes ul { margin: 8px 0 2px 18px; padding: 0; color: #cbd6e6; line-height: 1.5; }
+  .crops { display: grid; grid-template-columns: 1fr; gap: 16px; }
+  .crop-card { margin: 0; background: #11151f; border: 1px solid var(--border); border-radius: 8px; padding: 10px; }
+  .crop-card figcaption { font-size: 13px; color: var(--cyan); margin-bottom: 8px; font-weight: 600; }
+  .crop-card img { width: 100%; border-radius: 4px; display: block; }
+  .pixelated { image-rendering: pixelated; }
+</style>
+</head>
+<body>
+  <header>
+    <h1>Project Neutron — Live Visual Before / After Comparison Hub</h1>
+    <div class="meta">Pass 5 — Smooth Satin-Metallic Blend, Full-Height VLS Covers &amp; Battleship Citadel · Built 2026-12-19 04:18 · git 810ffbb · Refresh with <code>just compare-page</code></div>
+    <p class="spec">Gold/Brass Metallic=0.36 Roughness=0.44 · Copper Metallic=0.34 Roughness=0.48 · Steel/Iron Metallic=0.24 Roughness=0.56 · Oak Metallic=0.00 Roughness=0.84 · 45/55 smooth base + crisp 16x16 bevel/rivet blend · Full-height sealable VLS covers · Tight 3.4m radial curved hex-tile shield ripples</p>
+    <nav><a href="#skybattle-13">Beam Battlecruiser (skybattle-13)</a><a href="#skybattle-15">Beam Battleship (skybattle-15)</a></nav>
+  </header>
+
+  <section class="scene" id="skybattle-13">
+  <div class="scene-head">
+    <div>
+      <h2>Beam Battlecruiser (skybattle-13)</h2>
+      <p class="sub">Primary 48×13×7 interpretation of banner-skybattle.jpg with twin 4-cell full-cover VLS banks</p>
+    </div>
+    <div class="controls" data-controls="skybattle-13">
+      <button type="button" class="btn active" data-left-mode="before">Left: Before</button>
+      <button type="button" class="btn" data-left-mode="concept">Left: Concept</button>
+      <button type="button" class="btn" data-layout-mode="side">Side-by-Side</button>
+    </div>
+  </div>
+
+  <div class="viewer wipe" data-viewer="skybattle-13"
+       data-before="compare/skybattle-13-before.jpg"
+       data-concept="banner-skybattle.jpg"
+       data-before-label="BEFORE (Codex Baseline)"
+       data-concept-label="CONCEPT (banner-skybattle.jpg)">
+    <div class="slider-wrap">
+      <img class="img-left" src="compare/skybattle-13-before.jpg" alt="Beam Battlecruiser (skybattle-13) Before" />
+      <img class="img-right" src="skybattle-13-pass5.jpg" alt="Beam Battlecruiser (skybattle-13) Latest" />
+      <div class="slider-bar"></div>
+      <span class="badge left">BEFORE (Codex Baseline)</span>
+      <span class="badge right">LATEST (Pass 5 Satin-Metallic)</span>
+      <input class="slider-input" type="range" min="0" max="100" value="50" aria-label="Before and after wipe slider" />
+    </div>
+    <div class="side-wrap">
+      <figure><figcaption class="side-left-cap">BEFORE (Codex Baseline)</figcaption><img class="side-left" src="compare/skybattle-13-before.jpg" alt="Left comparison" /></figure>
+      <figure><figcaption>LATEST (Pass 5 Satin-Metallic)</figcaption><img src="skybattle-13-pass5.jpg" alt="Latest render" /></figure>
+    </div>
+  </div>
+
+  <details open class="changes">
+    <summary>What changed in this pass</summary>
+    <ul><li>Blended 45% smooth original tiles + 55% crisp bevel/rivet plates (eliminated noisy speckle &amp; diagonal brass belt chevron)</li>
+<li>Applied concept-art satin metallic PBR differentiation (gold/brass/copper/steel vs matte oak)</li>
+<li>Preserved Codex full-height hinged VLS missile launcher covers intact below main cannon</li>
+<li>Restored pure luminous cyan-white Guide crystal bus with 1.45 emission &amp; toned S42 glass gauges</li>
+<li>Added tight 3.4m radial curved hex-tile shield impact glow + clearer golden sunset rim light</li></ul>
+  </details>
+
+  <div class="crops">
+    <figure class="crop-card">
+  <figcaption>10× Accelerator Gold Collars, Hammered Copper Windings &amp; Electric Cyan Bus</figcaption>
+  <img class="pixelated" src="compare/skybattle-13-coils-10x.jpg" alt="10× Accelerator Gold Collars, Hammered Copper Windings &amp; Electric Cyan Bus" loading="lazy" />
+</figure><figure class="crop-card">
+  <figcaption>10× Satin Forged Steel Armor &amp; Chevron-Free Brushed Brass Belt</figcaption>
+  <img class="pixelated" src="compare/skybattle-13-hull-belt-10x.jpg" alt="10× Satin Forged Steel Armor &amp; Chevron-Free Brushed Brass Belt" loading="lazy" />
+</figure><figure class="crop-card">
+  <figcaption>3× Curved 3D Hex-Tile Shield Impact Ripples &amp; Golden Sunset Rim</figcaption>
+  <img class="" src="compare/skybattle-13-shield-3x.jpg" alt="3× Curved 3D Hex-Tile Shield Impact Ripples &amp; Golden Sunset Rim" loading="lazy" />
+</figure>
+  </div>
+</section><section class="scene" id="skybattle-15">
+  <div class="scene-head">
+    <div>
+      <h2>Beam Battleship (skybattle-15)</h2>
+      <p class="sub">Heavy 48×15×7 capital derivative with +32% accelerator, 16-cell full-cover VLS, heavy chase turrets &amp; armored Fire-Control Conning Bridge</p>
+    </div>
+    <div class="controls" data-controls="skybattle-15">
+      <button type="button" class="btn active" data-left-mode="before">Left: Before</button>
+      <button type="button" class="btn" data-left-mode="concept">Left: Concept</button>
+      <button type="button" class="btn" data-layout-mode="side">Side-by-Side</button>
+    </div>
+  </div>
+
+  <div class="viewer wipe" data-viewer="skybattle-15"
+       data-before="compare/skybattle-15-before.jpg"
+       data-concept="banner-skybattle.jpg"
+       data-before-label="BEFORE (Codex Baseline)"
+       data-concept-label="CONCEPT (banner-skybattle.jpg)">
+    <div class="slider-wrap">
+      <img class="img-left" src="compare/skybattle-15-before.jpg" alt="Beam Battleship (skybattle-15) Before" />
+      <img class="img-right" src="skybattle-15-pass5.jpg" alt="Beam Battleship (skybattle-15) Latest" />
+      <div class="slider-bar"></div>
+      <span class="badge left">BEFORE (Codex Baseline)</span>
+      <span class="badge right">LATEST (Pass 5 Battleship Citadel)</span>
+      <input class="slider-input" type="range" min="0" max="100" value="50" aria-label="Before and after wipe slider" />
+    </div>
+    <div class="side-wrap">
+      <figure><figcaption class="side-left-cap">BEFORE (Codex Baseline)</figcaption><img class="side-left" src="compare/skybattle-15-before.jpg" alt="Left comparison" /></figure>
+      <figure><figcaption>LATEST (Pass 5 Battleship Citadel)</figcaption><img src="skybattle-15-pass5.jpg" alt="Latest render" /></figure>
+    </div>
+  </div>
+
+  <details open class="changes">
+    <summary>What changed in this pass</summary>
+    <ul><li>Added armored Fire-Control Conning Bridge, warm glowing bridge slits &amp; twin brass optical rangefinder nestled between stern boilers (r=26.55m &lt; 27.97m shield clearance)</li>
+<li>Beefed up primary forward chase turret housings (+16–22%) into Battleship heavy secondary batteries</li>
+<li>Preserved all 16 full-height Codex VLS missile launcher blast covers intact</li>
+<li>Eliminated aft valve/pipe bank corner overhang clip (+0.64 in local +X)</li>
+<li>Applied Pass 5 smooth satin-metallic blended textures &amp; tight 3.4m curved hex-tile shield ripples</li></ul>
+  </details>
+
+  <div class="crops">
+    <figure class="crop-card">
+  <figcaption>3× Full-Height 16-Cell VLS Blast Covers &amp; Heavier Armored Secondary Turrets</figcaption>
+  <img class="" src="compare/skybattle-15-vls-turrets-3x.jpg" alt="3× Full-Height 16-Cell VLS Blast Covers &amp; Heavier Armored Secondary Turrets" loading="lazy" />
+</figure><figure class="crop-card">
+  <figcaption>3× Stern Armored Fire-Control Conning Bridge &amp; Brass Optical Rangefinder</figcaption>
+  <img class="" src="compare/skybattle-15-conning-bridge-3x.jpg" alt="3× Stern Armored Fire-Control Conning Bridge &amp; Brass Optical Rangefinder" loading="lazy" />
+</figure><figure class="crop-card">
+  <figcaption>10× Aft Valve Overhang Fix (+0.64 Local X) &amp; Smooth Satin Metallic Hull</figcaption>
+  <img class="pixelated" src="compare/skybattle-15-valve-fix-10x.jpg" alt="10× Aft Valve Overhang Fix (+0.64 Local X) &amp; Smooth Satin Metallic Hull" loading="lazy" />
+</figure>
+  </div>
+</section>
+
+  <script>
+    document.querySelectorAll('.viewer').forEach(viewer => {
+      const sid = viewer.dataset.viewer;
+      const controls = document.querySelector(`[data-controls="${sid}"]`);
+      const input = viewer.querySelector('.slider-input');
+      const rightImg = viewer.querySelector('.img-right');
+      const bar = viewer.querySelector('.slider-bar');
+      const leftImg = viewer.querySelector('.img-left');
+      const sideLeft = viewer.querySelector('.side-left');
+      const leftBadge = viewer.querySelector('.badge.left');
+      const sideLeftCap = viewer.querySelector('.side-left-cap');
+
+      const updateWipe = () => {
+        const v = input.value;
+        rightImg.style.clipPath = `inset(0 0 0 ${v}%)`;
+        bar.style.left = `${v}%`;
+      };
+      input.addEventListener('input', updateWipe);
+      updateWipe();
+
+      controls.querySelectorAll('[data-left-mode]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const mode = btn.dataset.leftMode;
+          const src = mode === 'concept' ? viewer.dataset.concept : viewer.dataset.before;
+          const lbl = mode === 'concept' ? viewer.dataset.conceptLabel : viewer.dataset.beforeLabel;
+          leftImg.src = src;
+          sideLeft.src = src;
+          leftBadge.textContent = lbl;
+          sideLeftCap.textContent = lbl;
+          controls.querySelectorAll('[data-left-mode]').forEach(b => b.classList.toggle('active', b === btn));
+        });
+      });
+
+      const layoutBtn = controls.querySelector('[data-layout-mode]');
+      layoutBtn.addEventListener('click', () => {
+        const isSide = viewer.classList.toggle('side');
+        layoutBtn.classList.toggle('active', isSide);
+        layoutBtn.textContent = isSide ? 'Wipe Slider' : 'Side-by-Side';
+      });
+    });
+  </script>
+</body>
+</html>

@@ -48,7 +48,7 @@ Codex's `skybattle-15.png` and `skybattle-deck.png` renders (iterating on `art/k
 
 ### Pass 5 Showcase (Smooth Satin-Metallic Blend, Full-Height VLS Covers & Battleship Citadel)
 
-Generated reproducibly via `just render-skybattle-pass5` (`scripts/upgrade_skybattle_pass5.py`):
+Open the permanent bookmarked interactive Before / After wipe page at [latest-compare.html](../assets/concept/latest-compare.html) (refreshed automatically via `just compare-page` or `just render-skybattle-pass5`, driven by `docs/assets/concept/compare-manifest.json` and `scripts/upgrade_skybattle_pass5.py`):
 
 | Beam Battlecruiser (`skybattle-13`, Pass 5) | Beam Battleship (`skybattle-15`, Pass 5 Citadel) |
 |---|---|

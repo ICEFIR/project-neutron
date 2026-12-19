@@ -1,0 +1,85 @@
+{
+  "title": "Project Neutron — Live Visual Before / After Comparison Hub",
+  "pass_label": "Pass 5 — Smooth Satin-Metallic Blend, Full-Height VLS Covers & Battleship Citadel",
+  "art_direction_summary": "Gold/Brass Metallic=0.36 Roughness=0.44 · Copper Metallic=0.34 Roughness=0.48 · Steel/Iron Metallic=0.24 Roughness=0.56 · Oak Metallic=0.00 Roughness=0.84 · 45/55 smooth base + crisp 16x16 bevel/rivet blend · Full-height sealable VLS covers · Tight 3.4m radial curved hex-tile shield ripples",
+  "scenes": [
+    {
+      "id": "skybattle-13",
+      "name": "Beam Battlecruiser (skybattle-13)",
+      "subtitle": "Primary 48×13×7 interpretation of banner-skybattle.jpg with twin 4-cell full-cover VLS banks",
+      "concept": "docs/assets/concept/banner-skybattle.jpg",
+      "before": "docs/assets/concept/compare/skybattle-13-before.jpg",
+      "before_source": "docs/assets/concept/skybattle-13.png",
+      "before_label": "BEFORE (Codex Baseline)",
+      "latest": "docs/assets/concept/skybattle-13-pass5.jpg",
+      "latest_source": ".agent-tmp/skybattle-pass5/skybattle-13-pass5.png",
+      "latest_label": "LATEST (Pass 5 Satin-Metallic)",
+      "changes": [
+        "Blended 45% smooth original tiles + 55% crisp bevel/rivet plates (eliminated noisy speckle & diagonal brass belt chevron)",
+        "Applied concept-art satin metallic PBR differentiation (gold/brass/copper/steel vs matte oak)",
+        "Preserved Codex full-height hinged VLS missile launcher covers intact below main cannon",
+        "Restored pure luminous cyan-white Guide crystal bus with 1.45 emission & toned S42 glass gauges",
+        "Added tight 3.4m radial curved hex-tile shield impact glow + clearer golden sunset rim light"
+      ],
+      "crops": [
+        {
+          "id": "coils-10x",
+          "title": "10× Accelerator Gold Collars, Hammered Copper Windings & Electric Cyan Bus",
+          "box1344": [470, 305, 620, 405],
+          "detail": true
+        },
+        {
+          "id": "hull-belt-10x",
+          "title": "10× Satin Forged Steel Armor & Chevron-Free Brushed Brass Belt",
+          "box1344": [245, 500, 385, 610],
+          "detail": true
+        },
+        {
+          "id": "shield-3x",
+          "title": "3× Curved 3D Hex-Tile Shield Impact Ripples & Golden Sunset Rim",
+          "box1344": [620, 170, 1080, 660],
+          "detail": false
+        }
+      ]
+    },
+    {
+      "id": "skybattle-15",
+      "name": "Beam Battleship (skybattle-15)",
+      "subtitle": "Heavy 48×15×7 capital derivative with +32% accelerator, 16-cell full-cover VLS, heavy chase turrets & armored Fire-Control Conning Bridge",
+      "concept": "docs/assets/concept/banner-skybattle.jpg",
+      "before": "docs/assets/concept/compare/skybattle-15-before.jpg",
+      "before_source": "docs/assets/concept/skybattle-15.png",
+      "before_label": "BEFORE (Codex Baseline)",
+      "latest": "docs/assets/concept/skybattle-15-pass5.jpg",
+      "latest_source": ".agent-tmp/skybattle-pass5/skybattle-15-pass5.png",
+      "latest_label": "LATEST (Pass 5 Battleship Citadel)",
+      "changes": [
+        "Added armored Fire-Control Conning Bridge, warm glowing bridge slits & twin brass optical rangefinder nestled between stern boilers (r=26.55m < 27.97m shield clearance)",
+        "Beefed up primary forward chase turret housings (+16–22%) into Battleship heavy secondary batteries",
+        "Preserved all 16 full-height Codex VLS missile launcher blast covers intact",
+        "Eliminated aft valve/pipe bank corner overhang clip (+0.64 in local +X)",
+        "Applied Pass 5 smooth satin-metallic blended textures & tight 3.4m curved hex-tile shield ripples"
+      ],
+      "crops": [
+        {
+          "id": "vls-turrets-3x",
+          "title": "3× Full-Height 16-Cell VLS Blast Covers & Heavier Armored Secondary Turrets",
+          "box1344": [450, 340, 770, 520],
+          "detail": false
+        },
+        {
+          "id": "conning-bridge-3x",
+          "title": "3× Stern Armored Fire-Control Conning Bridge & Brass Optical Rangefinder",
+          "box1344": [130, 360, 440, 560],
+          "detail": false
+        },
+        {
+          "id": "valve-fix-10x",
+          "title": "10× Aft Valve Overhang Fix (+0.64 Local X) & Smooth Satin Metallic Hull",
+          "box1344": [245, 500, 385, 610],
+          "detail": true
+        }
+      ]
+    }
+  ]
+}
