@@ -414,6 +414,24 @@ Each damper has seven glazed sections and six gold joints with four longitudinal
 
 **Bridge and handling.** The wide signal yard crosses behind the crane chains. Its paired chords and knees attach to the upper lookout. The open center bay beneath the pilothouse preserves the deck sightline between recessed watch windows. Check the [loading cycle and missing handoff](ship-operations.md#leviathan) before animating either hoist. Run `just ship-inspect --scene super-cannon` to check both packed scenes, including the new hull stations, cut corners and nine dry passage rays per bore. A full motion or loading test is still open.
 
+### Solis-Ferrum refit
+
+The human study is an art proposal. In the current working design, Karaz-Grom leads the Leviathan class and supplies the honey damper tradition. Solis-Ferrum fields cathedral battleships and the Ferrum-Sanctum manufactorums build railguns. The refit combines that human electrical engineering with a heavy naval gun. It leaves the named Karaz-Grom flagship in the balance data unchanged.
+
+| Reference | Implication for the shot |
+|---|---|
+| `vision.md` on caliber, cooling and empire specialties | An 800 mm-plus class has very long barrels, massive recoil and a costly support structure. A three-block mounting envelope must reserve space for fittings. The exposed iron jacket is narrower. |
+| `empires-politics-and-trade.md` on the High Admiralty and Ordo Manufactorum | Repeating pointed hoods, warm vertical watch windows, iron buttresses, spires and copper services distinguish the human superstructure. Keep the projecting bridge yard separate from the lifting gear. |
+| `ships.toml` in the working balance data | The human missile-rail cruiser and the Karaz-Grom Leviathan are separate archetypes. A human Leviathan refit is an extrapolation. |
+
+**Accelerator.** The blue bands encircle a straight passage. The painting alone cannot tell us whether they cool, charge or accelerate. This version interprets each pair as a powered coil stage. It adds a third stage per bore between the amber damper and the plain jacket. Center-to-center span across the end collars increases from 6.4 to 9.6 blocks. The plain segments occupy less length so the three muzzles, support, receiver and shell path stay put. The stages accelerate a physical round. The faint trail is a visual cue for the departing projectile. No continuous beam connects gun and target.
+
+**Mount and bridge.** A heavy casting and dark wheel carry the gun visually. Copper pipe runs turn up at the service valves below the mount. Narrow bronze straps follow the sloping bearing braces. The pilot house repeats the shape on a taller scale with buttressed walls, tiny warm lights and stepped signal spires. Keep the contrast between large slabs and small fittings. At full frame the gun should command attention before the spires.
+
+**Firing pose.** Each bore has its own compact pressure front in addition to the broad overlapping waves. Fire spreads around the opening while the cool projectile wake continues ahead. Vapor breaks up the wake and a narrow stream of hot particles sweeps back beneath the far jacket. The paint suggests a supersonic event. A still cannot establish shell velocity or the timing of the report. The smoke, sparks and pressure fronts are authored effects. They need separate moving sources for trailer animation.
+
+**Review status.** In the [human refit](../assets/concept/leviathan-solis.png) the pressure arcs remain more evenly spaced than the painted wisps. The copper teeth read redder and the blue wakes hold their color farther from the gun. At 10× check the lower spray and warm reflections against the same frame in the [two-study viewer](../assets/concept/leviathan-study.html#parts). The [editable refit](../../studio/studies/Leviathan-Solis.blend) uses the same camera. Render the packed scene directly. The numbered 96-block generator remains separate.
+
 ### Reading the triple discharge
 
 Open the [full comparison and crop viewer](../assets/concept/leviathan-study.html#parts). The supplied close-up is a 343 × 331 cut from the original beginning at (134,60). Positions below are local to that cut. The upper right mouth is nearest. Trace each dark lower edge back toward the three separate cyan collar sets before counting barrels. In the full painting three pale blue streaks continue left. Their color and spacing are much easier to see outside this crop.

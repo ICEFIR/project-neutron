@@ -20,6 +20,15 @@ input{width:100%;accent-color:#f7bb73}output{display:block;color:#a8e1eb}canvas{
 <h1>The gun, the loading bridge and the keel</h1>
 <figure><figcaption>01 &nbsp; Original concept</figcaption><a href="concept-super-cannon.jpg"><img src="concept-super-cannon.jpg" alt="Siege vessel firing a triple battery above a valley"></a></figure>
 <figure><figcaption>02 &nbsp; Structural study · 120 blocks</figcaption><a href="leviathan-120.png"><img src="leviathan-120.png" alt="Larger hollow gun jackets, chamfered honey chambers and a stepped lower hull"></a></figure>
+<section id="solis">
+<figure><figcaption>03 &nbsp; Solis-Ferrum · human refit</figcaption><a href="leviathan-solis.png"><img id="imperial" src="leviathan-solis.png" alt="Three electromagnetic stages per barrel, copper piping and a bridge with pointed arches"></a></figure>
+<nav><a href="../../../studio/studies/Leviathan-Solis.blend">Open the human refit</a>
+<a href="../../design/ship-comparison.md#solis-ferrum-refit">Faction and weapon notes</a>
+<a href="../../design/ship-operations.md#human-accelerator-refit">Operating cycle</a>
+<a href="#parts">Inspect at 10×</a></nav>
+<p>The human study adds a third pair of blue bands to each gun. The span between the end collars grows from 6.4 to 9.6 blocks. The crew still fires a physical shell. The plain jacket takes up less of the fixed length between the receiver and muzzle.</p>
+<p>Look behind the lifting chains for the pointed gallery, signal spires and warm windows. Below the gun, copper lines lead to two valve wheels on each flank. The steam, pressure fronts and fading fire depict a single firing instant.</p>
+</section>
 <details><summary>Compare the 96-block baseline</summary><img src="render-blender-super-cannon.png" alt="Earlier 96-block Leviathan"></details>
 <nav><a href="#shape">Inspect the keel</a><a href="../../design/ship-comparison.md#120-block-structural-study">Camera measurements</a><a href="#discharge">Read the discharge</a><a href="#profiles">See barrel profiles</a><a href="#parts">Compare details</a><a href="../../../studio/studies/Leviathan-120.blend">Editable Blender scene</a><a href="../../design/ship-operations.md#leviathan">Operating cycle</a></nav>
 <section id="shape">
@@ -106,6 +115,8 @@ input{width:100%;accent-color:#f7bb73}output{display:block;color:#a8e1eb}canvas{
 </section>
 <section id="parts">
 <h2>Compare the assemblies</h2>
+<label>Study to compare <select id="variant"><option value="solis">Solis-Ferrum refit</option><option value="base">Two-stage structural study</option></select></label>
+<p>The discharge markers and isolated profiles above use the two-stage study. The viewer below can switch between both shots.</p>
 <p><a href="../../design/ship-comparison.md#reading-the-triple-discharge">Read the barrel and effects breakdown</a>. Follow the long dark edges back to the coils. Then follow the cyan tracks away from the ship. This separates fixed hardware from light and smoke.</p>
 <p>At 10×, look through the chain links to the bridge. The lattice aligns behind the sling, but appears darker and slightly lower than in the painting. Each amber panel now has a bright edge. Compare the dark patches between ribs and the shadow under each rail. The cyan bands are still cleaner than the painted coils. The muzzle centers span about 103 pixels vertically against 122 in the painting.</p>
 <nav><select id="part" aria-label="Assembly"></select><select id="zoom" aria-label="Magnification"><option value="3">3× context</option><option value="6">6× close</option><option value="10">10× detail</option></select>
@@ -154,6 +165,10 @@ for(const [label,x,y,text] of features){
 }
 $('features').firstChild.click()
 const regions=[
+ ["Accelerator bank", 695, 302, 695, 302, "Trace the cyan pairs from the gold damper toward the muzzle. The refit has a third set of coils and additional copper taps."],
+ ["Bearing braces", 952, 432, 952, 432, "Follow the inclined supports from the axle to the projecting platform. The bronze strips follow the iron legs."],
+ ["Steam valves", 817, 538, 817, 538, "Follow the paired pipes along the belt and up to the shutoff wheels on the refit."],
+ ["Pilot gallery", 1060, 412, 1060, 412, "Look below the hoist for the three pointed arches on the human bridge. The mast and yard belong to the lookout."],
  ["Signal yard", 1020, 330, 1015, 333, "Follow the thin lattice behind the chains. The yard belongs to the bridge. The hanging load stays on the crane."],
  ["Bridge decks", 1057, 399, 1079, 404, "Compare the projecting steel lip, dark watch windows, recessed central bay and red signal hood beneath them."],
  ["Near muzzle", 325, 154, 326, 158, "The rim is 2.45 blocks wide with four projecting plates. The proposed square opening measures 1.50 blocks across. Compare the broad lower return and narrow vertical shoulder."],
@@ -180,7 +195,9 @@ function inspect(){
  const [w,h]=z===3?[338,216]:z===6?[182,118]:[110,78]
  $('note').textContent=note
  $('details').replaceChildren()
- for(const [i,img] of document.querySelectorAll('body > figure img').entries()){
+ const images=[...document.querySelectorAll('body > figure img')]
+ if($('variant').value==='solis')images[1]=$('imperial')
+ for(const [i,img] of images.entries()){
   const [x,y]=i && $('alignment').value==='part' ? [renderX,renderY] : [artX,artY]
   const left=Math.min(1344-w,Math.max(0,x-w/2)),top=Math.min(756-h,Math.max(0,y-h/2))
   const scale=img.naturalWidth/1344,c=document.createElement('canvas')
@@ -194,6 +211,6 @@ function inspect(){
   $('details').append(row)
  }
 }
-$('alignment').onchange=$('part').onchange=$('zoom').onchange=inspect
+$('variant').onchange=$('alignment').onchange=$('part').onchange=$('zoom').onchange=inspect
 window.addEventListener('load',inspect)
 </script></html>

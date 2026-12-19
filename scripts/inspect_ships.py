@@ -1357,11 +1357,47 @@ def check_chamber_joints(bore):
             raise ValueError(f"Uncovered sight glass seam on {bore.name} at {left[1]:.3f}")
 
 
-def inspect_leviathan_study():
-    """Measure the 120-block study independently of the numbered baseline."""
+def check_carriage_trim(parts):
+    """Each bronze strip must follow the same support from the foot to the bearing."""
+    legs = [p for p in parts if p.name.split(".")[0] == "Carriage"]
+    strips = [p for p in parts if p.name.split(".")[0] == "Bearing trim"]
+    attached = Counter()
+    for strip in strips:
+        for leg in legs:
+            local = leg.matrix_world.inverted() @ strip.matrix_world
+            # Leg and trim are centered unit cubes scaled by Ship.spar.
+            points = [local @ Vector((0, 0, z)) for z in (-.42, 0, .42)]
+            if all(max(map(abs, p)) <= .501 for p in points):
+                attached[leg.name] += 1
+                break
+        else:
+            raise ValueError(f"Detached carriage trim on {strip.name}")
+    if len(legs) != 4 or any(attached[leg.name] != 2 for leg in legs):
+        raise ValueError("Each carriage leg needs two attached bronze strips")
+
+
+def check_accelerators(bore, stages):
+    """Each jacket has one pair of powered strips between neighboring collars."""
+    def positions(name):
+        return sorted(o.location.x for o in bore.children if o.name.split(".")[0] == name)
+
+    collars = positions("Coil")
+    jackets = positions("Jacket")
+    rings = positions("Flux ring")
+    if (len(collars), len(jackets), len(rings)) != (stages + 1, stages, 2 * stages):
+        raise ValueError(f"Check the accelerator stage count on {bore.name}")
+    for i, x in enumerate(jackets):
+        if not (collars[i] < rings[2*i] < x < rings[2*i+1] < collars[i+1]):
+            raise ValueError(f"Misplaced field rings on {bore.name}")
+        if abs(collars[i+1] - collars[i] - 2.56) > .001:
+            raise ValueError(f"Check the accelerator pitch on {bore.name}")
+
+
+def inspect_leviathan_study(filename, stages):
+    """Measure the 120-block studies independently of the numbered baseline."""
     import json
 
-    bpy.ops.wm.open_mainfile(filepath=str(ROOT / "studio/studies/Leviathan-120.blend"))
+    bpy.ops.wm.open_mainfile(filepath=str(ROOT / "studio/studies" / filename))
     scene = bpy.context.scene
     ship = Ship.from_scene("super-cannon")
     parts = ship.root.children_recursive
@@ -1369,6 +1405,8 @@ def inspect_leviathan_study():
     ship.check_hoists()
     check_framing(scene, parts, False)
     check_gold(parts, False, joints_per_bore=6)
+    if stages == 3:
+        check_carriage_trim(parts)
     if any(im.source == "FILE" and not im.packed_file for im in bpy.data.images):
         raise ValueError("Pack all study images")
     hull = scene.objects["Citadel"]
@@ -1408,6 +1446,7 @@ def inspect_leviathan_study():
         for jacket in jackets:
             check_barrel_profile(jacket, .91, 1.035, .674)
         check_chamber_joints(bore)
+        check_accelerators(bore, stages)
         chambers = sorted((o for o in bore.children if o.name.startswith("Honey hydraulic recoil cylinder")),
                           key=lambda o: o.location.x)
         for title, obj in ((label + " muzzle", frames[0]), (label + " honey damper", chambers[3])):
@@ -1419,7 +1458,8 @@ def inspect_leviathan_study():
                 a = bore.matrix_world @ Vector((-30.51, y, z))
                 b = bore.matrix_world @ Vector((-2.77, y, z))
                 check_path(bore.children, bore, a, (b-a).normalized(), (b-a).length)
-    print("Leviathan study matches 120 hull sections, 21 chambers, 18 gold joints and 27 dry bore rays")
+    print(f"{filename} matches 120 hull sections, 21 chambers, 18 gold joints, "
+          f"{3 * stages} accelerator stages and 27 dry bore rays")
 
 
 if __name__ == "__main__":
@@ -1442,4 +1482,5 @@ if __name__ == "__main__":
             check_salvo(scene, shell.matrix_world.translation, radius)
             check_chase_battery(scene, scene.objects["skybattle"].children_recursive)
     else:
-        inspect_leviathan_study()
+        inspect_leviathan_study("Leviathan-120.blend", 2)
+        inspect_leviathan_study("Leviathan-Solis.blend", 3)

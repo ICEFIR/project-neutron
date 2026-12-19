@@ -95,6 +95,20 @@ Run `just ship-inspect` to compare both packed inventories, tube mouths, initial
 
 ## Leviathan
 
+### Human accelerator refit
+
+The Solis-Ferrum proposal retains a physical naval shell. The copper taps and blue bands represent the local accelerator hardware. The [visual study](ship-comparison.md#solis-ferrum-refit) distinguishes this proposal from the named Karaz-Grom flagship.
+
+| Assembly | Proposed operating cycle | Failure to test in gameplay |
+|---|---|---|
+| Alternator and capacitor bank | Reserve stored energy for the selected bore. The crew sees the charge climb on the bridge. | A power interruption cancels the reservation and inhibits discharge. |
+| Three coil stages per bore | A loaded, locked gun pulses the rings from receiver to muzzle as the round passes. The glow decays behind it. | A quenched stage reports its position. Reject the assisted shot before launch if the bank is unavailable. |
+| Copper returns, valves and vents | Circulate coolant past the coil housing and return heat to the ship. A relief plume can linger above the deck after the muzzle flash fades. | Isolate a branch and check that only its connected stage loses cooling. |
+| Elevation drive and damper | The wheel sets elevation. The trunnion transmits the reaction through the braced mount as honey slows the sliding jacket. | Test full movement against the gantry and feed before authorizing a reload. |
+| Bridge galleries and signal spires | The crew reads charge, heat, lock and target state from the protected watch position. The yard carries fleet signals above the crane. | Disable the bridge link. The local crew should retain a safe stop. |
+
+The capacitor bank, plumbing internals, crew controls and timing above are design proposals. The Blender studies show external fittings and a fixed volley. The server would own the shot, resource use, recoil and hits. The client would render short-lived illumination, wake turbulence, sparks and a delayed report from the shot event.
+
 ### Honey recoil damper
 
 The concept shows a pale continuous outline, narrow bright joints and darker amber patches behind them. The proposed module has a metal load path, a honey-filled working chamber and protected sight windows. The gold bands retain the windows. The long rails guide the moving jacket. The window shows a low-pressure return gallery so a cracked pane can drain the visible reserve while the metal cylinder still carries the recoil load. The cutaway and plumbing are design proposals.
