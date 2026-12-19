@@ -12,7 +12,7 @@ nav{margin:1.5em 0}h1{font-size:clamp(22px,3vw,36px);margin:.2em 0}
 button,select{padding:.6em;background:#1b2b38;color:#effaff;border:1px solid #608097;border-radius:5px;font:inherit;max-width:100%}
 button{cursor:pointer}button:hover{background:#36566e}button:disabled{opacity:.4}
 section{display:grid;grid-template-columns:1fr 1fr;gap:1.4em}
-article{min-width:0}h2{font-size:1em;color:#ffd18a}article+article h2,#status{color:#91e6fa}
+article img{display:block;width:100%;height:auto}article{min-width:0}h2{font-size:1em;color:#ffd18a}article+article h2,#status{color:#91e6fa}
 canvas{cursor:crosshair;width:100%;display:block;background:#0b1015}
 output{display:block;margin-top:.5em;font-size:.85em;font-variant-numeric:tabular-nums}
 output::before{content:"";display:inline-block;width:1em;height:1em;border:1px solid #9facba;vertical-align:middle;background:var(--chip);margin-right:.5em}
@@ -20,6 +20,10 @@ aside{border-top:1px solid #3a505d;color:#b7cdd7}aside b{color:#fff}
 @media(max-width:760px){section{grid-template-columns:1fr;gap:0}body{font-size:15px}}
 </style>
 <header><strong>PROJECT NEUTRON &nbsp; / &nbsp; SHIP STUDIES</strong><span id="counter"></span></header>
+<section aria-label="Full scenes">
+<article><h2>Original painting</h2><img id="conceptFrame" alt="Complete concept painting"></article>
+<article><h2>Cycles render</h2><img id="renderFrame" alt="Complete Blender render"></article>
+</section>
 <nav>
 <select id="filter" aria-label="Filter by result"><option>All</option><option>Close</option><option>Partial</option><option>Missing</option><option>Obscured</option></select>
 <button id="prev" aria-label="Previous part">←</button>
@@ -104,6 +108,14 @@ function crop(canvas, image, [x,y], i) {
 function show() {
   const select = el('part');
   const row = data.rows.find(r => r.id === select.value);
+  const pair = images[row.id[0]];
+  for (const [index, id] of ['conceptFrame','renderFrame'].entries()) {
+    const frame = el(id);
+    if (frame.dataset.ship !== row.id[0]) {
+      frame.src = pair[index].src;
+      frame.dataset.ship = row.id[0];
+    }
+  }
   el('title').textContent = row.id+' · '+row.name;
   el('finish').hidden = !row.material;
   el('material').textContent = row.material || '';

@@ -16,7 +16,7 @@ def profiles(name):
     title = ImageFont.load_default(size=27)
     label = ImageFont.load_default(size=18)
     draw.text((32, 22), "HULL STUDIES    /    One square per block", "#ffffff", font=title)
-    subtitle = ("Bow left. Blue shows the hull. Gold marks the gun shoulders. Machinery excluded."
+    subtitle = ("Bow left. Blue shows the hull. Gold marks side plating. Machinery excluded."
                 if name == "skybattle" else
                 "Citadel mesh only. Bow faces left. Guns, superstructure, rudders and machinery excluded.")
     draw.text((32, 64), subtitle,
@@ -38,13 +38,16 @@ def profiles(name):
         for i, (_, lo, hi, bottom, top, left, right) in enumerate(rows):
             x = 150+i*PITCH
             if view == "PLAN":
-                first, last = left-.5, right-.5
+                first, last = lo-.5, hi-.5
+                for a, b in ((left, lo), (hi, right)):
+                    v, w = round(y+(a-.5)*PITCH), round(y+(b-.5)*PITCH)
+                    if w > v:
+                        draw.rectangle((x, v, x+PITCH-2, w-1), "#ffce8a")
             else:
                 first, last = 3-top, 3-bottom
             for j in range(round(last-first)):
                 v = round(y+(first+j)*PITCH)
-                shoulder = view == "PLAN" and not lo <= left+j < hi
-                draw.rectangle((x, v, x+PITCH-2, v+PITCH-2), "#ffce8a" if shoulder else color)
+                draw.rectangle((x, v, x+PITCH-2, v+PITCH-2), color)
             if i % 10 == 0:
                 draw.text((x, base+240), str(i), "#aac4d4", font=label)
     path = OUT / f"{name}-hull.png"

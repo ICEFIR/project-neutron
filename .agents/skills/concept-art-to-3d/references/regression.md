@@ -4,6 +4,12 @@ A valid point can become empty sky when the rail moves. A valid color can come f
 
 If a part moved, check the old point first. Find the same physical feature, update only the candidate coordinate and regenerate all crops and measurements. If hidden, keep the result obscured. Use a second ray on the adjacent face. Hide the intended part in a disposable copy to prove a neighboring piece cannot satisfy the check. Repeat at final resolution with the saved camera, visibility and pose.
 
+### Interpret, reason, reconstruct and repeat
+
+Show the complete reference and render first. Describe the hull without attachments. Explain the shape in block counts and identify the visual evidence that would contradict it. Reconstruct a continuous structural mesh before fitting machinery. Read the width at every station through the widest part and out to the tip. Check for an unintended narrowing followed by a second bulge. Compare the result from the delivery camera, then repeat at 10×.
+
+For a matched pair such as chimneys, measure the shaft length, mounting height and projected rim separately. Preserve the approved member as a control. If perspective raises the far rim, test a lower seat before shortening its shaft. For a dark wall, sample the exposed steel independently of the bright trim and adjacent machines. Record both the local color change and its effect on the larger group.
+
 ### Recheck beam and light
 
 Measure the bare hull and the fitted silhouette separately. Slice at every block along the centerline and draw both edges in plan at a fixed scale. Mark the first and last full-width stations, the gun shoulders, rotor gaps, forward battery and tip. A single maximum width can hide a pinched bow. After changing beam, follow each port, pipe and rail out to its supporting face and test the full rotor and gear sweep.
