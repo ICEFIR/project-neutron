@@ -56,10 +56,14 @@ SADDLE = ((1, .5), (.8, .5), (.8, .75), (.56, .75), (.56, 1),
 
 def sky_half_width(x):
     """Count full blocks on either side of the centerline at each station."""
-    if x < -8:
+    # Three short transom steps, then two terraces up to the machinery bed.
+    if x < -13:
         return min(4, x + 21)
-    # Eleven across under the gun and drive, then one block off each side
-    # at a time. The keel rises independently of the deck outline.
+    if x < -9:
+        return 5
+    if x < 4:
+        return 6
+    # A long run forward of the wheels with no second bulge.
     if x < 8:
         return 5
     if x < 14:
@@ -356,13 +360,13 @@ class Ship:
                                  (.68, .86-tier*.105, .15), "plank")
                 if not siege and -17 <= x < 18:
                     # Offset the quarter panels to catch alternating light at the stern.
-                    raised = x in (-17, -16, -14, -13, -11, -10, -9)
+                    raised = x in (-17, -16, -14, -13, -11, -10)
                     if raised:
                         for layer in range(3):
                             self.box("Quarter plate", (x+.5, edge + side*.18, 2.5-layer),
                                      (.995, .39, .995), "belt" if layer == 2 else
                                      "waist steel" if x >= -15 else "iron")
-                    if x < -6:
+                    if x < -9:
                         ledge = .38 if raised else 0
                         self.box("Armor lip", (x+.5, edge+side*ledge, 2.96),
                                  (.98, .09, .08), "pewter")
@@ -576,11 +580,11 @@ def engine_room(ship):
                                     top+.12+j*.177+wind.uniform(-.11, .11)))
                     puff("Steam", ship.root.matrix_world @ local, (size, size, size*1.37), ship.mats["stack vapor"])
         for i in range(3):
-            edge = .5+side*(4.36+.075*i)
-            ship.box("Boiler sill", (-11.38, edge, 2.484+i*.218),
-                     (5.69, 1.23, .205), "plank")
-            ship.box("Sill lip", (-11.38, edge+side*.61, 2.56+i*.218),
-                     (5.67, .055, .032), "bronze")
+            edge = .5+side*(5.36+.075*i)
+            ship.box("Boiler sill", (-11, edge, 2.484+i*.218),
+                     (3.99, 1.23, .205), "plank")
+            ship.box("Sill lip", (-11, edge+side*.61, 2.56+i*.218),
+                     (3.98, .055, .032), "bronze")
 
 
 def quarterdeck(ship):
@@ -809,10 +813,10 @@ def build_skyship(ship):
         ship.box("Inspection rim", (-16.42, face-side*.35, 1.73), (.31, .19, .31), "bronze")
         ship.box("Inspection plug", (-16.42, face-side*.21, 1.73), (.17, .16, .17), "iron")
         # Set the aft service bank into the second iron course below the three deck boards.
-        for start, drop in ((-10.96, 1.28), (8.61, .85), (11.44, .85)):
+        for start, drop in ((-12.09, 1.28), (8.61, .85), (11.44, .85)):
             aft = start < 0
             span = 2 if aft else 1.35
-            radius = sky_half_width(int(start)) + .5
+            radius = sky_half_width(math.floor(start)) + .5
             face = .5 + side * (radius + .76)
             for dz in (-.105, .105):
                 ship.box("Port return", (start+span/2, face, .91-drop+dz), (span+.24, .21, .145), "red")
@@ -871,27 +875,27 @@ def build_skyship(ship):
         # Neighboring centers are the sum of pitch radii apart. Offset the idler
         # by half a tooth so it meets the gaps on both neighboring wheels.
         for x, teeth, phase in ((-3, 20, 0), (.6, 16, math.pi / 16), (3.2, 10, 0)):
-            ship.box("Wheel spindle", (x, .5+side*5.61, .1), (.29, .62, .29), "bearing steel")
-            ship.wheel(x, .5 + side * 5.96, .1, teeth * .1, teeth, phase)
+            ship.box("Wheel spindle", (x, .5+side*6.61, .1), (.29, .62, .29), "bearing steel")
+            ship.wheel(x, .5 + side * 6.96, .1, teeth * .1, teeth, phase)
         # Tie the large wheel to the pod, with the brace outside the gear faces.
-        y = .5 + side * 10.1
+        y = .5 + side * 11.1
         # Carry the pod's weight under the 2.10-block gear tip radius.
-        ship.box("Outrigger foot", (-3, .5 + side*5.35, -2.43), (.85, 3.38, .52), "iron")
-        ship.box("Outrigger knee", (-3, .5 + side*6.88, -1.89), (.85, .61, 1.17), "iron")
-        ship.box("Outrigger", (-3, .5 + side*7.71, -.72), (1.22, 3.06, 1.69), "iron")
-        ship.box("Drive coupling", (-3, .5 + side*7.48, .1), (.48, 3.45, .48), "iron")
-        ship.box("Outrigger cap", (-3, .5+side*7.63, .25), (1.07, 2.76, .43), "gunmetal")
+        ship.box("Outrigger foot", (-3, .5 + side*6.35, -2.43), (.85, 3.38, .52), "iron")
+        ship.box("Outrigger knee", (-3, .5 + side*7.88, -1.89), (.85, .61, 1.17), "iron")
+        ship.box("Outrigger", (-3, .5 + side*8.71, -.72), (1.22, 3.06, 1.69), "iron")
+        ship.box("Drive coupling", (-3, .5 + side*8.48, .1), (.48, 3.45, .48), "iron")
+        ship.box("Outrigger cap", (-3, .5+side*8.63, .25), (1.07, 2.76, .43), "gunmetal")
         for dx in (-.36, 0, .36):
-            ship.box("Outrigger rib", (-3+dx, .5+side*7.65, .524), (.245, 2.72, .109), "bearing steel")
-        ship.box("Drive flange", (-3, .5+side*6.6, -.38), (1.43, .29, 1.91), "rim iron")
-        ship.box("Bevel gearbox", (-3, .5+side*8.59, -.69), (1.29, 1.29, 1.86), "gunmetal")
+            ship.box("Outrigger rib", (-3+dx, .5+side*8.65, .524), (.245, 2.72, .109), "bearing steel")
+        ship.box("Drive flange", (-3, .5+side*7.6, -.38), (1.43, .29, 1.91), "rim iron")
+        ship.box("Bevel gearbox", (-3, .5+side*9.59, -.69), (1.29, 1.29, 1.86), "gunmetal")
         for z in (.08, -1.32):
-            ship.box("Gearbox band", (-3, .5+side*8.59, z), (1.38, 1.39, .13), "bronze")
-        ship.spar("Strut", (-3, .5 + side * 6.75, -.6), (-.34, y, -1.31), .5, "brass")
+            ship.box("Gearbox band", (-3, .5+side*9.59, z), (1.38, 1.39, .13), "bronze")
+        ship.spar("Strut", (-3, .5 + side * 7.75, -.6), (-1.57, y, -.8), .5, "brass")
         # The drive shaft enters the top of the gearbox. Its output sits below the belt.
         pod = Ship("Drive pod", ship.mats)
         pod.root.parent = ship.root
-        pod.root.location = (-2.06, 0, -1.27)
+        pod.root.location = (-3.29, 0, -.75)
         pod.root.rotation_euler.y = -.027
         # A continuous stepped shroud carries the inspection plug. Keep the
         # shoulders wide enough to see the two risers beside the top flat.
@@ -937,12 +941,12 @@ def build_skyship(ship):
                 (-3.45, 1.34, 1.36, "iron"), (-4.36, 1.04, .48, "rim iron"),
                 (-5.1, .87, 1.04, "iron"), (-5.86, .55, .5, "bronze"),
                 (3.27, 1.51, .98, "rim iron"), (4.1, 1.35, .72, "bearing steel"),
-                (4.77, .76, .62, "bronze")):
+                (4.705, .76, .49, "bronze")):
             pod.axle("Bearing drum", station, y, 0, radius, length, finish, outline=BREECH)
         for dx, radius in ((-4, 1.4), (-3.52, 1.38), (-3.2, 1.39), (-5.49, .94), (3.6, 1.56), (4.3, 1.4)):
             pod.axle("Bearing lip", dx, y, 0, radius, .12, "bearing steel", outline=BREECH)
         # The four exposed forward tips cover roughly half a revolution.
-        for rotor_x, count, phase in ((-6.59, 4, .772), (5.56, 6, 1.221)):
+        for rotor_x, count, phase in ((-6.59, 4, .772), (5.43, 6, 1.186)):
             rotor = group("Propeller", pod.root, (rotor_x, y, 0))
             pod.axle("Rotor boss", 0, 0, 0, .61, .96, "iron", rotor)
             pod.axle("Shaft key", math.copysign(.51, rotor_x), 0, 0, .24, .14, "bronze", rotor)
@@ -957,56 +961,56 @@ def build_skyship(ship):
                         pod.box("Blade", (x, distance * math.cos(a), distance * math.sin(a)),
                                 (depth, end-start, width), finish, rotor, Euler((a, 0, 0)))
     build_chase_battery(ship)
-    for x in (0, 3):
-        ship.box("Deck fascia", (x, -5.08, 3.04), (2.96, .3, .32), "plank")
-        ship.box("Deck beading", (x, -5.18, 3.23), (2.96, .15, .11), "brass")
+    for x, length in ((0, 2.96), (2.74, 2.5)):
+        ship.box("Deck fascia", (x, -6.08, 3.04), (length, .3, .32), "plank")
+        ship.box("Deck beading", (x, -6.18, 3.23), (length, .15, .11), "brass")
     # S22. The two feed necks pass above the gears before dropping outboard of the teeth.
     for x in (-2.62, .7):
-        ship.box("Header seat", (x, -4.12, 3.57), (.81, .64, .74), "iron")
-        ship.box("Steam fitting", (x, -4.7, 3.68), (.46, 1.08, .46), "gold")
-        ship.box("Steam elbow", (x, -5.2, 3.21), (.38, .39, 1.39), "red")
-        ship.box("Pipe cuff", (x, -5.2, 2.87), (.52, .54, .5), "bronze")
-        ship.box("Valve riser", (x, -5.2, 3.87), (.26, .27, .55), "gold")
-        ship.box("Header valve", (x, -5.2, 4.09), (.54, .43, .4), "brass")
-        ship.box("Valve handle", (x, -5.2, 4.36), (.68, .25, .14), "gold")
-        ship.box("Union port", (x, -5.44, 4.09), (.23, .09, .23), "iron")
-        ship.box("Valve collar", (x, -5.2, 3.59), (.47, .5, .16), "bronze")
-        ship.box("Valve spindle", (x, -5.51, 4.09), (.13, .1, .13), "gold")
-        ship.box("Bypass drop", (x, -5.33, 3.78), (.16, .17, .59), "gold")
-    ship.box("Header bypass", (-.96, -5.33, 3.54), (3.36, .16, .17), "gold")
+        ship.box("Header seat", (x, -5.12, 3.57), (.81, .64, .74), "iron")
+        ship.box("Steam fitting", (x, -5.7, 3.68), (.46, 1.08, .46), "gold")
+        ship.box("Steam elbow", (x, -6.2, 3.21), (.38, .39, 1.39), "red")
+        ship.box("Pipe cuff", (x, -6.2, 2.87), (.52, .54, .5), "bronze")
+        ship.box("Valve riser", (x, -6.2, 3.87), (.26, .27, .55), "gold")
+        ship.box("Header valve", (x, -6.2, 4.09), (.54, .43, .4), "brass")
+        ship.box("Valve handle", (x, -6.2, 4.36), (.68, .25, .14), "gold")
+        ship.box("Union port", (x, -6.44, 4.09), (.23, .09, .23), "iron")
+        ship.box("Valve collar", (x, -6.2, 3.59), (.47, .5, .16), "bronze")
+        ship.box("Valve spindle", (x, -6.51, 4.09), (.13, .1, .13), "gold")
+        ship.box("Bypass drop", (x, -6.33, 3.78), (.16, .17, .59), "gold")
+    ship.box("Header bypass", (-.96, -6.33, 3.54), (3.36, .16, .17), "gold")
     for x in (-1.9, -.02):
-        ship.box("Bypass saddle", (x, -5.31, 3.29), (.17, .19, .7), "bronze")
-        ship.box("Saddle bolt", (x, -5.44, 3.52), (.13, .1, .13), "iron")
-    ship.box("Steam header", (-.96, -5.2, 2.87), (3.32, .42, .42), "red")
-    ship.box("Header highlight", (-.96, -5.39, 3.02), (3.2, .075, .085), "copper")
+        ship.box("Bypass saddle", (x, -6.31, 3.29), (.17, .19, .7), "bronze")
+        ship.box("Saddle bolt", (x, -6.44, 3.52), (.13, .1, .13), "iron")
+    ship.box("Steam header", (-.96, -6.2, 2.87), (3.32, .42, .42), "red")
+    ship.box("Header highlight", (-.96, -6.39, 3.02), (3.2, .075, .085), "copper")
     for x in (-2.19, .27):
-        ship.box("Union band", (x, -5.2, 2.87), (.14, .5, .5), "gold")
+        ship.box("Union band", (x, -6.2, 2.87), (.14, .5, .5), "gold")
     build_mount_shoulders(ship)
     build_cradle(ship)
     return build_accelerator(ship)
 
 
 def build_mount_shoulders(ship):
-    """Fit the service platform directly to the eleven-block waist."""
+    """Fit the service platform directly to the thirteen-block waist."""
     for side in (-1, 1):
-        edge = .5 + side*4.5
+        edge = .5 + side*5.5
         # The toe board and iron shoes tie the outer rail to the deck.
-        ship.box("Walkway board", (-5.64, edge+side*.87, 3.264), (4.92, .14, .11), "dark oak")
-        for x in (-8.04, -6.44, -4.84, -3.24):
+        ship.box("Walkway board", (-6.44, edge+side*.87, 3.264), (5.08, .14, .11), "dark oak")
+        for x in (-8.93, -7.27, -5.61, -3.95):
             ship.box("Walkway shoe", (x, edge+side*.87, 3.29), (.23, .25, .2), "iron")
         # Small square inspection port on the exposed flank between valve and gear.
         for offset, width, finish in ((1.05, .49, "bearing steel"), (1.12, .32, "grate")):
-            ship.box("Waist socket", (-6.85, edge+side*offset, 1.48), (width, .09, width), finish)
-        ship.box("Catwalk", (-4.7, edge+side*.25, 3.085), (7, 1.5, .17), "dark oak")
-        for i in range(7):
-            ship.box("Catwalk tread", (-7.7+i, edge+side*.25, 3.197), (.967, 1.44, .054), "gunmetal")
+            ship.box("Waist socket", (-7.69, edge+side*offset, 1.48), (width, .09, width), finish)
+        ship.box("Catwalk", (-5.1, edge-side*.25, 3.085), (7.8, 2.5, .17), "dark oak")
+        for i in range(8):
+            ship.box("Catwalk tread", (-8.51+i*.975, edge-side*.25, 3.197), (.967, 2.44, .054), "gunmetal")
         outside = edge+side*.87
         # Leave the pipes clear beyond the last stanchion.
         for z in (3.39, 3.85):
-            ship.box("Walkway return", (-8.04, edge-side*.04, z), (.12, 1.82, .13), "gunmetal")
-            ship.box("Walkway rail", (-5.64, outside, z), (4.8, .13, .14), "gunmetal")
-        ship.box("Return post", (-8.04, edge-side*.95, 3.57), (.15, .15, 1.08), "brass")
-        for x in (-8.04, -6.44, -4.84, -3.24):
+            ship.box("Walkway return", (-8.93, edge-side*.04, z), (.12, 1.82, .13), "gunmetal")
+            ship.box("Walkway rail", (-6.44, outside, z), (4.98, .13, .14), "gunmetal")
+        ship.box("Return post", (-8.93, edge-side*.95, 3.57), (.15, .15, 1.08), "brass")
+        for x in (-8.93, -7.27, -5.61, -3.95):
             ship.box("Walkway brass", (x, outside, 3.64), (.15, .22, .99), "brass")
             ship.box("Walkway cap", (x, outside, 4.17), (.21, .27, .074), "brass")
 
@@ -3507,8 +3511,8 @@ def render_ship(shot, args, output_dir):
         lamp.location = position
         lamp.rotation_euler = (Vector(aim) - lamp.location).to_track_quat("-Z", "Y").to_euler()
     if sky:
-        art.add_point_light("Walkway bounce", Vector((-10.6, -8, 3.45)), 1750, (1, .58, .33), 2.7)
-        art.add_point_light("Wheel spill", Vector((.35, -8.96, 1.28)), 1560, (1, .57, .29), 2.3)
+        art.add_point_light("Walkway bounce", Vector((-11.6, -9, 3.45)), 1340, (1, .58, .33), 2.7)
+        art.add_point_light("Wheel spill", Vector((.35, -9.96, 1.28)), 1160, (1, .57, .29), 2.3)
         art.add_point_light("Port bounce", Vector((10.1, -8, 2.35)), 3800, (1, .68, .44), 3.75)
         art.add_point_light("Propeller rim", Vector((-5, -9, 1.7)), 270, (1, .79, .61), 1.7)
         art.add_point_light("Collar reflection", Vector((8, -10, 11)), 2400, (1, .86, .6), 6)

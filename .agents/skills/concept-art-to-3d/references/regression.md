@@ -8,6 +8,8 @@ If a part moved, check the old point first. Find the same physical feature, upda
 
 Show the complete reference and render first. Describe the hull without attachments. Explain the shape in block counts and identify the visual evidence that would contradict it. Reconstruct a continuous structural mesh before fitting machinery. Read the width at every station through the widest part and out to the tip. Check for an unintended narrowing followed by a second bulge. Compare the result from the delivery camera, then repeat at 10×.
 
+Use a projecting foundation as a second ruler. Measure the exposed deck to the inside of the rail, including the widest step and the thickness of the posts. Compare at least one narrower and one wider candidate through the locked camera. Trace the same corner back to its support plane and report sensitivity to uncertain pixel choices. Test moving the shoulder along the hull as well as across it. Derive the stern and bow independently from the neighboring cargo, machinery and rising keel. Record each run of constant width.
+
 For a matched pair such as chimneys, measure the shaft length, mounting height and projected rim separately. Preserve the approved member as a control. If perspective raises the far rim, test a lower seat before shortening its shaft. For a dark wall, sample the exposed steel independently of the bright trim and adjacent machines. Record both the local color change and its effect on the larger group.
 
 ### Recheck beam and light

@@ -478,21 +478,36 @@ def check_sky_shadows(scene, parts):
     if bright < 1.15*shadow:
         raise ValueError("Check the rising diagonal across the belt")
     # Read both flanks directly from the saved mesh, including every taper transition.
-    widths = [3, 5, 7] + [9]*9 + [11]*16 + [9]*6 + [7]*4 + [5]*4 + [3]*3 + [1]*3
+    widths = [3, 5, 7] + [9]*4 + [11]*4 + [13]*13 + [11]*4 + [9]*6 + [7]*4 + [5]*4 + [3]*3 + [1]*3
     for station, width in enumerate(widths, start=-20):
         for side in (-1, 1):
-            for z in ((2.5, 1.5, .5) if -8 <= station < 8 else (2.5,)):
+            for z in ((2.5, 1.5, .5) if -13 <= station < 8 else (2.5,)):
                 origin = Vector((station+.5, side*10, z))
                 hit, point, _, _ = hull.ray_cast(origin, Vector((0, -side, 0)))
                 if not hit or abs(point.y-(.5+side*width/2)) > .01:
                     raise ValueError(f"Check the {width}-block hull at X={station}, Z={z}")
     for x in (-15.5, -12.5, -7.5, -3.5, 3.5, 5.5, 10.5):
-        edge = -5 if -8 <= x < 8 else -4
+        edge = (1-widths[math.floor(x)+20])/2
         lower = 1 if -9 <= x < 7 else 2
         for z, expected in ((.5, edge), (-.5, edge+1), (-1.5, edge+lower)):
             hit, point, _, _ = hull.ray_cast(Vector((x, -10, z)), Vector((0, 1, 0)))
             if not hit or abs(point.y-expected) > .01:
                 raise ValueError(f"Check the hull setback at X={x}, Z={z}")
+    # Measure the actual projecting cap against the inner edge of the near
+    # posts. The bed is offset from the hull center, so half the beam is misleading.
+    inverse = hull.matrix_world.inverted()
+    def lateral(obj):
+        return [(inverse @ obj.matrix_world @ v.co).y for v in obj.data.vertices]
+
+    posts = [p for p in parts if p.name.startswith("Walkway brass") and not p.hide_render
+             and p.location.y < 0]
+    plinth = [p for p in parts if p.name.startswith("Plinth cap") and not p.hide_render]
+    if len(posts) != 4 or len(plinth) != 3:
+        raise ValueError("Check the near walkway posts and plinth caps")
+    gap = min(min(lateral(p)) for p in plinth) - max(max(lateral(p)) for p in posts)
+    if not 1.2 <= gap <= 1.25:
+        raise ValueError(f"Check the gun platform gap to the railing ({gap:.3f} blocks)")
+    print(f"Gun platform clearance to inside of posts: {gap:.3f} blocks")
     stacks = [p for p in parts if p.name.split(".")[0] == "Stack" and not p.hide_render]
     if len(stacks) != 2 or any(abs(stack.dimensions.z-1.4) > .001 for stack in stacks):
         raise ValueError("Keep both chimney shafts 1.4 blocks high")
@@ -621,10 +636,10 @@ def surface_table(scene, parts, prefix):
         for x, y, part, finish in (
             (167, 491, "Cargo diagonal", "Fresh oak"),
             (214, 468, "Locker knob", "Gilt seams"),
-            (389, 473, "Walkway return", "Cradle iron"),
-            (425, 525, "Waist socket", "Bearing steel"),
+            (389, 483, "Walkway return", "Cradle iron"),
+            (428, 527, "Waist socket", "Bearing steel"),
             (421, 549, "Citadel", "Belt brass"),
-            (430, 466, "Walkway cap", "Gear brass"),
+            (431, 475, "Walkway cap", "Gear brass"),
             (652, 468, "Port coupling", "Gear brass"),
             (678, 434, "Bow port", "Collar gold"),
             (648, 402, "Foredeck board", "Fresh oak"),
