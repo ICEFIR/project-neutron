@@ -6,6 +6,9 @@
 <style>
 body{margin:2em auto;padding:0 4%;max-width:1344px;background:#101922;color:#eee8df;font:17px/1.55 system-ui}
 h1,h2{line-height:1.13;margin:.6em 0}small,h3,figcaption{color:#efbf7a;font-weight:600;letter-spacing:.04em}
+.profiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:1em}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:1em}
+#features{gap:.35em}button[aria-pressed=true]{color:#142032;background:#a6ffff}
 a{color:#9cdeec}figure{margin:1em 0}img,svg{display:block;width:100%}figcaption{margin-bottom:.4em}
 nav{display:flex;flex-wrap:wrap;gap:1em;align-items:center}section{padding-top:1em}p{max-width:79ch}
 select,button{color:#eee8df;background:#243847;font:inherit;padding:.45em;border:1px solid #648496;cursor:pointer}
@@ -18,7 +21,7 @@ input{width:100%;accent-color:#f7bb73}output{display:block;color:#a8e1eb}canvas{
 <figure><figcaption>01 &nbsp; Original concept</figcaption><a href="concept-super-cannon.jpg"><img src="concept-super-cannon.jpg" alt="Siege vessel firing a triple battery above a valley"></a></figure>
 <figure><figcaption>02 &nbsp; Structural study · 120 blocks</figcaption><a href="leviathan-120.png"><img src="leviathan-120.png" alt="Larger hollow gun jackets, chamfered honey chambers and a stepped lower hull"></a></figure>
 <details><summary>Compare the 96-block baseline</summary><img src="render-blender-super-cannon.png" alt="Earlier 96-block Leviathan"></details>
-<nav><a href="#shape">Inspect the keel</a><a href="#parts">Compare details</a><a href="../../../studio/studies/Leviathan-120.blend">Editable Blender scene</a><a href="../../design/ship-operations.md#leviathan">Operating cycle</a></nav>
+<nav><a href="#shape">Inspect the keel</a><a href="../../design/ship-comparison.md#120-block-structural-study">Camera measurements</a><a href="#discharge">Read the discharge</a><a href="#profiles">See barrel profiles</a><a href="#parts">Compare details</a><a href="../../../studio/studies/Leviathan-120.blend">Editable Blender scene</a><a href="../../design/ship-operations.md#leviathan">Operating cycle</a></nav>
 <section id="shape">
 <h2>Read the hull from bow to stern</h2>
 <p>The low camera makes the forward armor loom and compresses the stern. The crane and bridge still have to carry believable loads when viewed from above. This study rebuilds the hull in unit blocks and scales the machinery and camera distance together to preserve the composition. The absolute size remains an interpretation.</p>
@@ -31,10 +34,53 @@ input{width:100%;accent-color:#f7bb73}output{display:block;color:#a8e1eb}canvas{
 <output id="readout"></output>
 <p>Each square represents a structural block. The cut excludes fittings and surface plates. The deep belly under the main mount steps down to a five-block keel. The stern rises below the battery. This is a section of the outer envelope. Interior rooms and buoyancy are unverified.</p>
 </section>
+<section id="discharge">
+<h2>Read the shot from the muzzle outward</h2>
+<p>Select a feature to mark it on the original crop. The second view uses the same frame coordinates. Both show the area from (134, 60) to (477, 391).</p>
+<nav id="features" aria-label="Barrel features"></nav>
+<p id="explanation" aria-live="polite"></p>
+<div class="pair">
+<figure><figcaption>01 &nbsp; Painted discharge</figcaption>
+<svg viewBox="134 60 343 331" role="img" aria-label="Concept muzzle and selected feature">
+<image href="concept-super-cannon.jpg" width="1344" height="756"/>
+<g id="marker" fill="none"><circle r="18" stroke="#142032" stroke-width="2.5"/><circle r="18" stroke="#a6ffff" stroke-width="1.2"/></g>
+</svg></figure>
+<figure><figcaption>02 &nbsp; Cycles discharge</figcaption>
+<svg viewBox="134 60 343 331" role="img" aria-label="Three muzzle flares in the saved pose">
+<image href="leviathan-120.png" width="1344" height="756"/>
+</svg></figure>
+</div>
+</section>
+<section id="profiles">
+<h2>Which barrel section fits the painting?</h2>
+<p>The white flash hides the inside. Follow the outer side down to the underside. We kept the same camera and square passage for three lighting tests. Removing fire, smoke and neighboring machinery exposes the edge that casts the shadow. The cross-sections below show the long jacket head-on.</p>
+<div class="profiles">
+
+<figure><figcaption>Square</figcaption>
+<a href="leviathan-profile-0.png"><img src="leviathan-profile-0.png" alt="Three isolated barrels with square profiles"></a>
+<svg viewBox="-2 -1.28 4 2.56" role="img" aria-label="Square cross-section with square passage">
+<path d="M-.91 -.91 H.91 V.91 H-.91 Z M-.6 -.6 H.6 V.6 H-.6 Z" fill="#755340" fill-rule="evenodd" stroke="#f7bd76" stroke-width=".025"/>
+</svg>A single sharp corner joins a tall side to a broad underside. The intermediate plane disappears.</figure>
+<figure><figcaption>Six sides</figcaption>
+<a href="leviathan-profile-1.png"><img src="leviathan-profile-1.png" alt="Three isolated barrels with hexagonal profiles"></a>
+<svg viewBox="-2 -1.28 4 2.56" role="img" aria-label="Six sides cross-section with square passage">
+<path d="M0 -1.085 L.91 -.515 V.515 L0 1.085 L-.91 .515 V-.515 Z M-.6 -.6 H.6 V.6 H-.6 Z" fill="#755340" fill-rule="evenodd" stroke="#f7bd76" stroke-width=".025"/>
+</svg>The upright face survives. The lower slopes meet along one sharp ridge.</figure>
+<figure><figcaption>Short tip flats · selected</figcaption>
+<a href="leviathan-profile-2.png"><img src="leviathan-profile-2.png" alt="Three isolated barrels with flat tips and sloping shoulders"></a>
+<svg viewBox="-2 -1.28 4 2.56" role="img" aria-label="Short tip flats · selected cross-section with square passage">
+<path d="M-.235 -1.085 H.235 L.91 -.515 V.515 L.235 1.085 H-.235 L-.91 .515 V-.515 Z M-.6 -.6 H.6 V.6 H-.6 Z" fill="#755340" fill-rule="evenodd" stroke="#f7bd76" stroke-width=".025"/>
+</svg>Four slopes, two upright walls and two narrow flats give the diamond-like outline a bottom strip. The far side remains an inference.</figure>
+</div>
+<p>The selected jacket is 2.275 blocks wide and about 2.71 tall. The short flat measures about 0.59 blocks. The service module supplies these facets, rails and studs as a unit. The final shot adds darker lower panels and fasteners to the selected test.</p>
+</section>
 <section id="parts">
 <h2>Compare the assemblies</h2>
-<p>At 10×, look through the chain links to the bridge. The lattice aligns behind the sling, but appears darker and slightly lower than in the painting. The amber panels still lack the bright edges between cells. At full size the hull plating reads more clearly beneath the mount, while the smoke over the deck is thinner and the shock rings are fainter.</p>
-<nav><select id="part" aria-label="Assembly"></select><select id="zoom" aria-label="Magnification"><option value="3">3× context</option><option value="6">6× close</option><option value="10">10× detail</option></select></nav>
+<p><a href="../../design/ship-comparison.md#reading-the-triple-discharge">Read the barrel and effects breakdown</a>. Follow the long dark edges back to the coils. Then follow the cyan tracks away from the ship. This separates fixed hardware from light and smoke.</p>
+<p>At 10×, look through the chain links to the bridge. The lattice aligns behind the sling, but appears darker and slightly lower than in the painting. Each amber panel now has a bright edge. Compare the dark patches between ribs and the shadow under each rail. The cyan bands are still cleaner than the painted coils. The muzzle centers span about 103 pixels vertically against 122 in the painting.</p>
+<nav><select id="part" aria-label="Assembly"></select><select id="zoom" aria-label="Magnification"><option value="3">3× context</option><option value="6">6× close</option><option value="10">10× detail</option></select>
+<select id="alignment" aria-label="Alignment"><option value="frame">Same frame coordinates</option><option value="part">Center each part</option></select></nav>
+<p>Use the same frame coordinates to judge placement. Center each part to compare its finish. The captions give crop centers on a shared 1344 × 756 grid. Zoom enlarges the visible pixels.</p>
 <p id="note"></p><div id="details"></div>
 </section>
 <section>
@@ -55,24 +101,58 @@ function show(){
 }
 $('station').oninput=show
 show()
+const features=[
+ ['Muzzle lip',194,105,'The bright outer edge wraps around a dark recess. The white core hides the opening. A stepped liner inside a faceted frame is one plausible build.'],
+ ['Plate courses',253,121,'Trace the horizontal break below the broad riveted plate. A shorter lower course leads into a dark flat underside. This edge stays straight beneath the pale wave.'],
+ ['Flash spill',185,168,'The middle jacket catches light along its side. Its underside stays dark. Test local flash lighting on iron before changing this plate to copper.'],
+ ['Hot core',145,142,'A small white core spreads into soft yellow lobes. Keep the luminous gas anchored to each exit so the three sources survive the bloom.'],
+ ['Wave edge',84,273,'Pale strands overlap and fray. They suggest an expanding pressure front. A smooth solid hoop would hide the plate seams behind it.'],
+ ['Rearward sparks',266,278,'A fine orange spray grazes the far tube and breaks up toward the receiver. Separate this short trail from the much longer outgoing wakes.'],
+ ['Smoke',308,253,'A veil crosses the far barrel and catches the orange light. Preserve the near edge to separate the three depths.'],
+ ['Hide marker',0,0,'Trace the three dark undersides to the left. In the full scene three pale cyan wakes continue beyond the hot flash.']
+]
+for(const [label,x,y,text] of features){
+ const b=document.createElement('button')
+ b.textContent=label
+ b.onclick=()=>{
+  for(const item of $('features').children)item.setAttribute('aria-pressed',String(item===b))
+  $('marker').setAttribute('visibility',x?'visible':'hidden')
+  $('marker').setAttribute('transform','translate('+(134+x)+' '+(60+y)+')')
+  $('explanation').textContent=text
+ }
+ $('features').append(b)
+}
+$('features').firstChild.click()
 const regions=[
- ['Signal yard',1020,330,'Follow the thin lattice behind the chains. The yard belongs to the bridge. The hanging load stays on the crane.'],
- ['Bridge decks',1057,399,'Compare the projecting steel lip, dark watch windows, recessed central bay and red signal hood beneath them.'],
- ['Near muzzle',322,154,'The square rim measures 2.45 blocks outside. Its clear opening is 1.50 blocks. Compare the broad lower return and narrow vertical shoulder.'],
- ['Honey damper',816,353,'A 2.575-block housing has an upright face, a broad corner bevel and a flat underside. A true diamond loses the upright face. The four rails sit on the long edges.'],
- ['Crane and trolley',1033,273,'Look for a separate trolley, paired chain falls, sling and transit locks. The structure carries the load in the saved pose.'],
- ['Ready rack',1080,491,'The visible upright rounds need a transverse handoff and a tilt cradle before loading.'],
- ['Keel shoulder',827,665,'Look for the change in width under the main gear and the framed service recesses in the lowest course.'],
- ['Stern taper',1231,557,'Follow the narrowing lower rows below the secondary mounts.']
+ ["Signal yard", 1020, 330, 1015, 333, "Follow the thin lattice behind the chains. The yard belongs to the bridge. The hanging load stays on the crane."],
+ ["Bridge decks", 1057, 399, 1079, 404, "Compare the projecting steel lip, dark watch windows, recessed central bay and red signal hood beneath them."],
+ ["Near muzzle", 325, 154, 326, 158, "The rim is 2.45 blocks wide with short top and bottom flats. The proposed square opening measures 1.50 blocks across. Compare the broad lower return and narrow vertical shoulder."],
+ ["Middle muzzle", 267, 224, 264, 216, "Check how much of the second faceted lip shows through the fire."],
+ ["Far muzzle", 210, 276, 217, 261, "Compare the faint third ring and the flare where the far barrel leaves the smoke."],
+ ["Jacket courses", 386, 181, 386, 181, "Look for the thin top strap, broad main plate and narrower second course. The painted underside stays in deep shade. Compare the vertical seams above and below the ledge."],
+ ["Lower wave edge", 216, 327, 216, 327, "Follow the frayed pale edge across the sky. Fine strands and gaps make the arc appear transient. The rendering has a more even contour."],
+ ["Middle flash spill", 327, 233, 327, 233, "The middle cheek catches amber light from the adjacent discharge. Compare the face with its shadowed underside."],
+ ["Far barrel spray", 399, 338, 399, 338, "The warm spray under the far jacket points back toward the ship. Trace it until it breaks into small sparks."],
+ ["Cyan wakes", 102, 126, 102, 126, "Zoom out to 3× to follow three cold tracks into the much warmer muzzle flare. These are separate from the pale curved fronts."],
+ ["Pressure waves", 371, 143, 383, 153, "Follow the pale arcs across the barrel and into the sky. The nearer arc should still reveal armor underneath."],
+ ["Barrel sparks", 487, 205, 494, 214, "Look for scattered flecks of burning powder along the jacket. The rivets stay on the plates."],
+ ["Near honey damper", 814, 342, 828, 361, "A 2.575-block housing has an upright face, a broad corner bevel and a flat underside. A true diamond loses the upright face. The four rails sit on the long edges."],
+ ["Middle honey damper", 750, 373, 742, 382, "Trace the lower rail along the cut corners. Six narrow bands hold seven glass segments."],
+ ["Far honey damper", 663, 392, 671, 399, "Check how the far sleeve falls into shadow under the other two."],
+ ["Crane and trolley", 1024, 263, 1022, 255, "Look for a separate trolley, paired chain falls, sling and transit locks. The structure carries the load in the saved pose."],
+ ["Ready rack", 1079, 489, 1079, 489, "The visible upright rounds need a transverse handoff and a tilt cradle before loading."],
+ ["Keel shoulder", 827, 665, 827, 665, "Look for the change in width under the main gear and the framed service recesses in the lowest course."],
+ ["Stern taper", 1231, 557, 1231, 557, "Follow the narrowing lower rows below the secondary mounts."]
 ]
 for(const [name] of regions)$('part').add(new Option(name))
 function inspect(){
- const [,x,y,note]=regions[$('part').selectedIndex], z=Number($('zoom').value)
+ const [,artX,artY,renderX,renderY,note]=regions[$('part').selectedIndex], z=Number($('zoom').value)
  const [w,h]=z===3?[338,216]:z===6?[182,118]:[110,78]
- const left=Math.min(1344-w,Math.max(0,x-w/2)),top=Math.min(756-h,Math.max(0,y-h/2))
  $('note').textContent=note
  $('details').replaceChildren()
- for(const img of document.querySelectorAll('body > figure img')){
+ for(const [i,img] of document.querySelectorAll('body > figure img').entries()){
+  const [x,y]=i && $('alignment').value==='part' ? [renderX,renderY] : [artX,artY]
+  const left=Math.min(1344-w,Math.max(0,x-w/2)),top=Math.min(756-h,Math.max(0,y-h/2))
   const scale=img.naturalWidth/1344,c=document.createElement('canvas')
   c.width=w*z;c.height=h*z
   const ctx=c.getContext('2d')
@@ -80,9 +160,10 @@ function inspect(){
   ctx.drawImage(img,left*scale,top*scale,w*scale,h*scale,0,0,c.width,c.height)
   const row=document.createElement('figure')
   row.append(img.closest('figure').querySelector('figcaption').cloneNode(true),c)
+  row.firstChild.append(' · '+(left+w/2)+', '+(top+h/2))
   $('details').append(row)
  }
 }
-$('part').onchange=$('zoom').onchange=inspect
+$('alignment').onchange=$('part').onchange=$('zoom').onchange=inspect
 window.addEventListener('load',inspect)
 </script></html>

@@ -28,6 +28,7 @@ Keep three kinds of evidence separate. The painting establishes visible order an
 - If the outline fits but a gap closes, test the support width, the attached footprint and its offset separately. Vary where the width changes along the structure. Keep the same ruler while testing each change.
 - If the shape fits but the wall reads dark, compare exposed and recessed faces with the same finish. Check the cast shadow and visible area before changing the tile. Keep a correctly lit instance as a control.
 - If repeated parts appear unequal, compare shaft length, seat height and projected rim separately. For symmetric banks mirror the master in ship space. Never lower a seat to align screen pixels.
+- Check [repeated parts and their effects](operation.md#check-repeated-parts-and-their-effects) at fixed coordinates and again with matching features centered.
 
 Check the reserved cue before using it to refine the fit. If used for refinement, choose another check and label the original as fitted. If two trials fail in the same way, return to the source and question the chosen landmark, plane or part identity. Preserve a range when local perspectives disagree.
 

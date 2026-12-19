@@ -395,7 +395,56 @@ Open the [study and interactive cross-sections](../assets/concept/leviathan-stud
 
 **Caliber and recoil.** In the enlarged reference, the muzzle has a thick return around a recessed opening. The honey housing shows an upright wall, a broad diagonal and a narrower underside. A square box lost the diagonal in the test render. Rotating a square 45 degrees lost the wall. The study keeps four flat faces and cuts back each corner. The dry opening is 1.50 blocks square, the iron jacket is 2.275 across, the muzzle lip is 2.45 across and the honey jacket is 2.575 across. These are proposed dimensions. The three bores share one transverse trunnion with centers 6.4375 blocks apart. Each jacket can be placed as a manufactured segment with its own trim.
 
+**Reading the firing study.** The full image comes first. Keep both crops at the same frame coordinates to check aim and foreshortening. Switch to centered views to compare the faceted lips, chamber values and bronze edges at 10×. The following coordinates use the 1344 × 756 reference grid. The art points are visual estimates. The render points project each muzzle frame and the fourth glass section in the saved study.
+
+| Part | Concept center | Study center | Offset in pixels |
+|---|---|---|---|
+| Near muzzle | 325,154 | 326,158 | 1 right, 4 down |
+| Middle muzzle | 267,224 | 264,216 | 3 left, 8 up |
+| Far muzzle | 210,276 | 217,261 | 7 right, 15 up |
+| Near damper | 814,342 | 828,361 | 14 right, 19 down |
+| Middle damper | 750,373 | 742,382 | 8 left, 9 down |
+| Far damper | 663,392 | 671,399 | 8 right, 7 down |
+
+**Camera test.** The first camera, saved as `Siege`, gave 91 pixels of vertical muzzle separation. The art suggests 122. Fitting just the six gun points reached 121 but displaced a ship landmark by nearly 70 pixels. A 106-pixel trial put a reduction gear tooth across the sightline to the smaller load.
+
+The active `Battery and hoists` camera gives 103 pixels of spread. Across the six gun points, root mean square distance fell from 16.8 to 13.9 pixels. The greatest shift among eight projected hull extremes and six machinery landmarks was 3.1 pixels. Two sightlines to each load remain clear. The shared trunnion and muzzle station stay fixed. Check the far lip against the flash before assuming its painted center is exact.
+
+Each damper has seven glazed sections and six gold joints with four longitudinal rails. The glass indicates hydraulic fill. The bands retain the adjoining sections. A bronze lip on each side of a cyan strip separates the emitter from the surrounding jacket. The pressure fronts, sparks and drifting steam describe a single instant. Their positions are authored for the firing pose.
+
 **Bridge and handling.** The wide signal yard crosses behind the crane chains. Its paired chords and knees attach to the upper lookout. The open center bay beneath the pilothouse preserves the deck sightline between recessed watch windows. Check the [loading cycle and missing handoff](ship-operations.md#leviathan) before animating either hoist. Run `just ship-inspect --scene super-cannon` to check both packed scenes, including the new hull stations, cut corners and nine dry passage rays per bore. A full motion or loading test is still open.
+
+### Reading the triple discharge
+
+Open the [full comparison and crop viewer](../assets/concept/leviathan-study.html#parts). The supplied close-up is a 343 × 331 cut from the original beginning at (134,60). Positions below are local to that cut. The upper right mouth is nearest. Trace each dark lower edge back toward the three separate cyan collar sets before counting barrels. In the full painting three pale blue streaks continue left. Their color and spacing are much easier to see outside this crop.
+
+**Barrel section.** Compare the [three isolated Blender tests](../assets/concept/leviathan-study.html#profiles). The break under the side plate may come from a change of plane. A square jacket loses that plane. A pointed hexagon keeps the upright side but ends at a ridge. Truncating the two tips preserves the diamond-like taper and a narrow dark underside. The resulting section has eight faces with unequal widths. The drawing cannot settle the hidden upper and far faces, so the reconstruction mirrors them.
+
+The long jacket measures 2.275 × 2.7125 blocks. Each upright wall is 1.2875 blocks high. The top and bottom flats are 0.5875 blocks wide. The slightly larger muzzle frame is 2.45 × 2.8875. Both enclose the same proposed 1.5-block square liner. The player fits a complete jacket module with its own shoulder plates, straps and corner studs.
+
+**What is solid at 6× and 10×**
+
+| Landmark | Painted evidence | Proposed construction and purpose |
+|---|---|---|
+| Near face, around (190,94) | The forward rim has a bright outer edge, a darker setback and another warm edge inside it. Dark triangular gaps remain above and below the white core. The lower toe projects left. | Use a faceted armored end frame around an inset replaceable square liner. Keep a short flat across the lower tip. Keep the innermost opening clear. The fire hides the exact bore profile. |
+| Upper side, (210–315,72–145) | A narrow strip follows the top. Broad, nearly square dark plates repeat below it. Vertical breaks and small corner dots continue under the translucent wave. | A single manufactured jacket segment carries a top strap, recessed plate and corner studs. Expose a removable service face. Check the studs with the flash off. |
+| Lower side, (190–270,108–171) | The main plate ends in a hard diagonal in screen space. Below it is a thinner second course with its own vertical breaks, followed by a much darker flat underside. | Carry the lower plates on an inclined shoulder. Test the effect of staggered seams separately. Preserve one continuous axial ledge. Perspective makes the level courses slope in the picture. A four-sided diamond would lose the large flat side. |
+| Middle exit, (134,164) | A warm rectangular cheek and a dark lower rim remain between the two nearer flares. A long copper-colored edge runs along the second jacket. | Use the same iron jacket on each bore. Light the middle one from the adjacent flash and keep a shadow underneath. Check the color with a single flash enabled before assigning copper. |
+| Far exit, (76,216) | A small dark corner and long underside survive beneath a cloud of flame. A hot streak runs along its lower edge near (265,278). | Give the third bore a separate exit, discharge and return path. The streak follows a surface and disperses into flecks. Treat it as a grazing effect, with no fourth bore. |
+
+**What the effects communicate**
+
+| Layer | Evidence and interpretation | Shot test |
+|---|---|---|
+| Three pale cyan tracks | Narrow blue-white trails persist well beyond the yellow flash. They carry the eye in the firing direction. A tracer or energized projectile wake is plausible. The painting cannot identify a projectile or its speed. | Extend each track backward to its own opening. A single-bore test should leave only one track. Keep the tracks cooler and straighter than the fire. |
+| White cores and amber fringes | White burns out the center of each lip. Yellow-orange lobes spread sideways and overlap into a ragged mass. This suggests a short burst of luminous gas leaving the muzzle. | Anchor the brightest patch just outside the lip. Allow the outer flames to meet while leaving the stepped lower corners visible. Bloom alone cannot produce the silhouettes. |
+| Pale ellipses | Several partial arcs cross the sky, plate faces and smoke. At the lower left near (83,270), the edge separates into uneven filaments. Parts disappear against the fire. | Use thin translucent shells around the discharge axes with a soft, irregular outer skirt. The arcs suggest a compression front made visible by changing air density or condensation. Their number and overlap do not prove one closed ring per barrel. |
+| Sparks and rearward spill | The painting has small, dim, sparse flecks beyond the flash. A brighter narrow spray trails right under the far tube. The supplied render scatters large yellow dashes over the foreground plates. | Separate outward powder spray from a smaller stream swept back along the jacket. Keep both short-lived. Rivets should stay still as sparks move past them. |
+| Soot and reflected light | A grey veil softens the far barrel near its collar. The middle cheek is warm, the nearest underside nearly black. The nearest plate stays readable behind the pale arcs. | Light each muzzle locally. Use side spill and shadow to separate depth planes. Leave smoke behind the departing shot and let it obscure the far tube first. |
+
+**Proposed timing.** First the projectile clears the lip. Its wake travels onward while the white core blooms and illuminates the neighboring plates. The pale front expands beyond the fire. Sparks fade and the flash collapses, leaving drifting smoke as the jacket returns. This is a proposed trailer sequence inferred from a single still. No frame count, firing order or measured timing follows from the image. The packed scene captures one pose.
+
+**Remaining difference.** In the supplied render the jacket reads as one tall plate row with a broad lit underside. The reference gives more space to the lower course and less to that underside. The painted wave has a wider translucent skirt and less even spacing. The revised shot restores the narrowing underside, and thin filaments now break up the wave edges. At 10× the studs are still brighter than the painted fasteners. The bright rearward streak sits above the near barrel, while the strongest painted streak runs under the far barrel. The three cyan tracks remain cleaner and more saturated than the painted trails. The middle cheek needs a broader soft reflection. Check these in isolation before changing the jacket material.
 
 ### Perspective and apparent scale
 

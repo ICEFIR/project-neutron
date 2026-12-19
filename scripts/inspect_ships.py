@@ -173,9 +173,11 @@ def hull_stations(parts, directory, name):
                              max([hi] + [p.location.y+p.dimensions.y/2 for p in row])))
 
 
-def check_gold(parts, sky):
+def check_gold(parts, sky, *, joints_per_bore=3):
     """Read the connected swatch on the specified fittings in the packed file."""
-    expected = {"Field winding": 3, "Lug": 12} if sky else {"Cylinder rail": 12, "Sight glass joint": 9}
+    expected = {"Field winding": 3, "Lug": 12} if sky else {
+        "Cylinder rail": 12, "Sight glass joint": 3 * joints_per_bore
+    }
     counts = Counter()
     for obj in parts:
         label = obj.name.split(".")[0]
@@ -1288,6 +1290,45 @@ def inspect_scene(name, camera):
     print(f"{len(parts)} projected origins in {output}")
 
 
+def check_barrel_profile(part, half_width, half_height, wall):
+    """Check outer corners and four bore corners in the transverse section."""
+    section = {(round(p.co.y, 4), round(p.co.z, 4)) for p in part.data.vertices}
+    for y in (-1, 1):
+        for z in (-1, 1):
+            corners = {(y * half_width, z * wall), (y * .235, z * half_height),
+                       (y * .6, z * .6)}
+            if not corners <= section:
+                raise ValueError(f"Restore the shoulder, tip flat and clear liner on {part.name}")
+    # The oblique facets are subdivided opposite the liner corners.
+    slopes = set()
+    for face in part.data.polygons:
+        _, y, z = face.normal
+        if abs(y) > .01 and abs(z) > .01:
+            if abs(abs(y / z) - (half_height - wall) / (half_width - .235)) > .001:
+                raise ValueError(f"Unexpected shoulder slope on {part.name}")
+            slopes.add((y > 0, z > 0))
+    if len(slopes) != 4:
+        raise ValueError(f"Missing barrel facet on {part.name}")
+
+
+def check_chamber_joints(bore):
+    """Fit each band to the meeting faces in bore space, independent of object origins."""
+    def bounds(part):
+        xs = [(part.matrix_local @ v.co).x for v in part.data.vertices]
+        return min(xs), max(xs)
+
+    chambers = [o for o in bore.children if o.name.startswith("Honey hydraulic recoil cylinder")]
+    joints = [o for o in bore.children if o.name.startswith("Sight glass joint")]
+    if len(chambers) != 7 or len(joints) != 6:
+        raise ValueError(f"Expected seven sight glasses and six joints on {bore.name}")
+    for part in chambers + joints:
+        check_shoulders(part, 48)
+    spans = sorted(map(bounds, chambers))
+    for left, right, band in zip(spans, spans[1:], sorted(map(bounds, joints))):
+        if abs(left[1] - right[0]) > .002 or not band[0] < left[1] <= right[0] < band[1]:
+            raise ValueError(f"Uncovered sight glass seam on {bore.name} at {left[1]:.3f}")
+
+
 def inspect_leviathan_study():
     """Measure the 120-block study independently of the numbered baseline."""
     import json
@@ -1299,7 +1340,7 @@ def inspect_leviathan_study():
     ship.check_clearance(False)
     ship.check_hoists()
     check_framing(scene, parts, False)
-    check_gold(parts, False)
+    check_gold(parts, False, joints_per_bore=6)
     if any(im.source == "FILE" and not im.packed_file for im in bpy.data.images):
         raise ValueError("Pack all study images")
     hull = scene.objects["Citadel"]
@@ -1324,21 +1365,33 @@ def inspect_leviathan_study():
 
     turret = scene.objects["Siege battery"]
     battery_axes(turret)
-    for bore in (o for o in turret.children if o.name.split(".")[0] == "Bore"):
+    regions, _ = json.JSONDecoder().raw_decode(page.split("const regions=", 1)[1])
+    centers = {row[0]: tuple(row[3:5]) for row in regions}
+    bores = sorted((o for o in turret.children if o.name.split(".")[0] == "Bore"),
+                   key=lambda o: o.location.y)
+    for label, bore in zip(("Near", "Middle", "Far"), bores, strict=True):
         frames = [o for o in bore.children if o.name.startswith("Muzzle frame")]
         if len(frames) != 1 or abs(frames[0].dimensions.y-2.45) > .001:
             raise ValueError(f"Check the jacket at {bore.name}")
-        chambers = [o for o in bore.children if o.name.startswith("Honey hydraulic recoil cylinder")]
-        if len(chambers) != 7:
-            raise ValueError("Expected seven honey sections per bore")
-        for chamber in chambers:
-            check_shoulders(chamber, 48)
-        for y in (-.57, 0, .57):
-            for z in (-.57, 0, .57):
+        check_barrel_profile(frames[0], .98, 1.155, .545)
+        jackets = [o for o in bore.children if o.name.split(".")[0] == "Barrel"]
+        if len(jackets) != 14:
+            raise ValueError(f"Expected fourteen jacket sections on {bore.name}")
+        for jacket in jackets:
+            check_barrel_profile(jacket, .91, 1.085, .515)
+        check_chamber_joints(bore)
+        chambers = sorted((o for o in bore.children if o.name.startswith("Honey hydraulic recoil cylinder")),
+                          key=lambda o: o.location.x)
+        for title, obj in ((label + " muzzle", frames[0]), (label + " honey damper", chambers[3])):
+            u, v, depth = world_to_camera_view(scene, scene.camera, obj.matrix_world.translation)
+            if depth <= 0 or centers.get(title) != (round(1344*u), round(756*(1-v))):
+                raise ValueError(f"Refresh the centered gallery crop for {title}")
+        for y in (-.598, 0, .598):
+            for z in (-.598, 0, .598):
                 a = bore.matrix_world @ Vector((-30.51, y, z))
                 b = bore.matrix_world @ Vector((-2.77, y, z))
                 check_path(bore.children, bore, a, (b-a).normalized(), (b-a).length)
-    print("Leviathan study matches 120 hull sections, 21 cut-corner chambers and 27 dry bore rays")
+    print("Leviathan study matches 120 hull sections, 21 chambers, 18 gold joints and 27 dry bore rays")
 
 
 if __name__ == "__main__":
