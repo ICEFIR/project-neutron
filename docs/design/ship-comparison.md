@@ -399,7 +399,7 @@ For each hardware marker the inspector traces the first ship polygon through a p
 
 | Mark | Finding from both studies | Next visual test |
 |---|---|---|
-| Group L06–L12 | The top pins are conspicuous bright dots. At L10 the sampled cyan edge lands 22 pixels right on the two-stage ship and six left on Solis. | Keep the matched envelope. Lower the pin contrast and judge the two stage counts separately. |
+| Group L06–L12 | The paired iron pins now sit closer in value to the plates. Some airborne flecks still overlap the seams. At L10 the sampled cyan edge lands 22 pixels right on the two-stage ship and six left on Solis. | Keep the matched envelope. Track the flecks across frames and judge the two stage counts separately. |
 | Group L17–L28 | The bronze surrounds remain partially hidden behind the damper and wheel. At L26 the visible collar sample lies 11 pixels left and 23 up. | Compare axle height against the bottom of the pilot house before changing the bearing. |
 | Group L29–L40 | The inner load is close beneath its trolley. The painted gap exposes more chain. The outer falls remain clear in front of the bridge. | Test a longer inner fall against the gear and sling, then recheck the hook path in motion. |
 | Group L41 and L60 | Tracing endpoints distinguishes the upper stay from the lower diagonal. The lower brace is at 1177,378 against 1181,381. One thick member stands in for two fine lines. | Check a twin brace against both the boom tip and the deck landing. |
@@ -417,14 +417,20 @@ Open the [full frames](../assets/concept/leviathan-study.html) first. At 3× com
 | A narrow red hood sits outside the lookout with warm points beneath it. | The proposed signal repeater stands on two arms outside the lower rail. The watch would operate the three indicators from the bridge. The hood shades the lamps and keeps the cluster distinct from the windows. | The proposed lights are more regular. The painting gives no lamp code. |
 | Pale rings pass over the barrels while bright ejecta streak backward along the plates. | The hot muzzle cloud, cooler expanding fronts and fading axial wakes are separate effects. Smooth each torus along its actual 40 sections with 12 vertices around each tube. Uneven thickness and steam soften the leading arcs. The cyan streak marks the fictional discharge path. | The fronts still form more complete loops than the painted wisps. The flash cores merge more than in the reference and the lower spray remains granular. |
 
+**Discharge lighting, L01–L08.** At full frame the near gun should frame the brighter middle one. At 3× the light catches the middle jacket along the gap between barrels. At 6× follow the seam through the pressure front. At 10× the paired marks follow the corners of each plate. The scattered bright marks cross those rows. We interpreted the pairs as flush iron pins and the scattered marks as airborne sparks. The saved studies now use peened iron on the fasteners and blackened gun steel on the near face. The fictional gas expands out of each muzzle and trails back over the outside of the jacket. Separate lights approximate its reflection. These changes preserve the opening and the four stepped plates.
+
+The first lighting test left the upper face too dark and the rear guns behind two bright clouds. A second local reflection lifts the near face. Thinner haze lets the vertical ribs show behind the crane. The larger jacket sample still runs dark even though the smaller upper plate sample runs bright. The gas breaks into dashes above the barrel and the flash hides more of the muzzle than in the painting. The bridge is also brighter and the aft silhouette remains squarer. Check all three areas before increasing global exposure.
+
 Mean sRGB values below use rectangular samples on the 1344 × 756 grid after resizing the entire image. Coordinates denote the upper left. These are local comparisons of the final lighting and materials together. Different geometry inside a box can change the average.
 
-| Region | Origin and size | Concept | Solis before | Solis after |
+| Region | Origin and size | Concept | Solis before discharge pass | Solis after discharge pass |
 |---|---|---|---|---|
-| Lower hull | 825,592 · 86 × 49 | 30 / 27 / 27 | 74 / 55 / 59 | 30 / 28 / 28 |
-| Pilot gallery | 1025,386 · 67 × 61 | 128 / 90 / 68 | 120 / 71 / 36 | 129 / 87 / 56 |
-| Barrel jacket | 386,168 · 125 × 60 | 78 / 59 / 53 | 105 / 72 / 54 | 80 / 67 / 57 |
-| Ridge | 230,676 · 155 × 58 | 91 / 77 / 71 | 120 / 83 / 55 | 97 / 69 / 51 |
+| Lower hull | 825,592 · 86 × 49 | 30 / 27 / 27 | 30 / 28 / 28 | 31 / 28 / 28 |
+| Pilot gallery | 1025,386 · 67 × 61 | 128 / 90 / 68 | 129 / 87 / 56 | 140 / 99 / 71 |
+| Barrel jacket | 386,168 · 125 × 60 | 78 / 59 / 53 | 80 / 67 / 57 | 67 / 52 / 43 |
+| Upper plate | 439,193 · 51 × 14 | 61 / 46 / 44 | 90 / 80 / 73 | 72 / 58 / 55 |
+| Middle plate | 335,224 · 58 × 16 | 153 / 105 / 80 | 90 / 77 / 64 | 157 / 115 / 82 |
+| Ridge | 230,676 · 155 × 58 | 91 / 77 / 71 | 97 / 69 / 51 | 97 / 69 / 51 |
 
 #### Aft battery and counter
 
