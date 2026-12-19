@@ -19,6 +19,12 @@ Rules start at [`AGENTS.md`](../AGENTS.md); decisions live in [decisions](decisi
 
 | Doc | Kind | Path |
 |---|---|---|
+| [Project Neutron — Balance, Headless Simulation & Iteration Playbook](design/balance-and-simulation.md) | design | `design/balance-and-simulation.md` |
+| [Project Neutron — Empire Signatures, Cities, Buildings & NPC Jobs](design/cities-buildings-and-jobs.md) | design | `design/cities-buildings-and-jobs.md` |
+| [Project Neutron — Empires, Minor Factions, Politics, Wars & Trade](design/empires-politics-and-trade.md) | design | `design/empires-politics-and-trade.md` |
+| [Project Neutron — World Bible, Three-Altitude Geography & Level Design](design/level-design-and-lore.md) | design | `design/level-design-and-lore.md` |
+| [Project Neutron — Create-Style Ship Building, Skybattle Polish & Playtest Labs](design/ship-building-and-kits.md) | design | `design/ship-building-and-kits.md` |
+| [Project Neutron — Sound, Music & Spatial Audio Design](design/sound-and-audio.md) | design | `design/sound-and-audio.md` |
 | [Project Neutron — Gameplay Vision & Systems](design/vision.md) | design | `design/vision.md` |
 | [Project Neutron — Sky-Empires Game Loop, Economy & Fleet Command](design/world-and-gameloop.md) | design | `design/world-and-gameloop.md` |
 

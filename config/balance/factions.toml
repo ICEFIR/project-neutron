@@ -1,0 +1,77 @@
+# Project Neutron v0.1 Geopolitical & Faction Balance Configuration
+# Loaded by `neutron-sim` (`politics.rs`, `world_graph.rs`).
+
+[harmonic_strain]
+initial = 0.28
+drill_pressure_per_hour = 0.0045
+elven_stabilize_per_hour = 0.0032
+crisis_threshold = 0.55
+max_strain = 1.0
+
+# Initial inter-bloc hostility overrides (-1000 war .. +1000 sworn allies).
+# Unlisted same-empire pairs start at +350; different-empire pairs start at 0;
+# Corsairs start at -450 against empire blocs.
+[[hostility_override]]
+a = "deep_bore_delvers"
+b = "astral_ley_wardens"
+relation = -750
+
+[[hostility_override]]
+a = "deep_bore_delvers"
+b = "iron_oath_keepers"
+relation = -180
+
+[[hostility_override]]
+a = "iron_oath_keepers"
+b = "solariel_sky_armada"
+relation = -650
+
+[[hostility_override]]
+a = "anvil_lords"
+b = "ordo_manufactorum"
+relation = 550
+
+[[hostility_override]]
+a = "amber_keg_guild"
+b = "gilded_syndicates"
+relation = 420
+
+[[hostility_override]]
+a = "scholastica_arcana"
+b = "grand_arcane_collegium"
+relation = 220
+
+[[hostility_override]]
+a = "scholastica_arcana"
+b = "astral_ley_wardens"
+relation = -600
+
+[[hostility_override]]
+a = "sylph_veil_envoys"
+b = "gilded_syndicates"
+relation = 340
+
+[[hostility_override]]
+a = "sylph_veil_envoys"
+b = "astral_ley_wardens"
+relation = -160
+
+[[hostility_override]]
+a = "high_admiralty"
+b = "solariel_sky_armada"
+relation = -320
+
+[[hostility_override]]
+a = "sylvanari_canopy"
+b = "free_human_baronies"
+relation = 280
+
+[[hostility_override]]
+a = "sylvanari_canopy"
+b = "gilded_syndicates"
+relation = -260
+
+[[hostility_override]]
+a = "cloud_reaver_corsairs"
+b = "gilded_syndicates"
+relation = -120

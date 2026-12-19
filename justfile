@@ -2,6 +2,9 @@ set shell := ["bash", "-euo", "pipefail", "-c"]
 
 # Helper: run Gradle with JDK 21 if available on multi-JDK Linux hosts, else inherit JAVA_HOME.
 _gradle := 'if [ -z "${JAVA_HOME:-}" ] && [ -d /usr/lib/jvm/java-21-openjdk ]; then export JAVA_HOME=/usr/lib/jvm/java-21-openjdk; fi; ./gradlew'
+# Helper: incremental Cargo debug builds vs sccache-accelerated release builds (no hardcoded host paths).
+_cargo_dev := 'unset RUSTC_WRAPPER; export CARGO_INCREMENTAL=1; cargo'
+_cargo_rel := 'export CARGO_INCREMENTAL=0; if [ -z "${RUSTC_WRAPPER:-}" ] && command -v sccache >/dev/null 2>&1; then export RUSTC_WRAPPER=sccache; fi; cargo'
 pulumi_org := env_var_or_default("PULUMI_ORG", "icefir")
 infra_dir := env_var_or_default("PN_INFRA_DIR", "../project-neutron-infra")
 infra_stack := pulumi_org + "/project-neutron-infra/prod"
@@ -10,8 +13,8 @@ infra_stack := pulumi_org + "/project-neutron-infra/prod"
 default:
     @just --list
 
-# Full local verification gate (docs + workflow + assets + Rust sim + soak + NeoForge mod & JNI/netcode tests)
-check: docs-check workflow-test assets-check sim-test sim-soak sim-build mod-build
+# Full local verification gate (docs + workflow + assets + audio + Rust sim + soak + NeoForge mod & JNI/netcode tests)
+check: docs-check workflow-test assets-check audio-check sim-test sim-soak sim-build mod-build
 
 # Run multiple verification gates in parallel and record immutable `.rc` + `.log` evidence under .agent-tmp/gates/
 gates *args:
@@ -45,13 +48,25 @@ assets-gen:
 assets-check:
     python3 scripts/generate_assets.py --check
 
+# --- Procedural Sound Effects & sounds.json (mono 3D spatial + stereo 2D altitude beds) ---
+
+audio-gen:
+    python3 scripts/generate_audio.py --write --check
+
+audio-check:
+    python3 scripts/generate_audio.py --check
+
 # --- Real 3D Rendering (Blender Cycles OptiX & Rust wgpu live battle viewer, D-015) ---
 
 render-blender *args:
     PATH=/usr/bin:/bin:$PATH blender --background --python scripts/render_blender.py -- {{args}}
 
 render-sim *args:
-    cargo run --release --manifest-path sim/Cargo.toml --bin neutron-render -- --out docs/assets/concept/render-wgpu-live-battle.png {{args}}
+    {{_cargo_rel}} run --release --manifest-path sim/Cargo.toml --bin neutron-render -- --out docs/assets/concept/render-wgpu-live-battle.png {{args}}
+
+# Launch the standalone interactive Rust egui + wgpu Fleet Battle Sandbox (pass `--headless-smoke` for CI)
+render-lab *args:
+    {{_cargo_rel}} run --release --manifest-path sim/Cargo.toml --bin neutron_lab -- {{args}}
 
 # --- Selective Git LFS (Cloudflare R2 Worker managed by private Pulumi repo, D-017) ---
 
@@ -61,19 +76,41 @@ lfs-credentials:
 lfs-setup:
     scripts/lfs/setup.sh
 
-# --- Simulation (Rust, local-first) ---
+# --- Simulation (Rust, local-first with incremental dev & sccache release caching) ---
 
 sim-test:
-    cargo test --manifest-path sim/Cargo.toml
+    {{_cargo_dev}} test --manifest-path sim/Cargo.toml
 
 sim-soak:
-    cargo test --release --manifest-path sim/Cargo.toml -- --ignored soak
+    {{_cargo_rel}} test --release --manifest-path sim/Cargo.toml -- --ignored soak
+
+sim-arena *args:
+    {{_cargo_rel}} run --release --manifest-path sim/Cargo.toml --bin neutron_balance -- arena --config-dir config/balance {{args}}
+
+sim-econ-soak *args:
+    {{_cargo_rel}} run --release --manifest-path sim/Cargo.toml --bin neutron_balance -- econ-soak --config-dir config/balance {{args}}
+
+# Automated Ship Sea-Trial & Survival Certification across all ship archetypes (pass `--ship <id>` to filter)
+ship-trial *args:
+    {{_cargo_rel}} run --release --manifest-path sim/Cargo.toml --bin neutron_balance -- ship-trial --config-dir config/balance {{args}}
 
 sim-build:
-    cargo build --release --manifest-path sim/Cargo.toml
+    {{_cargo_rel}} build --release --manifest-path sim/Cargo.toml
 
 sim-bench:
-    cargo bench --manifest-path sim/Cargo.toml
+    {{_cargo_rel}} bench --manifest-path sim/Cargo.toml
+
+# --- Local Disk & Build Cache Hygiene ---
+
+disk-status:
+    @df -h .
+    @du -sh sim/target mod/build mod/.gradle .agent-tmp studio docs/assets 2>/dev/null || true
+    @if command -v sccache >/dev/null 2>&1; then (sccache --show-stats | sed -n '1,12p') || true; fi
+
+disk-clean-scratch:
+    @find .agent-tmp/gates -mindepth 1 -maxdepth 1 -mtime +7 -exec rm -rf {} + 2>/dev/null || true
+    @rm -rf .agent-tmp/balance-reports 2>/dev/null || true
+    @echo "Cleaned stale gate logs (>7d) and ephemeral balance reports (incremental caches preserved)."
 
 # --- Minecraft Mod (NeoForge 1.21.1, local-first) ---
 
