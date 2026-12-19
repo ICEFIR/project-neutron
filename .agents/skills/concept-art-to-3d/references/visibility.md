@@ -71,3 +71,9 @@ When a dark key looks bright inside a metallic frame, count how many rays land o
 Mark each summit tree, a lit shelf, the wall, the ravine and the tops of the nearest trees. Trace the camera rays back to the terrain and record the depth of each hit. A row of oversized foreground crowns can hide a whole valley while a broad color sample still matches. Test each summit tree separately and measure both the empty interval above the foreground trees and the amount of foliage below it.
 
 Compare a geometry preview before changing the haze. If the tree tips and snow steps align but their shadows are orange, inspect the path through the lit volume. Thin the air locally and compare the far ridge, the sky and the valley floor again. Check for foliage inside snow layers and exposed trunk gaps from the side. Record the sampling pitch and whether the test includes leaf transparency, smoke or bloom.
+
+## Count smoke trails across depth layers
+
+Start at each nose, flash or impact. Trace backward through the bright jet, cooling flecks, shaded clumps and fading end. At 6× and 10× search the spaces between the brightest paths for a second set of small dark noses and short pale tails. Treat a streak without a head as uncertain. Record the inferred count separately from the number of impacts. Use the same size body farther away before scaling down a copy.
+
+Compare projected bounds at each crossing. Measure the gap from the neighboring nose to the closest smoke edge and check the lit frame for glow. Separate the age of the ash from the position of the projectile. If smoke drifts in a still, compare the world transforms of every existing body and contact before and after. Check that old smoke both disappears where the painting shows clear air and remains visible where a fainter trail continues. On instanced meshes inspect the material assigned to each object slot. A shared tile alone cannot establish opacity.

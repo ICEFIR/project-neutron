@@ -1522,13 +1522,40 @@ def wake_cluster(position, width, variant, mats):
     return obj
 
 
-def color_lower_wake(cluster, mats, flight, sample, age):
+def lower_ash(flight, sample):
+    """Select the cold ash finish from the launch turn toward the motor."""
+    if flight == 9 and sample > 72:
+        return "rose ash" if sample < 81 else "warm rose"
+    if flight == 10 and sample > 77:
+        return "gold ash"
+    if flight == 13 and sample > 69:
+        return "honey ash" if sample <= 74 else "gold ash"
+    if flight == 11 and sample >= 75:
+        return "warm rose"
+    if flight == 12 and sample > 56:
+        return "rose ash" if sample < 72 else "warm rose"
+    if flight == 15:
+        return "dispersed" if sample < 73 else "thin ash"
+    if flight == 16:
+        if sample < 44:
+            return "thin ash"
+        if sample < 70 or 82 <= sample < 92:
+            return "pearl"
+        return "silver" if sample < 92 else "gold ash"
+    if flight == 14:
+        if sample < 83:
+            return "wake"
+        return "pearl" if sample < 90 else "gold ash"
+    return None
+
+
+def color_lower_wake(cluster, mats, flight, sample, age, band):
     """Color shared ash by instance so crossing turns retain separate silhouettes."""
     launch = flight in (8, 11, 12, 14) and age < 15
-    rose = (flight == 11 and 49 <= sample <= 77) or (flight == 12 and 16 <= sample <= 47)
+    rose = (flight == 11 and 49 <= sample < 75) or (flight == 12 and 16 <= sample <= 47)
     amber = flight == 11 and 28 <= sample < 49
-    pale = flight in (8, 10, 13, 14, 16) and sample < 44
-    if not (launch or rose or amber or pale):
+    pale = flight in (8, 10, 13) and sample < 44
+    if not (launch or rose or amber or pale or band):
         return
     for slot in cluster.material_slots:
         sunny = slot.material == mats["ash"]
@@ -1538,6 +1565,18 @@ def color_lower_wake(cluster, mats, flight, sample, age):
             if not sunny and sample % 5 == 0:
                 continue
             finish = "honey ash" if amber or flight == 14 else "rose ash"
+        elif band:
+            finish = band
+            if band == "wake" and not sunny and sample % 4:
+                finish = "cinder"
+            elif band in ("silver", "wake") and sunny:
+                finish = "ash"
+            elif band == "pearl" and not sunny:
+                finish = "silver" if sample % 3 else "wake"
+            elif band == "warm rose" and not sunny:
+                finish = "rose ash" if sample % 3 else "rose"
+            elif band == "gold ash" and not sunny:
+                finish = "pearl" if sample % 3 else "honey ash"
         elif not sunny and sample % 4:
             finish = "silver"
         else:
@@ -1557,7 +1596,7 @@ def salvo_round(position, tail, mats, incoming, ember):
         art.add_beam_cylinder("Seeker", -axis*.036, axis*.02, .177, mats["seeker"], vertices=8).parent = root
     art.add_box("Missile", axis*.78, Vector((.46, .46, 1.04)),
                 mats["jacket"] if incoming else ember, parent=root)
-    art.add_beam_cylinder("Motor jet", axis*1.30, axis*1.93, .155, mats["core"],
+    art.add_beam_cylinder("Motor jet", axis*1.30, axis*1.93, .196, mats["core"],
                           vertices=8, taper_end=.088).parent = root
     art.add_box("Motor band", axis*.97, Vector((.51, .51, .13)), mats["brass"], parent=root)
     for k in range(4):
@@ -1842,6 +1881,48 @@ def sky_fleet(mats):
     return roots
 
 
+def flight_sample(start, first, second, end, t):
+    """De Casteljau position and tangent pointing back toward the motor."""
+    middle = first.lerp(second, t)
+    a = start.lerp(first, t).lerp(middle, t)
+    b = middle.lerp(second.lerp(end, t), t)
+    return a.lerp(b, t), a - b
+
+
+def distant_salvo(center, radius, mats, ember):
+    """Three short arcs beneath the beam. The final control point is the nose, not a hit."""
+    turns = (
+        ((1.57, 5.50, -4.74), (-3.66, 4.61, -7.54), (-9.52, 4.95, -8.99), (-15.91, 6.98, -7.20)),
+        ((2.30, 4.15, -6.09), (-7.30, 3.55, -9.78), (-16.39, 4.53, -11.67), (-29.19, 5.01, -9.13)),
+        ((2.46, 2.53, -5.42), (-8.25, 1.31, -10.28), (-23.80, 1.88, -13.18), (-37.86, 2.32, -10.59)),
+    )
+    dust = random.Random(276)
+    for index, turn in enumerate(turns):
+        path = group(f"Wake {18+index}")
+        controls = [BATTLESHIP_BOW + Vector(p) for p in turn]
+        nose, tail = flight_sample(*controls, 1.)
+        salvo_round(nose, tail.normalized(), mats, True, ember)
+        steps = (38, 61, 71)[index]
+        for j in range(1, steps):
+            pos, _ = flight_sample(*controls, j/steps)
+            if (pos-center).length < radius:
+                raise ValueError("Distant salvo enters the field")
+            distance = (pos-nose).length
+            if distance < 1.8:
+                continue
+            offset = Vector([dust.uniform(-.15, .15) for _ in range(3)])
+            width = dust.uniform(.21, .59)*min(1., .25+j*.1)
+            cluster = wake_cluster(pos+offset, width, (index+j)%6, mats)
+            cluster.parent = path
+            tint = "warm rose" if index == 1 else "gold ash"
+            finish = tint if distance < (5 if index == 1 else 3) else "thin ash"
+            if distance < 2.75:
+                finish = "pink" if index == 1 else "flare"
+            for slot in cluster.material_slots:
+                slot.link = "OBJECT"
+                slot.material = mats[finish]
+
+
 def sky_fire(gun, mats):
     # Keep the launch formation fixed when aiming off-center on the three-block plate.
     target = BATTLESHIP_BOW + Matrix.Rotation(BATTLESHIP_YAW, 3, "Z") @ Vector((0, 1, .7))
@@ -1946,8 +2027,8 @@ def sky_fire(gun, mats):
     )
     # Keep each wake independent. The first tuple marks visible ash after
     # dispersion near launch. The second counts hot samples behind each motor.
-    onset = (9, 9, 40, 25, 25, 31, 39, 43, 2, 6, 12, 1, 1, 5, 2, 14, 6)
-    burns = (12, 15, 7, 6, 19, 7, 19, 17, 10, 8, 7, 12, 5, 6, 7, 6, 5)
+    onset = (9, 9, 40, 25, 25, 31, 39, 43, 2, 6, 12, 1, 1, 5, 2, 57, 6)
+    burns = (12, 15, 7, 6, 19, 7, 19, 17, 10, 6, 6, 5, 5, 5, 7, 6, 5)
     for i, (flight, first_ash, burn) in enumerate(zip(flights, onset, burns, strict=True)):
         last, launch, radial, outbound, inbound = flight
         path = group(f"Wake {i+1:02}")
@@ -1957,15 +2038,8 @@ def sky_fire(gun, mats):
         first = start + Vector(outbound)
         second = contact + Vector(inbound)
 
-        # De Casteljau gives both position and the direction back toward the motor.
-        def sample(t):
-            middle = first.lerp(second, t)
-            a = start.lerp(first, t).lerp(middle, t)
-            b = middle.lerp(second.lerp(contact, t), t)
-            return a.lerp(b, t), a - b
-
         # Keep the wake clear of the casing even where the samples are dense.
-        nose, tail = sample(last / 106)
+        nose, tail = flight_sample(start, first, second, contact, last / 106)
         previous = start
         dust = random.Random(300 + i)
         # Vary the luminous fraction and density independently of the path.
@@ -1974,9 +2048,10 @@ def sky_fire(gun, mats):
         wake_scale = 1.13 if i == 15 else (1.44 if i < 8 else 1.53)
         rng = random.Random(61 + i)
         flecks = random.Random(982 + i)
+        spray = random.Random(402 + i)
         for j in range(last + 1):
             t = j / 106
-            pos, _ = sample(t)
+            pos, _ = flight_sample(start, first, second, contact, t)
             if (pos - center).length < radius - .001:
                 raise ValueError(f"Salvo {i} enters the field before contact")
             # Leave clear air where the thinnest launch smoke has dispersed.
@@ -1984,6 +2059,21 @@ def sky_fire(gun, mats):
                 previous = pos
                 continue
             age = j - first_ash
+            # Drift only the cooled particles. The missile, plume and shield
+            # contact retain the exact cubic pose and tangent.
+            cold = j < last - burn
+            if cold and i == 11:
+                pos.z += 1.22 * max(0., min((j-39)/28, (83-j)/10, 1.))
+            elif cold and i == 12:
+                pos.z += .85 * max(0., 1-abs(j-53)/24)
+            elif cold and i == 15:
+                pos += Vector((.72, -.72, .03)) * max(0., 1-abs(j-63)/31)**2
+            elif cold and i == 16:
+                pos += Vector((-.77, .77, .08)) * max(0., 1-abs(j-42)/25)
+            elif cold and i == 14:
+                pos += Vector((.65, -.65, .1)) * max(0., 1-abs(j-64)/31)
+            finish = lower_ash(i, j) if cold and i >= 8 else None
+            ash = finish or "wake"
             exhaust = tint
             if i < 8 and last-j > burn*.54:
                 exhaust = "rose" if tint == "pink" else "apricot"
@@ -1998,13 +2088,13 @@ def sky_fire(gun, mats):
                     step = (k + dust.uniform(-.32, .32)) / pieces
                     offset = Vector([dust.uniform(-.11, .11) for _ in range(3)])
                     size = dust.uniform(.046, .136) if hot else dust.uniform(.15, .33)*density
-                    if hot and i < 8:
-                        size *= 1.55
+                    if hot:
+                        size *= 1.55 if i < 8 else 1.4
                     fleck = previous + segment*step + offset
                     if hot and (fleck - nose).length < 1.65:
                         continue
                     art.add_box("Trail fleck", fleck,
-                                Vector((size,)*3), mats[exhaust if hot else "wake"])
+                                Vector((size,)*3), mats[exhaust if hot else ash])
             previous = pos
             if j == last:
                 salvo_round(pos, tail.normalized(), mats, last < 106, ember)
@@ -2018,6 +2108,14 @@ def sky_fire(gun, mats):
                     spread *= .55
                 elif i not in (9, 15):
                     spread = .06 + .9*spread
+                if i in (9, 10, 11, 12, 13) and j > 50:
+                    spread = .14 + .7*spread
+                if i == 14 and 22 < j < 87:
+                    spread = .196 + spread*.8
+                if i == 16 and j > 42:
+                    spread = .036 + spread*.84
+                if i == 15:
+                    spread *= 1.15
                 spread *= density
                 cluster = wake_cluster(pos + jitter, spread * wake_scale, (i+j) % 6, mats)
                 cluster.parent = path
@@ -2034,7 +2132,15 @@ def sky_fire(gun, mats):
                         slot.link = "OBJECT"
                         slot.material = mats[finish]
                 else:
-                    color_lower_wake(cluster, mats, i, j, age)
+                    color_lower_wake(cluster, mats, i, j, age, finish)
+                    if finish in ("pearl", "warm rose", "gold ash", "rose ash", "honey ash", "wake"):
+                        glint = "silver" if finish == "pearl" else finish
+                        for _ in range(6):
+                            offset = Vector([spray.uniform(-.86, .86) for _ in range(3)])*spread
+                            size = spray.uniform(.12, .39)*spread
+                            flash = finish in ("warm rose", "gold ash") and spray.random() < .21
+                            art.add_box("Lit speck", pos+jitter+offset, Vector((size,)*3),
+                                        mats[tint if flash else glint])
                 if i < 8 and age < 6:
                     for _ in range(4):
                         offset = Vector([dust.uniform(-.27, .27) for _ in range(3)])
@@ -2046,14 +2152,13 @@ def sky_fire(gun, mats):
                     art.add_beam_cylinder("Distant exhaust", pos-segment, pos, .126-.014*age,
                                           mats[tint], vertices=5, taper_end=.112-.014*age)
                 # Cooling flecks persist in the first puffs behind the bright motor.
-                if i >= 8 and last - burn - j < 5:
+                if i >= 8 and last - burn - j < 4:
                     art.add_box("Cooling fleck", pos - jitter, Vector((spread*.53,)*3), mats[tint])
                 offset = Vector((rng.uniform(-.28, .28), 0, rng.uniform(-.23, .23)))
-                art.add_box("Cinder", pos + offset, Vector((spread * .65,) * 3), mats["wake"])
+                art.add_box("Cinder", pos + offset, Vector((spread * .65,) * 3), mats[ash])
             else:
                 spread = rng.uniform(.115, .236)
-                if i < 8:
-                    spread *= 1.26
+                spread *= 1.26 if i < 8 else 1.23
                 if (pos - nose).length < 1.74:
                     continue
                 if j < last-2:
@@ -2097,6 +2202,7 @@ def sky_fire(gun, mats):
             art.add_box("Amber fleck", contact + ray * burst.uniform(.28, 1.42),
                         Vector((size,)*3), ember)
         art.add_point_light("Strike", contact, 920 if cooling else 1300, (1, .52, .14), .7)
+    distant_salvo(center, radius, mats, ember)
 
 
 def valley_materials(mats, sky):
@@ -2182,9 +2288,13 @@ def tree_crown(grid, rng, x, y, ground, conifer=True, *, tiered=False):
 def sky_islands(mats):
     """Broken rock ledges with a thin sod fringe and separate oak silhouettes."""
     rng = random.Random(371)
-    for center, size, pitch in (((78, 3, -17), 15, .428), ((147, 31, -30), 14, .55),
-                                ((102, 27, -23), 3, .58), ((177, 50, -29), 3, .28),
-                                ((163, -25, -24), 3, .42), ((160, -22, -28), 2, .48)):
+    # The three sunward fragments have no visible crowns. The high
+    # fragment catches light along a shallow, wide lip.
+    islands = (((78, 3, -17), 15, .428, True), ((147, 31, -30), 14, .55, True),
+               ((102, 27, -23), 3, .58, True), ((177, 50, -29), 3, .28, True),
+               ((123.29, -26.02, -5.39), 5, .29, False), ((126.17, -26.48, -10.89), 3, .31, False),
+               ((133.3, -22.22, -10.55), 3, .21, False))
+    for center, size, pitch, wooded in islands:
         island = art.VoxelGrid()
         ground = {}
         for x in range(-size, size+1):
@@ -2195,12 +2305,16 @@ def sky_islands(mats):
                 top = int(edge > 6 and x > 1) - int(edge < 1.6 and y < 0) + int(y > 2 and x < -6)
                 ground[x, y] = top
                 base = -round(min(8, 5+edge*.65) + .64*math.sin(x*.83+y*.4))
+                if not wooded and size > 3:
+                    base = max(base, -3)
                 stone = "slate" if (x//3+y//2) % 4 == 0 else "mtn_stone"
                 soil = rng.choice((0, 1, 1, 2))
                 island.fill(x, x, y, y, base, top-soil-1, stone)
                 island.fill(x, x, y, y, top-soil, top-1, "bank")
                 island.set(x, y, top, "turf" if rng.random() < .64 else "moss")
-        if size > 5:
+        if not wooded:
+            trees = ()
+        elif size > 5:
             trees = ((-5, 11, 6), (-8, 4, 4), (-2, 1, 8), (-3, -6, 4), (7, -4, 5))
         else:
             trees = ((0, 0, 3),)
@@ -2216,7 +2330,7 @@ def sky_islands(mats):
                         if dx*dx+dy*dy <= span*span + rng.randrange(3):
                             island.cells.setdefault((x+dx, y+dy+(lean if z == top else 0), z), "oak")
         for (x, y), top in ground.items():
-            if (x, y, top+1) not in island.cells and rng.random() < .045:
+            if trees and (x, y, top+1) not in island.cells and rng.random() < .045:
                 island.set(x, y, top+1, "oak")
         island.build_object("Sky island", mats, Matrix.Translation(Vector(center)), voxel_size=pitch,
                             side_materials={"turf": "sod", "moss": "sod"})
@@ -2761,6 +2875,16 @@ def render_ship(shot, args, output_dir):
                                           emission=(.29, .233, .223), emission_strength=.32)
         mats["silver"] = art.solid_material("Silver ash", (.63, .57, .55, .49), roughness=.99,
                                              emission=(.36, .29, .32), emission_strength=.47)
+        mats["warm rose"] = art.solid_material("Incandescent rose", (.72, .24, .39, .54), roughness=.94,
+                                                emission=(1, .05, .36), emission_strength=1.02)
+        mats["gold ash"] = art.solid_material("Gold ash", (.81, .55, .28, .51), roughness=.98,
+                                               emission=(1, .42, .063), emission_strength=1.14)
+        mats["pearl"] = art.solid_material("Pearl ash", (.83, .71, .58, .53), roughness=.98,
+                                            emission=(.55, .37, .26), emission_strength=.43)
+        mats["dispersed"] = art.solid_material("Dispersed ash", (.43, .34, .25, .095), roughness=.99,
+                                                emission=(.34, .23, .16), emission_strength=.37)
+        mats["thin ash"] = art.solid_material("Thin ash", (.42, .36, .28, .175), roughness=.99,
+                                               emission=(.28, .22, .13), emission_strength=.24)
         mats["cinder"] = art.solid_material("Shadow ash", (.30, .26, .28, .49), roughness=.99)
         mats["rose"] = art.solid_material("Cooling rose", (.4, .12, .24, .53), roughness=.9,
                                            emission=(1, .06, .44), emission_strength=.43)
@@ -2997,6 +3121,7 @@ def render_ship(shot, args, output_dir):
         art.add_point_light("Pool glint", Vector((103, 93, -69)), 6150, (1, .57, .26), 2.5)
         art.add_point_light("Oak edge", Vector((58, 67, -57)), 2400, (1, .94, .38), 2)
         art.add_point_light("Gravel glint", Vector((55, 101, -68)), 2750, (1, .68, .38), 4)
+        art.add_point_light("Evening shaft", Vector((105, 0, 5)), 81000, (1, .45, .086), 16)
         art.add_point_light("Horizon gold", Vector((134, -28, 10)), 12000, (1, .55, .065), 23)
         art.add_point_light("Island break", Vector((70, -4, -11)), 10300, (1, .58, .43), 8)
         art.add_point_light("Sun patch", Vector((55, 10, -37)), 67000, (1, .53, .19), 12)

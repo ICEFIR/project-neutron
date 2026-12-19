@@ -637,6 +637,44 @@ def check_high_clouds(scene):
     print(f"Clear sky at {count} upper wake and mast bounds samples")
 
 
+def check_lower_wakes(scene):
+    """Check projected ash in front of the ridge and above the neighboring round."""
+    def clusters(number):
+        for obj in scene.objects[f"Wake {number:02}"].children:
+            if obj.hide_render:
+                continue
+            u, v, depth = world_to_camera_view(scene, scene.camera, obj.matrix_world.translation)
+            if depth > 0:
+                yield obj, 1344*u, 756*(1-v)
+
+    # The lowest arc dissolves before reaching the summit trees. A broad
+    # combined count could pass even with both arcs on the same spruce.
+    low = list(clusters(16))
+    ravine = [obj for obj, x, y in low if 1010 <= x <= 1230 and 555 <= y <= 710]
+    if len(ravine) < 10 or any(y < 510 for _, _, y in low):
+        raise ValueError("Fade the lower wake in the ravine below the snowline")
+    for obj in ravine:
+        for slot in obj.material_slots:
+            shader = next(n for n in slot.material.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+            if not .03 <= shader.inputs["Alpha"].default_value <= .2:
+                raise ValueError("Keep the ravine ash translucent")
+    pale = [obj for obj, x, y in clusters(17) if 1200 <= x <= 1255 and 451 <= y <= 494
+            and any(slot.material.name == "Pearl ash" for slot in obj.material_slots)]
+    if len(pale) < 3:
+        raise ValueError("Carry a separate pale wake across the western snow shelf")
+    nose = scene.objects["Salvo round.012"]
+    u, v, depth = world_to_camera_view(scene, scene.camera, nose.matrix_world.translation)
+    across = [obj for obj, x, y in clusters(12) if abs(x-1344*u) < 10]
+    if depth <= 0 or not across:
+        raise ValueError("Check the rose trail above the neighboring round")
+    bottom = max(756*(1-world_to_camera_view(scene, scene.camera, obj.matrix_world @ Vector(p)).y)
+                 for obj in across for p in obj.bound_box)
+    gap = 756*(1-v)-bottom
+    print(f"Ravine and shelf clusters {len(ravine)}, {len(pale)}. Rose trail to nose center {gap:.1f} pixels")
+    if not 8 <= gap <= 26:
+        raise ValueError("Separate the pink ash from the neighboring nose")
+
+
 def check_sky_fleet(scene):
     """Verify the physical end of the beam and the separate silhouettes on the horizon."""
     battleship = scene.objects["Struck battleship"]
@@ -757,10 +795,11 @@ def check_salvo(scene, center, radius):
     """Check the static shot's nose centers and pair each strike with one round."""
     missiles = [obj for obj in scene.objects if obj.name.split(".")[0] == "Missile" and not obj.hide_render]
     contacts = [obj for obj in scene.objects if obj.name.split(".")[0] == "Hot contact" and not obj.hide_render]
-    if len(missiles) != 17 or len(contacts) != 4:
-        raise ValueError("Expected seventeen rounds and four hot contacts")
+    distant = {(981, 250), (948, 277), (936, 301)}
+    if len(missiles) != 17 + len(distant) or len(contacts) != 4:
+        raise ValueError("Expected seventeen main rounds, three distant rounds and four hot contacts")
     rigs = {obj.parent for obj in missiles}
-    if None in rigs or len(rigs) != 17:
+    if None in rigs or len(rigs) != len(missiles):
         raise ValueError("Each missile needs a separate rig")
     low_pass = []
     side_view = []
@@ -789,6 +828,15 @@ def check_salvo(scene, center, radius):
         else:
             # The pale jacket at the lower rim passes in front of the sphere in this pose.
             u, v, depth = world_to_camera_view(scene, scene.camera, tip)
+            match = next((point for point in distant if abs(1344*u-point[0]) <= 3
+                          and abs(756*(1-v)-point[1]) <= 3), None)
+            if match:
+                if depth < 90:
+                    raise ValueError("Keep the distant rounds behind the near salvo")
+                ray = tip - scene.camera.matrix_world.translation
+                check_path(scene.objects["Struck battleship"].children_recursive, obj,
+                           scene.camera.matrix_world.translation, ray.normalized(), ray.length)
+                distant.remove(match)
             # S58 can hit the right pixel while pointing nearly into the camera.
             if depth > 0 and abs(1344*u-896) <= 6 and abs(756*(1-v)-344) <= 6:
                 end = obj.matrix_world @ Vector((0, 0, .5))
@@ -804,6 +852,8 @@ def check_salvo(scene, center, radius):
                 if to_center.dot(ray) <= 0 or to_center.cross(ray).length >= radius:
                     raise ValueError("Low incoming round must overlap the field from the front")
                 low_pass.append(obj.name)
+    if distant:
+        raise ValueError(f"Missing distant rounds below the beam at {sorted(distant)}")
     if pending:
         raise ValueError(f"Unpaired shield contacts {sorted(pending)}")
     if len(side_view) != 1:
@@ -811,7 +861,7 @@ def check_salvo(scene, center, radius):
     if len(low_pass) != 1:
         raise ValueError("Expected one low incoming round in front of the field")
     check_ripples(scene, center, contacts)
-    print(f"Seventeen round centers outside the shield, four paired strikes, low pass by {low_pass[0]}")
+    print(f"Seventeen main and three distant round centers outside the shield, four paired strikes, low pass by {low_pass[0]}")
 
 
 def check_sky_landscape(scene):
@@ -974,6 +1024,7 @@ def inspect_scene(name, camera):
         check_sky_rim(scene, shell, radius)
         check_sky_fleet(scene)
         check_high_clouds(scene)
+        check_lower_wakes(scene)
         check_salvo(scene, shell.matrix_world.translation, radius)
         print(f"Eight forward rays clear. Shield margin {radius - extent:.3f} blocks")
     else:
