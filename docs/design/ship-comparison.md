@@ -92,7 +92,7 @@ The old snow, rock and foliage had similar average color to the reference in a b
 
 **River under the drive.** Follow the painted water from the pool at (484,664) through (433,710) to (384,746). Rays onto the water plane land near (−7.4,74.0), (−11.7,64.5) and (−15.5,58.2) in the terrain generator's horizontal coordinates. In `6e02a55` grass, shoal and gravel occupied these three rays. Opening the bend and widening the pool put all three on the stream. At two-pixel spacing the saved mesh shows water across 345 pool samples, 80 bend samples and 90 outlet samples. A separate check walks edge neighbors across the whole water surface.
 
-**Terrace at 10×.** A gravel ledge projects over the near shore. The oak starts on solid ground, even though the ray through the crown would meet water farther back. Reserve space for six bank oaks before scattering trees. A stepped rock spur breaks up the foreground. The sunlit gravel measures 177/143/113 against 172/137/107 in the painting. The pool measures 90/80/74 against 85/75/75. The oak still looks too gray. The painting shows a more irregular gravel edge and longer lateral shadows. The water is still opaque and the dark channel transition needs a separate close-camera study before a low flyover.
+**Terrace at 10×.** A gravel ledge projects over the near shore. The oak starts on solid ground, even though the ray through the crown would meet water farther back. Reserve space for six bank oaks before scattering trees. A stepped rock spur breaks up the foreground. The sunlit gravel measures 176/143/114 against 172/137/107 in the painting. The pool measures 89/80/76 against 85/75/75. The oak still looks too gray. The painting shows a more irregular gravel edge and longer lateral shadows. The water is still opaque and the dark channel transition needs a separate close-camera study before a low flyover.
 
 The first haze test flattened the river. A separate volume now starts behind the deck and grades from cool light on the left into amber on the right. Compare the per-channel image medians over fixed rectangles in the 1344 × 756 grid. The bounds include multiple surfaces. These measurements check broad color relationships and include the effect of moving the ridges.
 
@@ -100,17 +100,17 @@ A global saturation trial pushed the blue median of the distant ridge down to 26
 
 | Region | Bounds | Painting | ae08d70 | 022e192 | Latest |
 |---|---|---|---|---|---|
-| Solar halo | 1240,125 to 1323,173 | 251/224/166 | 250/220/175 | 250/223/182 | 251/221/177 |
-| Distant ridge | 918,384 to 998,421 | 193/137/98 | 173/128/86 | 177/133/94 | 187/143/106 |
-| Island | 916,441 to 1007,501 | 113/83/57 | 113/91/45 | 118/92/50 | 105/84/51 |
-| Snow and trees | 1170,464 to 1328,532 | 135/106/78 | 141/108/67 | 144/115/93 | 139/103/77 |
-| Valley floor | 400,665 to 600,739 | 79/73/66 | 74/66/53 | 73/73/62 | 86/81/72 |
+| Solar halo | 1240,125 to 1323,173 | 251/224/166 | 250/220/175 | 250/223/182 | 249/219/171 |
+| Distant ridge | 918,384 to 998,421 | 193/137/98 | 173/128/86 | 177/133/94 | 185/142/106 |
+| Island | 916,441 to 1007,501 | 113/83/57 | 113/91/45 | 118/92/50 | 105/84/53 |
+| Snow and trees | 1170,464 to 1328,532 | 135/106/78 | 141/108/67 | 144/115/93 | 139/104/79 |
+| Valley floor | 400,665 to 600,739 | 79/73/66 | 74/66/53 | 73/73/62 | 86/82/75 |
 
 ### Field and missile paths
 
 Fit the field after aiming the cannon. With the camera fixed, the sphere centered at (2.815, 8.01, −12.29) needs a radius of about 30.82 blocks to leave 0.45 beyond the furthest vertex. At x = 440 the projected top is near y = 167 against 166. At y = 600 the right edge falls near x = 911 against 903, down from 915. Moving it farther left worsened the upper arc. The backlit rim spans several pixels. At (300,179) in the painting the old marker hit warm sky. Move down to (300,186) for cyan and compare with (300,178) in Cycles.
 
-**Rim and glare at 10×.** Compare the 174 × 25 strips starting at (341,185) and (341,210). Count native pixels with green and blue each more than ten levels above red. Round the scaled rectangle bounds before sampling. In the first strip cyan covers 53% of the painting, 27% in `9fdf89f` and 51% here. In the next strip the same figures are 8%, 8% and 11%. This measures cyan coverage, including the sky behind the grid. The stepped outlines in Cycles remain more regular and the second layer fainter.
+**Rim and glare at 10×.** Compare the 174 × 25 strips starting at (341,185) and (341,210). Count native pixels with green and blue each more than ten levels above red. Round the scaled rectangle bounds before sampling. In the first strip cyan covers 53% of the painting, 27% in `9fdf89f` and 55% here. In the next strip the same figures are 8%, 8% and 13%. This measures cyan coverage, including the sky behind the grid. The stepped outlines in Cycles remain more regular and the second layer fainter.
 
 The beam exits the sphere near (722,290). The front cell along the ray through (695,298) lies about 19 blocks from that exit, yet the sight line passes within two blocks of it. Fading cells by their distance to the exit left cyan lines across the last collars. Use the perpendicular distance from the exit to the viewing line for the glare. Keep the lattice intact. The shader samples the radial normal for every face of a step. The exit is fixed at scene generation. Recompute it if the gun moves.
 
@@ -120,9 +120,11 @@ At 10× trace the orange wake above the pink strike across the lower rim. It end
 
 At S58 the nose already sat near (896,345), yet the pale jacket almost vanished. Refit the cubic tangent against the projected tail as well. The jacket now extends about 15 pixels right and 4.5 up from the cap. A trial exposed a pink fleck through the side because sample spacing varies by path. Anchor the jet to the jacket end at 1.30 blocks. Skip hot trail centers within 1.74 blocks of the nose and interpolated hot flecks within 1.65. These are visual clearances in a single frame.
 
-**Distant fleet at 10×.** Inspect x = 1055–1199 and y = 115–225. The old escort had a solid window band under the signal yards. The painting shows slivers of sky between posts, a thin hanging fin, an open tail and a broad vertical paddle. The revised escort spans (1071,120) to (1196,219) against roughly (1065,120) to (1196,220). The second ship spans (1206,175) to (1309,219) against (1206,176) to (1303,220). These are projected mesh bounds before glare. The five pickets reuse the second hull. Their likeness to each other is an inference.
+**Battleship at 10×.** The target spans (1064,118) to (1198,225) against roughly (1065,120) to (1196,220) on the painting. The smaller destroyer starts at x = 1206. These are projected mesh bounds before glare. In `487107c` a miniature escort fit the outline yet had daylight under its bridge. Compare RGB medians from (1155,174) to (1166,180), excluding the upper bounds. The painting shows 178/130/89 against nearby sky at 232/189/140. The old opening measured 235/206/168. The solid replacement measures 171/121/79. The near fan remains pale at 197/148/107 against 171/123/84.
 
-The escort takes the hit on armor. A ray through the beam now meets that plate at its endpoint. There is a 0.375 local unit gap from the engine to the nearest paddle plane. Check the halo separately. The strike projects to (1092,185), eight pixels right and six below S60. The gallery still has larger openings than painted, the propeller is narrow and the high scout lacks the painted belly detail. Two wavefronts cross the gap before the impact ring. Each trail has a separate first visible sample. The remaining upper wakes still merge too early and the lower pink streaks are thin.
+**Construction.** The battleship presents its bow to the accelerator. At unit scale its armored hull is 60 × 11 × 6 blocks before fittings. The foreground citadel is 48 × 9 × 7. Inspect the broadside to see two forward twin mounts at different heights, one aft pair, four conning decks, four stacks and twin outboard drives. These are design choices for a full-size opponent. The painting hides the far side. All six gun centerlines clear in the saved pose and both rotor planes have 0.64 blocks of axial clearance to fixed fittings excluding shafts. The beam ends on the bow plate at (1092,185), eight pixels right and six below S60. The impact ring remains low. Damage is staged for this frame.
+
+**Upper salvo.** Follow each casing, hot core, fading exhaust and ash separately. The first two rockets now show the length of the jacket. Two banks of stepped cloud occupy heights 24.5 and 32. The original bank at height 24 in this study clipped the edge of an ash clump despite clearing the centerline. All 3,128 rays to the upper ash bounds and watch mast corners now clear. The top arcs remain dense at their crossing and the pale embers on the right need more separation. These are posed effects. The launch hatches do not define the paths.
 
 ### Stern and cargo
 
@@ -212,7 +214,7 @@ The escort takes the hit on armor. A ray through the beam now meets that plate a
 | S57 | Residual ripple | 807,524 | 806,524 | Close | Two stepped loops surround pale flecks below the hot strike. The painted echo has more irregular gaps. | Use this as a cooling phase, with lower intensity and a separate lifetime. |
 | S58 | Incoming round | 899,345 | 899,345 | Close | An ivory jacket and dark octagonal nose now separate from the pale exhaust. A dark seeker sits inside the tapered iron rim. The copper fins and pale side are visible. A 16 × 16 tile breaks up the pale side. The painted wake is broader. | Keep the tail tangent to the curved path and the incoming head outside the shell. |
 | S59 | Exhaust and wake | 1042,438 | 1053,435 | Close | An orange motor fades into grey clumps below a pink trail. The outer turns separate over the mountains. The lowest wake spreads more widely than painted and catches more light over the ridge. | Break up the exhaust spacing by age and vary smoke opacity in a moving shot. |
-| S60 | Target impact | 1084,179 | 1091,185 | Close | A white core hits the forward armor. A single cyan ring sits lower than painted. Daylight shows through the gallery and between the stern fan and the next bow. | Check the target surface at every frame before tying the strike to a moving vessel. |
+| S60 | Target impact | 1084,179 | 1091,185 | Close | A white core hits the forward armor. A single cyan ring sits lower than painted. The armored bow overlaps the stepped bridge. The near drive separates from the next bow. Its blades remain paler than painted. | Check the target surface at every frame before tying the strike to a moving vessel. |
 
 ## Leviathan
 
@@ -347,6 +349,6 @@ The previous trial used the origins of `Muzzle frame` and `Glazing bar.025`. Mov
 The viewer checks these SHA-256 digests before pairing crops. Reinspect changed images before replacing their digests.
 
 - `banner-skybattle.jpg` `41f1af29d37059a67d5eafbfb3ea273475de42b22940e94683fca8963b25f69a`
-- `render-blender-skybattle.png` `454709db86405bdaa95e534d3e1d7242a731a05d10a01214a7f4f94c23148da2`
+- `render-blender-skybattle.png` `2484ba2c805cd44e80169b70e84f7c19d5b4a5986f9c6803028bcc498fdd613b`
 - `concept-super-cannon.jpg` `6aa930ca0fe680e1d2c9ba2c488a8da56ccddfe5f5a63370b4b775900f7c8e1e`
 - `render-blender-super-cannon.png` `ddf9f1aaf1bbe433ea3c4f84e983a6be57f61c374ba5375e5adb60f8df3046cc`

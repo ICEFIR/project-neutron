@@ -35,3 +35,9 @@ Check the light on each receiving surface. Test a bank highlight against both th
 At 10× follow each hull from bow to propeller. Mark its highest mast, lowest fin and the daylight between neighboring ships. Trace light through an open bridge as carefully as the solid outer edge. A repeated generic ship can fill the right rectangle while erasing all three cues. Treat a warm silhouette as weak material evidence. Try an existing dark plate and bronze edge under the same atmosphere before inventing a brighter alloy.
 
 Inspect the projected mesh bounds without the trails, then compare the graded shot with the trails restored. Track the first visible ash separately from the inferred launcher. For a beam, cast the actual centerline against the target and check which face comes first. A halo in the right place can hide a beam ending in space or inside another plate. Verify the saved collections and linked parts after replacing the background cast. A preview can skip the export step.
+
+## Test a suspected opening before cutting the hull
+
+At 10× sample the supposed gap, a nearby unobstructed background and a known lit plate. Where the gap is darker than the sky and follows a regular sequence of panels, test recessed armor under the same lighting. On Skybattle, bright patches beneath the bridge led to a skeletal escort. The target needed a deep battleship hull. Keep the impact point fixed and vary heading, depth and beam. Compare an isolated broadside and a bow quarter with the battle view. Record design choices for the hidden side. Check the full model in block units before accepting its projected outline.
+
+For crossing trails mark the nose and jacket end separately. Use the tangent to check foreshortening, then fit the crest and cooling tail. Cast rays to the edges of smoke clusters and the mast as well as the path center. Move an obstructing cloud and inspect the changed light on the rest of the frame.

@@ -99,6 +99,8 @@ The server owns functional sections, occupied space, assembly cost and firing cl
 
 Run `git lfs pull` to fetch the packed sets in `studio/`. In Blender, append a ship collection into a shot file and move its root. The skyship has independent propeller and accelerator pivots. The siege battery elevates as a unit. The kinetic battle includes BattleCam, Broadside, Siege and Escort cameras. Effects are staged in world space for the stills.
 
+For the enemy capital ship append the `Struck battleship` collection from `studio/skybattle.blend`. Its root is on the impact face. Local X increases toward the stern. Rotate each of the three turret parents around local Z and the two rotor parents around local X. The world-space beam and particles stay in the battle set. Recheck clearances before animating.
+
 Generate a still with `just render-blender --scene skybattle --samples 112`. Substitute `super-cannon` or `battle` for the other sets. Adding `--save-blend` rebuilds the corresponding `skybattle.blend`, `super-cannon.blend` or `kinetic-battle.blend` from Python, overwriting manual edits in that set.
 
 ### Close-up review

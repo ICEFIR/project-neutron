@@ -547,9 +547,29 @@ def check_ripples(scene, center, contacts):
     print("Two tangent ripple bands around each strike")
 
 
+def check_high_clouds(scene):
+    """Sample the actual saved ash bounds and mast against both stepped cloud layers."""
+    clouds = [o for o in scene.objects if o.name.split(".")[0] == "Cloud shelf" and not o.hide_render]
+    if len(clouds) != 2:
+        raise ValueError("Keep both layers of stepped clouds")
+    eye = scene.camera.matrix_world.translation
+    count = 0
+    for name in [f"Wake {i:02}" for i in range(1, 9)] + ["Watch mast"]:
+        root = scene.objects[name]
+        parts = [root] if root.type == "MESH" else root.children
+        if not parts:
+            raise ValueError(f"Missing ash in {name}")
+        for part in parts:
+            for corner in part.bound_box:
+                ray = part.matrix_world @ Vector(corner) - eye
+                check_path(clouds, part, eye, ray.normalized(), ray.length)
+                count += 1
+    print(f"Clear sky at {count} upper wake and mast bounds samples")
+
+
 def check_sky_fleet(scene):
     """Verify the physical end of the beam and the separate silhouettes on the horizon."""
-    escort = scene.objects["Struck escort"]
+    battleship = scene.objects["Struck battleship"]
     beam = scene.objects["Arc"]
     start, end = (beam.matrix_world @ Vector((0, 0, z)) for z in
                   (min(v.co.z for v in beam.data.vertices), max(v.co.z for v in beam.data.vertices)))
@@ -558,16 +578,38 @@ def check_sky_fleet(scene):
     ray = end - start
     hit, point, _, _ = plate.ray_cast(inverse @ start, (inverse.to_3x3() @ ray).normalized())
     if not hit or plate.hide_render or (plate.matrix_world @ point - end).length > .001:
-        raise ValueError("End the beam at the first face of the escort strike plate")
-    check_path(escort.children_recursive, plate, start, ray.normalized(), ray.length)
-    fan = scene.objects["Escort rotor"]
-    local = fan.matrix_world.inverted()
-    engine = scene.objects["Escort engine"]
-    gap = min((local @ part.matrix_world @ v.co).x for part in fan.children for v in part.data.vertices)
-    gap -= max((local @ engine.matrix_world @ v.co).x for v in engine.data.vertices)
-    if gap < .1:
-        raise ValueError("Keep the escort fan clear of its engine")
-    for root, bounds in ((escort, (1065, 120, 1196, 220)),
+        raise ValueError("End the beam at the first face of the battleship strike plate")
+    check_path(battleship.children_recursive, plate, start, ray.normalized(), ray.length)
+    hull = scene.objects["Battleship armored hull"]
+    if hull.hide_render or any(abs(dim-size) > .01 for dim, size in zip(hull.dimensions, (60, 11, 6))):
+        raise ValueError("Keep the full 60 by 11 by 6 battleship hull")
+    for x in range(60):
+        hit, *_ = hull.ray_cast(Vector((x+.5, -12, .5)), Vector((0, 1, 0)))
+        if not hit:
+            raise ValueError(f"Missing battleship belt at station {x}")
+    turrets = [o for o in battleship.children if o.name.split(".")[0] == "Battleship turret"]
+    if len(turrets) != 3:
+        raise ValueError("Keep three battleship mounts")
+    for turret in turrets:
+        mouths = [o for o in turret.children if o.name.split(".")[0] == "Bore shadow"]
+        if len(mouths) != 2:
+            raise ValueError("Expected twin guns")
+        axis = turret.matrix_world.to_quaternion() @ Vector((-1, 0, 0))
+        for mouth in mouths:
+            check_path(battleship.children_recursive, mouth, mouth.matrix_world.translation, axis, 70)
+    fans = [o for o in battleship.children if o.name.split(".")[0] == "Battleship rotor"]
+    if len(fans) != 2:
+        raise ValueError("Keep both stern rotors")
+    for fan in fans:
+        local = fan.matrix_world.inverted()
+        gap = min((local @ part.matrix_world @ v.co).x for part in fan.children for v in part.data.vertices)
+        gap -= max((local @ part.matrix_world @ v.co).x for part in battleship.children
+                   if part.type == "MESH" and part.name.split(".")[0] != "Battleship shaft"
+                   for v in part.data.vertices)
+        if gap < .1:
+            raise ValueError("Keep the battleship fan clear of its engine")
+        print(f"{fan.name} gap {gap:.3f} blocks")
+    for root, bounds in ((battleship, (1065, 120, 1196, 220)),
                          (scene.objects["Sunward destroyer"], (1206, 176, 1303, 220))):
         points = [world_to_camera_view(scene, scene.camera, part.matrix_world @ v.co)
                   for part in root.children_recursive if part.type == "MESH" and not part.hide_render
@@ -578,7 +620,7 @@ def check_sky_fleet(scene):
         print(f"{root.name} projects to {box} against {bounds}")
         if any(abs(a-b) > 9 for a, b in zip(box, bounds)):
             raise ValueError(f"Recheck the silhouette of {root.name}")
-    print(f"S60 strike on armor, rotor gap {gap:.3f} in escort units")
+    print("S60 strike on armor, six clear barrels")
 
 
 def check_salvo(scene, center, radius):
@@ -792,6 +834,7 @@ def inspect_scene(name, camera):
         if extent >= radius:
             raise ValueError("Ship extends beyond the shield")
         check_sky_fleet(scene)
+        check_high_clouds(scene)
         check_salvo(scene, shell.matrix_world.translation, radius)
         print(f"Eight forward rays clear. Shield margin {radius - extent:.3f} blocks")
     else:

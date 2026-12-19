@@ -1422,6 +1422,7 @@ def wake_cluster(position, width, variant, mats):
         bpy.context.collection.objects.link(obj)
     obj.location = position
     obj.scale = (width, width, width)
+    return obj
 
 
 def salvo_round(position, tail, mats, incoming, ember):
@@ -1521,91 +1522,150 @@ def sky_shield(center, radius, muzzle, axis):
 SKY_STRIKE = Vector((93, -4.7, 16.8))
 
 
+def battleship(mats):
+    """Full-size enemy capital ship. Local X runs from the strike face to the fan."""
+    ship = Ship("Struck battleship", mats)
+    root = ship.root
+    root.location = SKY_STRIKE
+    root.rotation_euler.z = .1
+    box = ship.box
+    box("Strike plate", (.25, 0, 0), (.5, 3, 5), "iron")
+    # Each station is solid through the belt. Narrow the stern before the drive
+    # so the strongly foreshortened casemates still read against the sky.
+    grid = art.VoxelGrid()
+
+    def beam_at(x):
+        return min(5, 1+x//3, 1+max(0, 52-x)//6)
+
+    for x in range(60):
+        half = beam_at(x)
+        deck = 2 if x < 44 else 1
+        bottom = -3 if 7 <= x < 39 else -2
+        if x >= 48:
+            bottom = -1
+        for z in range(bottom, deck+1):
+            width = max(1, half - (z == bottom) - (z < -2))
+            for y in range(-width, width+1):
+                finish = "iron" if z >= -1 else "gunmetal"
+                if z == deck:
+                    finish = "plank" if abs(y) < width else "bronze"
+                elif z == 0:
+                    finish = "belt"
+                elif z == 1 and x%4 == 1:
+                    finish = "bearing steel"
+                grid.set(x, y, z, finish)
+    hull = grid.build_object("Battleship armored hull", mats)
+    hull.parent = root
+    hull.location = (.5, -.5, -.5)
+    for side in (-1, 1):
+        for z in (-1.5, 0, 1.5):
+            box("Impact cheek", (.87, side*1.62, z), (1.58, .35, 1.31), "bronze")
+            box("Cheek key", (.78, side*1.84, z), (.77, .22, .55), "iron")
+        for x in (3, 6, 9, 12):
+            y = side*(beam_at(x)-.08)
+            box("Raked bow trim", (x+.46, y, .64), (.35, .94, 3.44), "brass")
+            box("Bow lamp", (x+.25, y, 1.76), (.25, .39, .34), "sight amber")
+    box("Forward skeg", (9, 0, -4), (.68, .64, 2), "iron")
+    box("Rudder foot", (9, 0, -4.93), (.77, .71, .21), "bronze")
+    box("Armored spine", (26, 0, -3.85), (27, 2.5, .7), "gunmetal")
+    for side in (-1, 1):
+        for x in (14, 18, 22, 26):
+            y = side*5.55
+            box("Casemate", (x, y, 1.26), (3.3, .42, 1.42), "gunmetal")
+            box("Casemate lip", (x, y, 1.98), (3.5, .67, .22), "brass")
+            box("Vent plate", (x, side*5.79, 1.31), (2.4, .16, .8), "bronze")
+            for u in (-.72, 0, .72):
+                box("Casemate slit", (x+u, side*5.9, 1.3), (.48, .12, .4), "grate")
+            box("Belt clamp", (x-1.83, y, -.32), (.42, .34, 2.4), "iron")
+            box("Bilge flange", (x, side*3.53, -2.88), (3.6, .26, .48), "rim copper")
+        for x in (6, 9, 30, 36, 42):
+            y = side*(beam_at(x)+.54)
+            box("Shoulder armor", (x+1, y, .25), (1.95, .27, 2.4), "bronze")
+            box("Shoulder insert", (x+1, y*1.04, .2), (1.28, .28, 1.42), "iron")
+        for x in (3, 6, 9):
+            y = side*(beam_at(x)+.52)
+            for z in (-1.32, 1.87):
+                box("Forecastle seam", (x+2, y, z), (2.93, .2, .26), "brass")
+        for x in range(13, 29):
+            box("Bulwark pin", (x, side*5.27, 2.81), (.1, .14, .66), "iron")
+        box("Bulwark rail", (20.5, side*5.27, 3.14), (15.2, .18, .15), "brass")
+        for x in (22, 26):
+            box("Side platform", (x, side*4, 2.74), (3.8, 2.61, .51), "gunmetal")
+            for u in (-.8, .8):
+                for v in (-.55, .55):
+                    box("Launch hatch", (x+u, side*4+v, 3.1), (1.29, .86, .22), "bronze")
+
+    # Two forward mounts fire over the bow. The after mount trains over the fan.
+    for x, z, aft in ((10, 2.5, False), (18, 3.8, False), (46, 2.95, True)):
+        if z > 2.5:
+            base = 1.5 if aft else 2.5
+            box("Barbette", (x, 0, (base+z)/2), (5, 4, z-base), "gunmetal")
+        mount = group("Battleship turret", root, (x, 0, z))
+        mount.rotation_euler.z = math.pi if aft else 0
+        box("Gun turntable", (0, 0, .2), (4, 3.9, .4), "bronze", mount)
+        box("Gunhouse", (0, 0, .87), (4.5, 3.55, 1.1), "iron", mount)
+        box("Gun roof", (.18, 0, 1.55), (3.78, 3.18, .36), "bearing steel", mount)
+        for y in (-.87, .87):
+            ship.axle("Battleship barrel", -4.9, y, .92, .23, 5.6, "iron", mount)
+            ship.axle("Mantlet", -2.76, y, .92, .44, 1.35, "bronze", mount)
+            ship.axle("Muzzle band", -7.35, y, .92, .31, .45, "brass", mount)
+            ship.axle("Bore shadow", -7.71, y, .92, .16, .03, "grate", mount)
+
+        for side in (-1, 1):
+            box("Turret cheek", (0, side*1.81, .9), (3.5, .21, .6), "bronze", mount)
+
+    for i, (length, width) in enumerate(((9, 6), (7, 5), (5, 4), (3, 3))):
+        x, z = 27+i*.35, 3+i
+        box("Conning deck", (x, 0, z), (length, width, 1), "iron")
+        box("Bridge eave", (x, 0, z+.49), (length+.82, width+.82, .19), "bronze")
+        for side in (-1, 1):
+            for k in range(1, length):
+                box("Bridge slit", (x-length/2+k, side*(width/2+.04), z+.14),
+                    (.58, .09, .29), "ember" if (k+i)%4 == 0 else "grate")
+        for k in range(1, width):
+            box("Pilot slit", (x-length/2-.04, k-width/2, z+.12), (.09, .52, .26), "sight amber")
+    box("Watch mast", (28, 0, 7.66), (.32, .32, 2.82), "iron")
+    box("Crow nest", (28, 0, 7.61), (1.33, 1.33, .89), "plank")
+    for z, length in ((7.35, 4.5), (8.46, 2)):
+        box("Signal yard", (28, 0, z), (.19, length, .19), "iron")
+    box("Aft signal mast", (36, 0, 5.43), (.13, .13, 5.92), "iron")
+    ship.spar("Signal cable", (28, 0, 8.48), (36, 0, 8.3), .063, "iron")
+    for side in (-1, 1):
+        ship.spar("Bridge stay", (28, 0, 7.32), (24, side*3.6, 2.56), .11, "iron")
+        ship.spar("Aerial stay", (36, 0, 8.3), (32, side*3.5, 2.54), .094, "iron")
+        box("Bridge wing", (26, side*3.4, 3.65), (4, 1.6, .38), "brass")
+        box("Wing post", (26, side*3.6, 4.14), (.23, .23, 1.1), "iron")
+        for x in (34, 38):
+            box("Battle funnel", (x, side*1.55, 4), (1.6, 1.34, 3), "iron")
+            box("Funnel band", (x, side*1.55, 5.14), (1.85, 1.55, .44), "brass")
+            box("Funnel cap", (x, side*1.55, 5.59), (2, 1.7, .31), "gunmetal")
+    for side in (-1, 1):
+        y = side*3.55
+        ship.spar("Drive strut", (44, side*1.7, -.85), (51, y, .66), 1.05, "iron")
+        box("Drive yoke", (53, side*2.2, .75), (3, 3.7, 1.68), "gunmetal")
+        ship.axle("Battleship engine", 55, y, .82, 1.24, 9, "pod copper")
+        for x in (51, 55, 59):
+            ship.axle("Cowl band", x, y, .82, 1.38, .85, "brass")
+        ship.axle("Battleship shaft", 61, y, .82, .46, 4.6, "iron")
+        fan = group("Battleship rotor", root, (61.7, y, .82))
+        fan.rotation_euler.x = side*.07
+        box("Fan spar", (0, 0, 0), (.7, .87, 6.2), "gunmetal", fan)
+        for end in (-1, 1):
+            box("Fan paddle", (0, 0, end*1.92), (1, 1.55, 2.11), "iron", fan)
+            box("Fan tip", (0, 0, end*2.96), (1.12, 1.28, .35), "brass", fan)
+        for x in (32, 38):
+            y = side*(beam_at(x)+.45)
+            box("Stern duct", (x, y, .65), (4.4, .68, .9), "rim copper")
+            for u in (-1.7, 0, 1.7):
+                box("Duct bracket", (x+u, y, .65), (.33, .93, 1.3), "iron")
+    art.add_point_light("Forecastle bounce", Vector((90, -10, 19)), 2800, (1, .47, .2), 2)
+    art.add_point_light("Battleship rim", Vector((110, -12, 17)), 8500, (1, .52, .24), 3)
+    return root
+
+
 def sky_fleet(mats):
-    """Open-frame target and linked, low-profile pickets against the sun."""
-    target = Ship("Struck escort", mats)
-    target.root.rotation_euler.z = -1.15
-    scale = .49
-    target.root.scale = (scale,)*3
-    # The end of the beam is on the port plate, eight units ahead of midships.
-    impact = Vector((-8, -3, -1))
-    target.root.location = SKY_STRIKE - target.root.rotation_euler.to_matrix() @ (impact * scale)
-    plate = target.box
-    plate("Strike plate", (-7, 0, .4), (6, 6, 7.8), "iron")
-    for z, length, width in ((-1, 11, 7), (-2, 11, 7), (-3, 13, 6), (-4, 11, 5),
-                             (-5, 8, 4), (-6, 4, 3)):
-        plate("Escort keel", (0 if z >= -2 else -1.5, 0, z), (length, width, 1), "gunmetal")
-    plate("Fore keel shoe", (-7.5, 0, -3.9), (4, 4.3, 1.1), "gunmetal")
-    plate("Ventral fin", (-5, -2, -6.6), (.8, .65, 5.4), "iron")
-    for level, length in enumerate((2.4, 1.7, .8)):
-        plate("Escort prow", (-10-length/2, 0, level+1), (length, 4, 1), "iron")
-    plate("Forecastle", (-7.2, 0, 4.7), (5.2, 5, .9), "bronze")
-    plate("Bridge floor", (-1, 0, 4), (12, 6, .6), "bronze")
-    for side in (-1, 1):
-        y = side*3
-        plate("Escort sill", (-1, y, -.15), (15, 1, .6), "bronze")
-        for x in (-4, -.5, 3, 5):
-            plate("Gallery post", (x, y, 1.9), (.54, .6, 4.1), "iron")
-            plate("Post cap", (x, y, 3.4), (1.2, .85, .65), "brass")
-        target.spar("Keel brace", (2, y, -2), (5.5, y, -5.2), .52, "iron")
-        target.spar("Lookout brace", (3, y, 4), (1, y, 8), .29, "iron")
-        plate("Engine intake", (4.4, y, 1), (2.1, 1.3, 3.1), "iron")
-        plate("Stack", (4.7, y, 5.8), (1, 1, 3.2), "iron")
-        plate("Stack lip", (4.7, y, 7.3), (1.55, 1.55, .45), "bronze")
-        for k in range(5):
-            x = -6 + k*2.3
-            plate("Escort coaming", (x, y*1.17, -1.35), (1.65, .42, 1.65), "bronze")
-            plate("Port recess", (x, y*1.25, -1.3), (.85, .19, .95), "iron")
-        target.spar("Gallery diagonal", (-4, y, .1), (-.5, y, 3.8), .38, "bronze")
-        target.spar("Stern diagonal", (3, y, .1), (5, y, 3.8), .37, "bronze")
-        plate("Gallery rail", (0, y, 1.3), (8, .22, .22), "brass")
-        plate("Running light", (-4.2, y*1.08, 2.8), (.38, .38, .38), "ember")
-    for level, width in enumerate((7, 5, 4)):
-        z = 5.1 + level*1.6
-        plate("Wheelhouse", (.8, 0, z), (width, width*.8, 1.6), "gunmetal")
-        plate("Bridge eave", (.8, 0, z+.75), (width+.9, width*.8+.8, .25), "bronze")
-    for x in (-1, .5, 2):
-        plate("Escort window", (x, -2.03, 6.7), (.87, .25, .62), "ember")
-    for side in (-1, 1):
-        target.spar("Watch stay", (1, 0, 12), (4.4, side*2.7, 4.3), .18, "iron")
-        plate("Wing", (2, side*3.1, 5.75), (5, 2, .47), "brass")
-    plate("Watch mast", (1, 0, 11.5), (.42, .42, 6), "iron")
-    plate("Crows nest", (1, 0, 11.3), (2.1, 2, 1.55), "plank")
-    plate("Signal aerial", (4, 0, 9), (.18, .18, 9), "iron")
-    for z, span in ((10.7, 7), (12.1, 5), (13.5, 2.6)):
-        plate("Watch yard", (1, 0, z), (span, .33, .33), "iron")
-    target.spar("Signal cable", (4, 0, 13), (1, 0, 10.7), .12, "iron")
-    for z in (0, 2.7):
-        plate("Tail boom", (8, 0, z), (8, 1.3, .69), "iron")
-    target.spar("Tail strut", (4, 0, -3), (11, 0, 0), .75, "gunmetal")
-    target.axle("Escort engine", 11, 0, 1.3, 1.72, 3, "bronze")
-    target.axle("Escort shaft", 13.3, 0, 1.3, .55, 3.1, "iron")
-    fan = group("Escort rotor", target.root, (13.8, 0, 1.3))
-    fan.rotation_euler.x = .09
-    for angle in (0, math.pi/2):
-        plate("Escort fan", (0, 0, 0), (.95, 1.1, 9), "iron", fan, Euler((angle, 0, 0)))
-
-    for dz in (-2.8, 2.8):
-        plate("Fan paddle", (0, 0, dz), (1.85, 1.6, 2.5), "iron", fan)
-        plate("Fan paddle", (0, dz, 0), (1.85, 2.5, 1.6), "iron", fan)
-    target.spar("Drive return", (9, 0, 2.8), (11.8, 0, 4.1), .57, "bronze")
-    target.spar("Drive return", (11.8, 0, 4.1), (11.8, 0, 2.7), .57, "bronze")
-
-    for side in (-1, 1):
-        y = side*3.4
-        plate("Rail cap", (0, y, 4.9), (9, .23, .21), "brass")
-        for x in range(-4, 5):
-            plate("Rail pin", (x, y, 4.45), (.17, .21, 1.05), "iron")
-        target.spar("Mast stay", (1, 0, 11), (-4, y, 4.5), .16, "bronze")
-        target.spar("Tail brace", (6, side*.51, 0), (8, side*.51, 2.7), .33, "bronze")
-        plate("Watch wing", (4.8, y, 6.65), (2.4, 1.4, .29), "bronze")
-    target.spar("Gallery brace", (-.5, -3, .1), (3, -3, 3.8), .32, "bronze")
-    plate("Gallery winch", (1.2, -2.6, .7), (1.4, 1.1, 1.3), "bronze")
-    plate("Aerial lattice", (3.25, 0, 9), (.22, .22, 6.6), "iron")
-    for z in (9, 10.4, 11.8):
-        plate("Aerial lattice", (3.6, 0, z), (1.4, .3, .22), "bronze")
-    art.add_point_light("Escort rim", Vector((94, -13, 20)), 1600, (1, .52, .24), 1.2)
-
+    """The capital ship takes the hit. The destroyer and pickets share a lighter hull."""
+    flagship = battleship(mats)
     lead = Ship("Sunward destroyer", mats)
     lead.root.location = (171.08, -9.77, 12.78)
     lead.root.rotation_euler.z = -1.18
@@ -1627,7 +1687,7 @@ def sky_fleet(mats):
     lead.axle("Destroyer shaft", 13.8, 0, 0, .42, 1.6, "iron")
     for angle in (.15, 1.72):
         hull("Destroyer fan", (14.3, 0, 0), (1.8, 1.1, 6), "iron", rotation=Euler((angle, 0, 0)))
-    roots = [target.root.name, lead.root.name]
+    roots = [flagship.name, lead.root.name]
     for location, yaw, size, pitch in (
             ((131.94, 16.16, 27.57), -1.29, .27, .19),
             ((135.77, 5.75, 4.86), -1.19, .22, 0),
@@ -1694,6 +1754,12 @@ def sky_fire(gun, mats):
     for _ in range(58):
         delta = Vector((spray.uniform(-1.9, -.2), spray.uniform(-2, 2), spray.uniform(-3.1, 3.1)))
         art.add_box("Ion fragment", target+delta, Vector((spray.uniform(.06, .24),)*3), pulse)
+    # A broken incandescent edge on the struck bow, with cool ion spray in front.
+    for _ in range(30):
+        angle = spray.uniform(-1.45, 1.45)
+        offset = Vector((-.39, -1.84*math.cos(angle), 2.52*math.sin(angle)))
+        chip = target + offset + Vector([spray.uniform(-.42, .42) for _ in range(3)])
+        art.add_box("Armor spall", chip, Vector((spray.uniform(.06, .21),)*3), mats["wick"])
     for x, count, scale in ((muzzle, 47, 1), (target, 17, .61)):
         for _ in range(count):
             end = x + scale * Vector((randomizer.gauss(0, 3), randomizer.gauss(0, 2.6), randomizer.gauss(0, 2.7)))
@@ -1702,8 +1768,6 @@ def sky_fire(gun, mats):
             art.add_beam_cylinder("Arc spark", x, end, .043, mats["plasma"], vertices=5, taper_end=.005)
     art.add_point_light("Strike corona", target-Vector((1, .3, 0)), 7500, (.12, .86, 1), 2)
     art.add_point_light("Plasma bounce", muzzle, 12900, (.12, .78, 1), 2)
-    rng = random.Random(61)
-    flecks = random.Random(982)
     # Stagger the salvo. Only missiles that reach the dome produce a ripple.
     ripple = art.solid_material("Ripple blue", (.004, .12, .28, 1),
                                 emission=(.002, .64, 1), emission_strength=1.16)
@@ -1721,14 +1785,14 @@ def sky_fire(gun, mats):
     # Last sample, launch offset, shield normal, then cubic handles relative
     # to launch and contact. The lower trails bend independently at both ends.
     flights = (
-        (97, (1.0, 6.02, 2.45), (-0.1324, -0.3897, 0.9114), (-45.3724, 10.7763, 10.9474), (18.4432, 14.1942, 12.7503)),
-        (96, (2.2, 4.3, 3.18), (0.0828, -0.395, 0.9149), (-42.0483, 15.5521, 8.443), (18.1644, 17.8772, 10.765)),
-        (106, (3.4, 2.58, 3.91), (0.3227, -0.3212, 0.8903), (-39.2161, 12.334, 8.6466), (16.6695, 12.266, 12.3801)),
-        (93, (1.0, 0.86, 2.45), (0.0251, -0.4876, 0.8727), (-45.6895, 8.3368, 6.108), (14.5228, 10.653, 8.4085)),
-        (89, (2.2, -0.86, 3.18), (0.3613, -0.481, 0.7988), (-19.1386, 24.2845, 6.3417), (35.4165, 24.7092, 11.4478)),
-        (82, (3.4, -2.58, 3.91), (0.4552, -0.5928, 0.6644), (-32.134, 17.6746, 9.0938), (22.678, 16.8201, 19.8431)),
-        (81, (1.0, -4.3, 2.45), (0.4245, -0.6025, 0.6759), (-7.5161, 29.235, 5.6304), (45.0126, 29.6588, 12.9874)),
-        (69, (2.2, -6.02, 3.18), (0.5129, -0.7272, 0.4562), (-19.3489, 21.3186, 6.297), (33.3278, 20.6975, 19.8466)),
+        (97, (1.0, 6.02, 2.45), (-0.161111, -0.373648, 0.913471), (-42.005865, -1.263834, 10.17441), (17.840343, 8.734042, 12.177286)),
+        (96, (2.2, 4.3, 3.18), (0.007558, -0.381776, 0.924224), (-46.825991, 18.693838, 8.515723), (7.778514, -3.309413, 8.786717)),
+        (106, (3.4, 2.58, 3.91), (0.322698, -0.321989, 0.89005), (-29.976341, -1.010618, -11.920158), (17.950871, -5.544494, 25.290902)),
+        (93, (1.0, 0.86, 2.45), (-0.097839, -0.549112, 0.830002), (-42.775545, 10.449793, 0.847818), (9.992776, 4.051007, 13.258746)),
+        (89, (2.2, -0.86, 3.18), (0.342845, -0.518235, 0.783511), (-22.626777, 21.259131, 2.138111), (-5.302976, -1.320291, 13.754643)),
+        (82, (3.4, -2.58, 3.91), (0.461504, -0.674359, 0.576415), (-18.713039, 11.806582, -2.637048), (-27.14544, -3.541965, 28.177688)),
+        (81, (1.0, -4.3, 2.45), (0.431785, -0.614197, 0.660548), (-16.242131, 25.307839, 2.637005), (28.513152, 20.735989, 14.934921)),
+        (69, (2.2, -6.02, 3.18), (0.518381, -0.725924, 0.452012), (-26.805267, 12.097208, -0.886685), (29.178365, 22.207107, 23.592624)),
         (106, (9.5043, -1.4284, -4.5687), (0.2611, -0.7994, 0.5411), (-32.9207, -15.6815, -6.5089), (22.8561, 1.9173, 1.7544)),
         (96, (1.1833, 3.7379, -5.0407), (0.44331, -0.65297, 0.61421), (-77.4902, -19.558, -.0803), (27.2666, -8.1759, 2.8782)),
         (95, (6.5817, -2.7759, -4.185), (0.4435, -0.7277, 0.5232), (-27.0845, -6.9778, -5.7725), (74.4912, -6.7979, 0.7384)),
@@ -1739,11 +1803,13 @@ def sky_fire(gun, mats):
         (106, (6.3, -10.4, -1.77), (-0.2113, -0.9026, 0.375), (-96.4243, -34.2467, -5.1494), (-6.7326, -19.8929, -0.0162)),
         (102, (5.12, -8.39, -2.95), (-0.0426, -0.9516, 0.3044), (-69.3609, -33.5801, -5.4248), (-1.2436, -13.6456, 1.9703)),
     )
-    # First visible ash sample per path, after the wake has dispersed near launch.
-    onset = (6, 8, 11, 6, 15, 19, 14, 24, 2, 6, 12, 1, 1, 5, 2, 14, 6)
-    if len(onset) != len(flights):
-        raise ValueError("Each trail needs a dispersion time")
-    for i, (last, launch, radial, outbound, inbound) in enumerate(flights):
+    # Keep each wake independent. The first tuple marks visible ash after
+    # dispersion near launch. The second counts hot samples behind each motor.
+    onset = (9, 9, 40, 25, 25, 31, 39, 43, 2, 6, 12, 1, 1, 5, 2, 14, 6)
+    burns = (12, 15, 7, 6, 19, 7, 19, 17, 10, 8, 7, 12, 5, 6, 7, 6, 5)
+    for i, (flight, first_ash, burn) in enumerate(zip(flights, onset, burns, strict=True)):
+        last, launch, radial, outbound, inbound = flight
+        path = group(f"Wake {i+1:02}")
         direction = Vector(radial).normalized()
         contact = center + direction * radius
         start = target + Vector(launch)
@@ -1762,54 +1828,85 @@ def sky_fire(gun, mats):
         previous = start
         dust = random.Random(300 + i)
         # Vary the luminous fraction and density independently of the path.
-        burn = dust.randint(8, 15) if i < 8 else (10, 8, 7, 12, 5, 6, 7, 6, 5)[i-8]
         tint = "pink" if i in (0, 4, 6, 7, 9, 11, 12, 15) else "flare"
         # The lowest strike approaches the camera. Keep its ash clear of the round above.
-        wake_scale = 1.13 if i == 15 else (1.47 if i < 8 else 1.53)
+        wake_scale = 1.13 if i == 15 else (1.44 if i < 8 else 1.53)
+        rng = random.Random(61 + i)
+        flecks = random.Random(982 + i)
         for j in range(last + 1):
             t = j / 106
             pos, _ = sample(t)
             if (pos - center).length < radius - .001:
                 raise ValueError(f"Salvo {i} enters the field before contact")
             # Leave clear air where the thinnest launch smoke has dispersed.
-            if j < onset[i]:
+            if j < first_ash:
                 previous = pos
                 continue
-            age = j - onset[i]
-            density = min(1, .16 + age*.07)
+            age = j - first_ash
+            exhaust = tint
+            if i < 8 and last-j > burn*.54:
+                exhaust = "rose" if tint == "pink" else "apricot"
+            density = min(1, .36 + age*.085) if i < 8 else min(1, .16 + age*.07)
             segment = pos - previous
             # Fill fast foreground runs with small, irregular voxel fragments.
-            if age > 2 and j < last - 1:
+            if age > 2 and j < last - (0 if i < 8 else 1):
                 hot = j >= last - burn
-                pieces = math.ceil(segment.length / (.15 if hot else .33))
+                pitch = .09 if i < 8 else .15
+                pieces = math.ceil(segment.length / (pitch if hot else .33))
                 for k in range(1, pieces):
                     step = (k + dust.uniform(-.32, .32)) / pieces
                     offset = Vector([dust.uniform(-.11, .11) for _ in range(3)])
                     size = dust.uniform(.046, .136) if hot else dust.uniform(.15, .33)*density
+                    if hot and i < 8:
+                        size *= 1.55
                     fleck = previous + segment*step + offset
                     if hot and (fleck - nose).length < 1.65:
                         continue
                     art.add_box("Trail fleck", fleck,
-                                Vector((size,)*3), mats[tint if hot else "wake"])
+                                Vector((size,)*3), mats[exhaust if hot else "wake"])
             previous = pos
             if j == last:
                 salvo_round(pos, tail.normalized(), mats, last < 106, ember)
             elif j < last - burn:
                 spread = rng.uniform(.13, .55) * (.64 + .74*math.sin(t*math.pi))
                 jitter = Vector([dust.uniform(-.21, .21) for _ in range(3)])
+                if i < 8:
+                    # The painted return catches light almost to the launcher.
+                    spread = .13 + spread*.81
                 spread *= density
-                wake_cluster(pos + jitter, spread * wake_scale, (i+j) % 6, mats)
-                if 0 < age <= 6 and i in (0, 2, 5, 7, 8, 11, 12, 14):
+                cluster = wake_cluster(pos + jitter, spread * wake_scale, (i+j) % 6, mats)
+                cluster.parent = path
+                if i < 8:
+                    # Vary the lit side per instance and keep the six shared meshes.
+                    fade = last - burn - j
+                    for slot in cluster.material_slots:
+                        sunny = slot.material == mats["ash"]
+                        finish = "silver" if sunny else "cinder"
+                        if age < 16 or i in (2, 5):
+                            finish = "silver" if sunny or j % 3 else "wake"
+                        if fade <= 5 and i not in (3, 5) and (sunny or j % 2):
+                            finish = "rose" if tint == "pink" else "apricot"
+                        slot.link = "OBJECT"
+                        slot.material = mats[finish]
+                if i < 8 and age < 6:
+                    for _ in range(4):
+                        offset = Vector([dust.uniform(-.27, .27) for _ in range(3)])
+                        width = dust.uniform(.13, .34)*(1-age*.12)
+                        art.add_box("Launch ember", pos+offset-segment*dust.random(), Vector((width,)*3),
+                                    mats["core" if age < 2 else "flare"])
+                elif 0 < age <= 6 and i in (8, 11, 12, 14):
                     # A short taper joins the first scattered embers at long range.
                     art.add_beam_cylinder("Distant exhaust", pos-segment, pos, .126-.014*age,
                                           mats[tint], vertices=5, taper_end=.112-.014*age)
                 # Cooling flecks persist in the first puffs behind the bright motor.
-                if last - burn - j < 5:
+                if i >= 8 and last - burn - j < 5:
                     art.add_box("Cooling fleck", pos - jitter, Vector((spread*.53,)*3), mats[tint])
                 offset = Vector((rng.uniform(-.28, .28), 0, rng.uniform(-.23, .23)))
                 art.add_box("Cinder", pos + offset, Vector((spread * .65,) * 3), mats["wake"])
             else:
                 spread = rng.uniform(.115, .236)
+                if i < 8:
+                    spread *= 1.26
                 if (pos - nose).length < 1.74:
                     continue
                 if j < last-2:
@@ -1817,7 +1914,7 @@ def sky_fire(gun, mats):
                                 Vector((.11,)*3), mats["wick"])
                 jitter = Vector([flecks.uniform(-.115, .115) for _ in range(3)])
                 art.add_box("Rocket exhaust", pos+jitter, Vector((spread*1.52, spread*1.22, spread*1.22)),
-                            mats[tint])
+                            mats[exhaust])
                 if j >= last-2:
                     art.add_box("Motor core", pos, Vector((spread*1.29,)*3), mats["core"])
                 for _ in range(2):
@@ -2250,6 +2347,41 @@ def apply_block_finish(root):
                 nodes.remove(node)
 
 
+def sky_clouds(mats):
+    """Stepped sunset shelves. Centers come from sightlines at several altitudes."""
+    mats["cloud edge"] = art.solid_material("Peach rim", (.55, .37, .29, 1), roughness=.98,
+                                            emission=(.62, .4, .28), emission_strength=.72)
+    # All spans on a level share a grid, including the elbows. X and Y bounds
+    # are inclusive. The far banks sit behind the uppermost crossing.
+    for height, banks in (
+        (24.5, (
+            (-19, -9, -6, 0), (-13, 4, -4, -1), (-6, 2, 0, 5), (0, 8, 2, 4),
+            (4, 12, -2, 1), (8, 13, -7, 0), (2, 10, -10, -8), (5, 12, -14, -11),
+            (-2, 5, -18, -16), (1, 6, -16, -14), (11, 18, 3, 5), (16, 21, 5, 8),
+            (-22, -15, 7, 12), (-14, -9, 9, 12), (-10, -6, 12, 15),
+            (-4, 10, 36, 41), (7, 18, 33, 38), (15, 24, 36, 40), (18, 28, 41, 45),
+            (1, 8, 49, 54), (4, 13, 54, 60), (11, 19, 52, 55),
+            (25, 39, 86, 92), (28, 34, 93, 97), (60, 84, 200, 207),
+            (38, 45, 61, 66), (43, 51, 65, 69), (52, 65, 58, 66), (61, 75, 61, 64),
+            (0, 7, -33, -30), (6, 13, -31, -28), (6, 8, -27, -26),
+            (24, 32, -39, -31), (29, 36, -34, -25), (34, 37, -30, -24),
+            (68, 76, -34, -23), (74, 79, -25, -18), (73, 81, -16, -14),
+            (112, 120, -29, -18), (115, 124, -22, -16), (144, 154, -31, -19),
+        )),
+        (32, (
+            (90, 108, 18, 25), (104, 113, 9, 19), (107, 120, 10, 16),
+            (117, 128, 14, 16), (117, 122, 7, 13), (135, 151, 25, 37),
+            (98, 121, 94, 103), (114, 132, 90, 96), (254, 285, 157, 182),
+        )),
+    ):
+        grid = art.VoxelGrid()
+        for x0, x1, y0, y1 in banks:
+            grid.fill(x0, x1, y0, y1, 0, 0, "cloud_low")
+        obj = grid.build_object("Cloud shelf", mats, side_materials={"cloud_low": "cloud edge"})
+        obj.location.z = height
+        obj.scale.z = .64 if height == 24.5 else 1.28
+
+
 def render_ship(shot, args, output_dir):
     sky = shot == "skybattle"
     sun = (1, .102, -.041) if sky else (1, .53, .039)
@@ -2293,8 +2425,22 @@ def render_ship(shot, args, output_dir):
         gradient.outputs["Result"].links[0].to_node.inputs["Factor"].default_value = .46
         sunset = next(n for n in world.nodes if n.type == "MIX" and n.blend_type == "ADD")
         sunset.inputs["B"].default_value = (10.2, 5.9, .001, 1)
-        mats["cloud_low"] = art.solid_material("Cloud shelf", (.51, .38, .26, 1), roughness=.95,
-                                               emission=(.26, .17, .136), emission_strength=.55)
+        mats["cloud_low"] = art.solid_material("Cloud shelf", (.32, .19, .14, 1), roughness=.95,
+                                               emission=(.23, .115, .095), emission_strength=.43)
+        # Cool the high sky above the amber horizon, including the gaps in the banks.
+        altitude = world.nodes.new("ShaderNodeMapRange")
+        altitude.inputs["From Min"].default_value = .015
+        altitude.inputs["From Max"].default_value = .165
+        altitude.inputs["To Max"].default_value = .96
+        coords = next(node for node in world.nodes if node.bl_idname == "ShaderNodeSeparateXYZ")
+        world.links.new(coords.outputs["Z"], altitude.inputs["Value"])
+        upper = world.nodes.new("ShaderNodeMix")
+        upper.data_type = "RGBA"
+        upper.inputs["B"].default_value = (.083, .095, .16, 1)
+        background = next(node for node in world.nodes if node.bl_idname == "ShaderNodeBackground")
+        world.links.new(sunset.outputs["Result"], upper.inputs["A"])
+        world.links.new(altitude.outputs["Result"], upper.inputs["Factor"])
+        world.links.new(upper.outputs["Result"], background.inputs["Color"])
         cloud = next(node for node in world.nodes if node.type == "TEX_NOISE")
         ramp = cloud.outputs["Fac"].links[0].to_node.color_ramp
         for stop, color in zip(ramp.elements, ((.026, .04, .103), (.066, .06, .113),
@@ -2390,6 +2536,13 @@ def render_ship(shot, args, output_dir):
                                            emission=(1, .34, .016), emission_strength=9)
         mats["wake"] = art.solid_material("Ash", (.368, .33, .31, .51), roughness=.97,
                                           emission=(.29, .233, .223), emission_strength=.32)
+        mats["silver"] = art.solid_material("Silver ash", (.63, .57, .55, .49), roughness=.99,
+                                             emission=(.36, .29, .32), emission_strength=.47)
+        mats["cinder"] = art.solid_material("Shadow ash", (.30, .26, .28, .49), roughness=.99)
+        mats["rose"] = art.solid_material("Cooling rose", (.4, .12, .24, .53), roughness=.9,
+                                           emission=(1, .06, .44), emission_strength=.43)
+        mats["apricot"] = art.solid_material("Cooling orange", (.84, .37, .12, .68), roughness=.9,
+                                              emission=(1, .3, .035), emission_strength=.88)
         mats["ash"] = art.solid_material("Sunlit ash", (.72, .64, .58, .42), roughness=.97)
         # The coolant block has copper corners. A continuous inset needs its own tile.
         guide = []
@@ -2573,7 +2726,7 @@ def render_ship(shot, args, output_dir):
         art.add_point_light("Pool glint", Vector((103, 93, -69)), 6150, (1, .57, .26), 2.5)
         art.add_point_light("Oak edge", Vector((58, 67, -57)), 2400, (1, .94, .38), 2)
         art.add_point_light("Gravel glint", Vector((55, 101, -68)), 2750, (1, .68, .38), 4)
-        art.add_point_light("Horizon gold", Vector((128, -24, 13)), 56000, (1, .55, .065), 23)
+        art.add_point_light("Horizon gold", Vector((134, -28, 10)), 39000, (1, .55, .065), 23)
         art.add_point_light("Island break", Vector((70, -4, -11)), 10300, (1, .58, .43), 8)
         art.add_point_light("Sun patch", Vector((55, 10, -37)), 67000, (1, .53, .19), 12)
         art.add_point_light("Canopy light", Vector((82, 3, -10)), 9700, (1, .58, .35), 4)
@@ -2583,26 +2736,15 @@ def render_ship(shot, args, output_dir):
         art.add_point_light("River break", Vector((80, 58, -19)), 35000, (1, .72, .32), 18)
     art.add_box("Air", Vector((207, 202, -50)), Vector((660, 520, 300)), mist,
                 Euler((0, 0, -.8)))
-    rng = random.Random(71)
-    if not sky:
-        mats["cloud_low"] = art.solid_material("Shaded cloud", (.32, .33, .39, 1), roughness=.99)
-    for i in range(10 if sky else 7):
-        loc = Vector((rng.uniform(10, 100), rng.uniform(18, 87), rng.uniform(25, 37) if sky else rng.uniform(-11, -6)))
-        art.add_stepped_minecraft_cloud("Cloud", loc, [(-3, 1, 0, 1), (0, 4, 1, 2)],
-                                       rng.uniform(1.5, 3.1 if sky else 1.68), mats["cloud_low"])
     if sky:
-        for x, y in ((-18, 5), (4, 6), (6, 23), (40, 8), (56, 15), (78, -27), (67, -34), (60, -24), (11, 2)):
-            art.add_stepped_minecraft_cloud("High cloud", Vector((x, y, 26 if x > 60 else 25.6)),
-                                           [(-7, 0, 1, 3), (1, 8, 2, 4), (3, 6, 5, 8), (-4, -1, -3, 0)], 1.42, mats["cloud_low"])
-        # Flatten the overhead banks while retaining their square plan.
-        for obj in bpy.context.scene.objects:
-            if obj.name.split(".")[0] in ("Cloud", "High cloud"):
-                obj.scale.z *= .63
-        for x, y, size in ((-25, 15, 1.61), (16, 35, 1.29), (93, -26, 1.3),
-                           (32, 79, 2.1), (-9, 34, 1.3), (11, 53, 1.7), (53, 36, 1.55), (26, 11, 1.24)):
-            art.add_stepped_minecraft_cloud("Cloud shelf", Vector((x, y, 24.25)),
-                                           [(-5, -1, 0, 1), (-1, 3, 1, 2)], size, mats["cloud_low"])
+        sky_clouds(mats)
     else:
+        rng = random.Random(71)
+        mats["cloud_low"] = art.solid_material("Shaded cloud", (.32, .33, .39, 1), roughness=.99)
+        for _ in range(7):
+            loc = Vector((rng.uniform(10, 100), rng.uniform(18, 87), rng.uniform(-11, -6)))
+            art.add_stepped_minecraft_cloud("Cloud", loc, [(-3, 1, 0, 1), (0, 4, 1, 2)],
+                                           rng.uniform(1.5, 1.68), mats["cloud_low"])
         for x, y, z in ((-12, 81, -5), (-17, 68, -7), (9, 92, -6), (36, 60, -10),
                         (-5, 123, -8), (0, 56, -4), (68, 1, -13), (93, 34, -7)):
             art.add_stepped_minecraft_cloud("Cirrus", Vector((x, y, z)),
