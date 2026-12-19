@@ -91,7 +91,7 @@ The silhouette has three long lines. The timber deck rises gently toward a fine 
 | S31 | 509,542 | Outrigger | Block | Dark square beams run out from the hull behind the propeller. | Carry nacelle mass and thrust into the hull. Keep them behind the blade sweep. |
 | S32 | 518,589 | Bearing stack | Moving | Several concentric, stepped iron rings narrow toward the aft propeller. | Support the shaft. Rotate the hub inside fixed bearing covers. |
 | S33 | 552,577 | Copper casing | Module | Red-brown layered end housings with raised square plugs. | Removable service covers. Use actual overlapping edges and a few bright screw heads. |
-| S34 | 587,563 | Brass saddle | Module | Broad gold band steps over the middle of the engine. | Clamp the casing. Give its crown a second narrower step. |
+| S34 | 587,563 | Gold-faced saddle | Module | Broad gold band steps over the middle of the engine. | Clamp the casing. Give its crown a second narrower step. |
 | S35 | 593,582 | Square access plug | Fine | Black square recess within nested gold frames. | Maintenance socket. Carry its silhouette from medium distance and paint the tiny center pin. |
 | S36 | 465,620 | Aft propeller | Moving | Four broad grey paddles with stair-stepped tips and a copper hub. | Axial propulsion. Pitch the blades and test their entire swept disc against the gear train. |
 | S37 | 644,547 | Forward propeller | Moving | A second set of grey paddles extends past the front bearing. | A second rotor on the same nacelle. Rotation direction and shaft linkage are unresolved. |

@@ -81,7 +81,7 @@ def check_siege_scale(parts):
 
 def check_profiles(parts, sky):
     """Test the local surfaces, allowing each parent assembly to rotate in the shot."""
-    required = {"End bell", "Turbine", "Rotor boss"} if sky else {
+    required = {"End bell", "Turbine", "Saddle", "Rotor boss"} if sky else {
         "Muzzle frame", "Load", "Honey hydraulic recoil cylinder"
     }
     if sky:
@@ -112,6 +112,10 @@ def check_profiles(parts, sky):
         seen.add(label)
         if obj.type != "MESH" or not obj.data.polygons:
             raise ValueError(f"Missing profile mesh on {obj.name}")
+        if label == "Saddle":
+            sides = Counter(tuple(round(v) for v in face.normal) for face in obj.data.polygons)
+            if any(sides[axis] != 5 for axis in ((0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))):
+                raise ValueError(f"Restore two risers per corner on {obj.name}")
         for face in obj.data.polygons:
             if max(abs(v) for v in face.normal) < .99999:
                 raise ValueError(f"Restore the square or stair-step profile of {obj.name}")
@@ -401,7 +405,8 @@ def surface_table(scene, parts, prefix):
     yield ('<table><thead><tr><th>Part</th><th>Target, confidence and evidence</th><th>Grid</th><th>Center face</th>'
            '<th>Assigned material</th><th>Materials across up to 81 rays</th><th>Rendered RGB by material</th></tr></thead><tbody>')
     # Thin features can be outnumbered by adjacent materials across the patch.
-    expected = {"S29": "Gear brass", "S44": "Breech gold",
+    expected = {"S29": "Gear brass", "S30": "Gear brass",
+                "S33": "Weathered drive copper", "S34": "Drive gold", "S44": "Breech gold",
                 "S46": "Cyan conductor", "S47": "Collar gold",
                 "S48": "Winding copper", "S49": "Cyan conductor",
                 "L13": "Amber sight glass", "L14": "Amber sight glass",

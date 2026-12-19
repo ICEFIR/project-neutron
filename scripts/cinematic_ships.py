@@ -48,6 +48,10 @@ def breech_outline():
 
 
 BREECH = breech_outline()
+SADDLE = ((1, .5), (.8, .5), (.8, .75), (.56, .75), (.56, 1),
+          (-.56, 1), (-.56, .75), (-.8, .75), (-.8, .5), (-1, .5),
+          (-1, -.5), (-.8, -.5), (-.8, -.75), (-.56, -.75), (-.56, -1),
+          (.56, -1), (.56, -.75), (.8, -.75), (.8, -.5), (1, -.5))
 
 
 class Ship:
@@ -515,71 +519,69 @@ def build_skyship(ship):
             ship.axle("Band", x, .5 + side * 2.1, -4.16, .84, .4, "brass")
         # Neighboring centers are the sum of pitch radii apart. Offset the idler
         # by half a tooth so it meets the gaps on both neighboring wheels.
-        for x, teeth, phase in ((-3.6, 20, 0), (0, 16, math.pi / 16), (2.6, 10, 0)):
-            ship.wheel(x, .5 + side * 4.8, 1, teeth * .1, teeth, phase)
-        # Keep the full swept disc outside the gearbox at every rotor angle.
+        for x, teeth, phase in ((-3, 20, 0), (.6, 16, math.pi / 16), (3.2, 10, 0)):
+            ship.wheel(x, .5 + side * 4.8, .1, teeth * .1, teeth, phase)
+        # Tie the large wheel to the pod, with the brace outside the gear faces.
         y = .5 + side * 9.35
-        ship.box("Outrigger", (0, .5 + side * 6.5, -1.39), (1.4, 5.6, .77), "iron")
-        ship.box("Drive coupling", (0, .5 + side * 6.5, 1), (.48, 3.45, .48), "iron")
-        ship.box("Outrigger cap", (0, .5+side*6.5, 1.04), (1.07, 2.12, .72), "andesite")
-        ship.box("Drive flange", (0, .5+side*7.56, 1), (.88, .22, .91), "andesite")
-        ship.box("Bevel gearbox", (0, .5+side*8.45, -.24), (1.57, 1.85, 3.29), "gunmetal")
-        for z in (.74, -.46):
-            ship.box("Gearbox band", (0, .5+side*8.45, z), (1.69, 1.96, .19), "bronze")
-        ship.spar("Strut", (1.85, .5 + side * 4.5, -.6), (.4, y, -1.66), .5, "brass")
+        # Carry the pod's weight under the 2.10-block gear tip radius.
+        ship.box("Outrigger foot", (-3, .5 + side*4.35, -2.43), (.85, 3.38, .52), "iron")
+        ship.box("Outrigger knee", (-3, .5 + side*5.72, -1.89), (.85, .61, 1.17), "iron")
+        ship.box("Outrigger", (-3, .5 + side*6.76, -.72), (1.22, 3.06, 1.69), "iron")
+        ship.box("Drive coupling", (-3, .5 + side*6.5, .1), (.48, 3.45, .48), "iron")
+        ship.box("Outrigger cap", (-3, .5+side*6.67, .25), (1.07, 2.76, .43), "gunmetal")
+        ship.box("Drive flange", (-3, .5+side*5.44, -.38), (1.43, .29, 1.91), "rim iron")
+        ship.box("Bevel gearbox", (-3, .5+side*7.84, -.69), (1.29, 1.29, 1.86), "gunmetal")
+        for z in (.08, -1.32):
+            ship.box("Gearbox band", (-3, .5+side*7.84, z), (1.38, 1.39, .13), "bronze")
+        ship.spar("Strut", (-3, .5 + side * 5.59, -.6), (.4, y, -1.66), .5, "brass")
         # The drive shaft enters the top of the gearbox. Its output sits below the belt.
         pod = Ship("Drive pod", ship.mats)
         pod.root.parent = ship.root
-        pod.root.location = (-1, 0, -1.66)
-        pod.root.rotation_euler.y = -.067
-        for x, radius, length, finish in ((0, 1.48, 5, "copper"), (0, 1.62, 1.6, "saddle"),
-                                          (-2.55, 1.18, 1, "iron"), (-4.78, .66, 3.58, "iron")):
-            pod.axle("Turbine", x, y, 0, radius, length, finish)
-        for i in range(12):
-            angle = i * math.tau / 12
-            pod.box("Turbine rib", (0, y + 1.47 * math.cos(angle), 1.47 * math.sin(angle)),
-                     (4.7, .14, .18), "brass", rotation=Euler((angle, 0, 0)))
-        pod.box("Engine plate", (0, y + side * 1.6, 0), (1.36, .14, 1.2), "brass")
-        pod.box("Service cap", (0, y + side * 1.73, 0), (1.04, .19, 1.04), "saddle")
-        for x in (-2, -1, 1, 2):
-            pod.axle("Rib", x, y, 0, 1.56, .18, "iron")
-        for dx in (-.84, .84):
-            pod.box("Turbine casing", (dx, y, 1.43), (1.56, 1.94, .54), "saddle")
-            pod.box("Casing strap", (dx, y, 1.74), (.18, 2, .14), "copper")
-        pod.box("Plug", (0, y+side*1.88, 0), (.52, .16, .52), "iron")
-        pod.box("Service stud", (0, y+side*1.97, 0), (.21, .12, .21), "bronze")
-        pod.box("Saddle", (0, y+side*1.43, .41), (1.63, .38, 2.22), "saddle")
-        pod.box("Saddle crown", (0, y, 1.82), (1.36, 1.52, .29), "saddle")
-        for k in range(5):
-            pod.box("Crown seam", (0, y+(k-2)*.27, 1.98), (1.3, .07, .05), "gold")
-        # Deep, stepped intake leads into the longer aft shaft.
-        for station, radius, finish in ((-3.14, 1.46, "iron"), (-3.71, 1.31, "andesite"),
-                                        (-4.29, 1.19, "iron"), (-4.86, .98, "gunmetal"),
-                                        (-5.44, .84, "bronze")):
-            pod.axle("Bearing drum", station, y, 0, radius, .61, finish)
-            pod.axle("Bearing lip", station-.26, y, 0, radius+.055, .12, "iron")
-        pod.axle("Rotor boss", -6.48, y, 0, .73, .94, "iron")
-        pod.axle("Shaft key", -7.02, y, 0, .34, .28, "brass")
-        for dx in (-2.9, -2.54, -2.17):
-            pod.axle("Inlet collar", dx, y, 0, 1.36 if dx < -2.5 else 1.65, .18, "andesite")
-        for dx in (-1.56, 1.56):
-            pod.box("Service hatch", (dx, y + side * 1.49, 0), (1.22, .35, 1.32), "copper")
-            for dz in (-.42, .42):
-                for edge in (-.4, .4):
-                    pod.box("Lock bolt", (dx+edge, y+side*1.7, dz), (.13, .12, .13), "brass")
-            pod.box("Hatch lock", (dx, y + side * 1.71, 0), (.53, .21, .53), "bronze")
-        pod.axle("Forward shaft", 3.78, y, 0, .57, 2.6, "iron")
-        for dx in (2.81, 3.52, 4.23):
-            pod.axle("Forward bearing", dx, y, 0, 1.31-(dx-2.81)*.31, .73, "copper")
-            pod.axle("Forward strap", dx+.25, y, 0, 1.35-(dx-2.81)*.31, .17, "bronze")
-        pod.axle("Forward boss", 5.31, y, 0, .69, .73, "brass")
-        for rotor_x, phase in ((-6.59, .48), (5.31, .27)):
+        pod.root.location = (-1.24, 0, -1.41)
+        pod.root.rotation_euler.y = -.056
+        # A continuous stepped shroud carries the inspection plug. Keep the
+        # shoulders wide enough to see the two risers beside the top flat.
+        pod.axle("Turbine", 0, y, 0, 1.62, 5.6, "pod copper", outline=BREECH)
+        center = -.38
+        pod.axle("Saddle", center, y, 0, 2.03, 2.32, "drive gold", outline=SADDLE)
+        pod.box("Engine plate", (center, y + side*2.08, 0), (1.16, .16, 1.24), "bronze")
+        pod.box("Service cap", (center, y + side*2.2, 0), (.97, .13, 1.02), "drive gold")
+        pod.box("Plug", (center, y + side*2.3, 0), (.55, .12, .61), "iron")
+        pod.box("Service stud", (center, y + side*2.39, 0), (.19, .1, .23), "bronze")
+        for lip in (-1.45, .69):
+            pod.axle("Saddle edge", lip, y, 0, 2.055, .09, "drive gold", outline=SADDLE)
+        for dx in (-2.2, 1.74):
+            pod.box("Service hatch", (dx, y + side*1.66, 0), (1.05, .14, 1.29), "pod copper")
+            pod.box("Hatch lock", (dx, y + side*1.77, 0), (.41, .14, .46), "bronze")
+            pod.box("Lock bolt", (dx, y + side*1.87, 0), (.21, .12, .27), "iron")
+            for corner in (-1, 1):
+                pod.box("Hatch rivet", (dx + .38*corner, y + side*1.47, .905),
+                        (.109, .13, .127), "saddle")
+            pod.box("Hatch vent", (dx, y, 1.63), (.75, .85, .07), "iron")
+        for sign in (-1, 1):
+            pod.axle("Case rim", sign*2.75, y, 0, 1.66, .14, "pod copper", outline=BREECH)
+        # Steel shoulders step down to the two shafts, clear of both blade planes.
+        for station, radius, length, finish in (
+                (-3.45, 1.34, 1.36, "iron"), (-4.36, 1.04, .48, "rim iron"),
+                (-5.1, .87, 1.04, "iron"), (-5.86, .55, .5, "bronze"),
+                (3.27, 1.27, .98, "rim iron"), (4.1, 1.03, .72, "iron"),
+                (4.845, .62, .77, "bronze")):
+            pod.axle("Bearing drum", station, y, 0, radius, length, finish, outline=BREECH)
+        for dx, radius in ((-4, 1.4), (-3.52, 1.38), (-3.2, 1.39), (-5.49, .94), (3.6, 1.31), (4.3, 1.09)):
+            pod.axle("Bearing lip", dx, y, 0, radius, .12, "bearing steel", outline=BREECH)
+        for rotor_x, phase in ((-6.59, .772), (5.71, .062)):
             rotor = group("Propeller", pod.root, (rotor_x, y, 0))
+            pod.axle("Rotor boss", 0, 0, 0, .61, .96, "iron", rotor)
+            pod.axle("Shaft key", math.copysign(.51, rotor_x), 0, 0, .24, .14, "bronze", rotor)
             for i in range(4):
                 a = i * math.pi / 2 + phase
-                for distance, length, width in ((1.02, 1.46, .38), (2.33, 1.21, .73), (3.36, .94, .54)):
-                    pod.box("Blade", (0, distance * math.cos(a), distance * math.sin(a)), (.34, length, width),
-                             "andesite", rotor, Euler((a, 0, .09)))
+                for start, end, width in ((.34, .95, .47), (.95, 1.24, .72), (1.24, 3.2, .99),
+                                          (3.2, 3.47, .78), (3.47, 3.68, .57)):
+                    distance = (start + end) / 2
+                    # Pale steel on the narrow axial return catches the rim light.
+                    for x, depth, finish in ((-.04, .15, "paddle"), (.075, .08, "edge steel")):
+                        pod.box("Blade", (x, distance * math.cos(a), distance * math.sin(a)),
+                                (depth, end-start, width), finish, rotor, Euler((a, 0, 0)))
         for station, x in enumerate((5.65, 10.65, 15.65, 20.65)):
             # The decreasing carriage size exposes deck between the forward pairs.
             scale = 1 - station*.155
@@ -2193,6 +2195,11 @@ def render_ship(shot, args, output_dir):
         mats["iron"] = painted_plate("Blackened hull iron", (.231, .212, .231))
         mats["rim copper"] = painted_plate("Rolled copper", (.58, .271, .184), trim=True)
         mats["coil copper"] = painted_plate("Winding copper", (.296, .091, .047), trim=True)
+        mats["drive gold"] = painted_plate("Drive gold", (.63, .466, .029), trim=True)
+        mats["pod copper"] = painted_plate("Weathered drive copper", (.442, .263, .174), trim=True)
+        mats["bearing steel"] = painted_plate("Bearing steel", (.423, .397, .383), trim=True)
+        mats["edge steel"] = painted_plate("Polished steel", (.533, .493, .455), trim=True)
+        mats["paddle"] = painted_plate("Paddle iron", (.322, .299, .337))
         mats["saddle"] = painted_plate("Turbine brass", (.70, .525, .205), trim=True)
         mats["copper"] = painted_plate("Hammered copper", (.50, .25, .16), trim=True)
         mats["breech gold"] = painted_plate("Breech gold", (.61, .421, .008), trim=True, worn=True)
@@ -2269,6 +2276,7 @@ def render_ship(shot, args, output_dir):
         lamp.location = position
         lamp.rotation_euler = (Vector(aim) - lamp.location).to_track_quat("-Z", "Y").to_euler()
     if sky:
+        art.add_point_light("Propeller rim", Vector((-5, -9, 1.7)), 270, (1, .79, .61), 1.7)
         art.add_point_light("Collar reflection", Vector((8, -10, 11)), 2400, (1, .86, .6), 6)
         art.add_point_light("Bow reflection", Vector((19, -9, 3)), 7300, (1, .84, .66), 5)
         art.add_point_light("Chase glint", Vector((9, -4, 6.5)), 4400, (1, .79, .44), 2.4)

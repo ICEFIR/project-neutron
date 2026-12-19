@@ -83,8 +83,4 @@ In Skybattle the grey trail near (845,650) initially looked like part of the pin
 
 Check smoke separation at several heights along the turn. If the centerlines separate but the puffs merge, compare the projected widths and the apparent age of each trail before bending the path again. A similar silhouette can hide a missing object.
 
-### Check how much of the face is visible
-
-Fit the exposed material before changing the tile. On a stepped end cap, compare the radial gap from iron plate to gold surround at the top, side and shoulder. Check how far each plate projects toward the camera. A correct gold swatch can nearly disappear behind an oversized iron lip.
-
-On a small projectile, mark the nose and the far edge of the pale casing. Compare their signed horizontal and vertical separation. A matching nose position can hide severe foreshortening. Fit the tangent before lengthening the model. Measure exhaust clearance in model units along the path. A fixed number of samples can put hot fragments inside the casing when the spacing changes.
+Check [surface visibility and moving parts](visibility.md) before revising plates, gears, rotors or projectile casings.

@@ -66,11 +66,11 @@ Two tentative brass targets remain open. The small S14 rim uses darker cast bron
 | S30 | Worn brass with iron axles | Likely | Smaller wheels share the large gear's edge color. Preserve the darker centers. |
 | S31 | Iron outrigger with andesite cap | Tentative | A grey straight member crosses a bronze housing. Check behind the propeller. |
 | S32 | Iron collars with andesite ridges | Likely | Pale narrow facets recur around the dark bearing. Separate the collars in shadow. |
-| S33 | Hammered copper | Likely | Red-brown hatch faces have darker corners and pale rivets. Compare with the brass strap. |
-| S34 | Bright brass saddle | Tentative | Broad amber band steps over copper. It could be gilded. Compare with the darker drive gears. |
-| S35 | Bright brass rim and iron key | Likely | The square dark recess is framed in yellow. Test its visibility at delivery size. |
-| S36 | Dark iron hub and andesite blades | Tentative | Grey stair edges terminate against the valley. Copper at the hub may be reflected light. |
-| S37 | Andesite blades with brass boss | Tentative | The far blade repeats the near blade's stepped silhouette. Check for stronger haze. |
+| S33 | Weathered copper plate | Likely | Red-brown hatches have dark corners and bright rivets. Compare their brown shade to the red header pipe. |
+| S34 | Minecraft gold facing | Tentative | Three yellow flats over copper look nearer the breech than the ochre gear. Bright brass under stronger light remains plausible. |
+| S35 | Gold facing and iron key | Likely | The square dark recess is framed in yellow. Test its visibility at delivery size. |
+| S36 | Dark iron hub and iron paddles | Tentative | Pale edges follow the grey flats to the stepped tips. Andesite may also explain the grey. Copper at the hub may be reflected light. |
+| S37 | Iron paddles with bronze key | Tentative | The far blade repeats the near blade's stepped silhouette. Check for stronger haze. |
 | S38 | Shaded copper return | Tentative | The dark lower strip follows the casing. Test light occlusion before adding another material. |
 | S39 | Red copper courses with black iron seat | Likely | Deep red panel breaks run under a shaded horizontal shelf. Keep the red darker than the small pipes. |
 | S40 | Andesite cheek with iron edge | Likely | A pale continuous incline borders a darker triangular inset. Check the edge without bloom. |
