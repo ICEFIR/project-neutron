@@ -857,6 +857,20 @@ def check_sky_landscape(scene):
         raise ValueError("Keep snow and spruce on the crest")
     print(f"Near canopy starts at y = {min(leaves)}, rock at {rock}/{cliff.total()} cliff samples")
 
+    # One surviving tree can satisfy a combined crest count. Check the
+    # individual crowns, the exposed ledge and the gap above the lower grove.
+    for label, bounds, materials, minimum in (
+            ("west spruce", (1192, 452, 1217, 478), {"Alpine needles"}, .35),
+            ("middle spruce", (1256, 451, 1281, 477), {"Alpine needles"}, .35),
+            ("east spruce", (1286, 451, 1310, 477), {"Alpine needles"}, .35),
+            ("snow ledge", (1164, 482, 1210, 499), {"Alpine ice"}, .35),
+            ("ravine", (1140, 606, 1290, 661), {"Alpine slate", "m_mtn_stone", "Alpine bank"}, .75),
+            ("pine terrace", (1140, 681, 1290, 747), {"Alpine needles", "Alpine fir"}, .35)):
+        hits = [mat in materials for _, mat in samples(layers, bounds)]
+        if sum(hits) < minimum * len(hits):
+            raise ValueError(f"Recheck {label} at {bounds}, only {sum(hits)}/{len(hits)} hits")
+        print(f"Ridge {label} at {sum(hits)}/{len(hits)} samples")
+
     # Test the connected course as three separate views. A wide lake alone
     # can cover the same pixel count as a pool with a narrow outlet.
     water = {"Alpine stream", "Alpine run", "Alpine shallows", "Alpine shoal"}

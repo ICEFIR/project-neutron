@@ -65,3 +65,9 @@ Sample the fan, hull below the bridge, deck and adjacent sky separately. Compare
 Count distinct housing silhouettes separately from the possible number of tubes. Trace the sky between neighboring rooflines. Compare one shared housing with two separate carriages from the same camera. Check both ends of paired tubes in their common cradle frame and trace each firing ray in the assembled pose. Record any inferred pairing. Recheck the hood, each strap and a tube on the next station with separate sight lines.
 
 When a dark key looks bright inside a metallic frame, count how many rays land on the key, stud and surrounding rails. Compare their individual colors and the mixed patch with the painting. Test opening width and rim depth before darkening a material shared with the rest of the hull. A small change in one rim can shift the median even when its neighbors keep their original finish.
+
+## Separate a ridge from the trees in front
+
+Mark each summit tree, a lit shelf, the wall, the ravine and the tops of the nearest trees. Trace the camera rays back to the terrain and record the depth of each hit. A row of oversized foreground crowns can hide a whole valley while a broad color sample still matches. Test each summit tree separately and measure both the empty interval above the foreground trees and the amount of foliage below it.
+
+Compare a geometry preview before changing the haze. If the tree tips and snow steps align but their shadows are orange, inspect the path through the lit volume. Thin the air locally and compare the far ridge, the sky and the valley floor again. Check for foliage inside snow layers and exposed trunk gaps from the side. Record the sampling pitch and whether the test includes leaf transparency, smoke or bloom.

@@ -2222,6 +2222,31 @@ def sky_islands(mats):
                             side_materials={"turf": "sod", "moss": "sod"})
 
 
+def pine_terrace(grid, snow, heights, scale):
+    """A staggered line of spruce with gaps between the branch tiers."""
+    stands = ((38, 31, 6), (41, 32, 7), (44, 33, 9), (47, 32, 8),
+              (49.8, 32, 9), (54, 33, 7), (57, 32, 7), (51, 51, 9),
+              (63.1, 57, 5), (70.1, 57, 5), (73.5, 57, 5))
+    for u, v, height in stands:
+        x, y = round(u*scale), round(v*scale)
+        snow.cells.pop((x, y, 4*(heights[x, y]+1)), None)
+        top = heights[x, y] + height
+        grid.fill(x, x, y, y, heights[x, y]+1, top-1, "bark")
+        foliage = random.Random(x*31+y)
+        for dz, span in ((0, 1), (2, 1), (3, 2), (5, 2)):
+            if height-dz < 2:
+                continue
+            for i in range(-span, span+1):
+                for j in range(-span, span+1):
+                    if abs(i)+abs(j) > span+(dz != 0) or top-dz <= heights[x+i, y+j]:
+                        continue
+                    if (x+i, y+j, 4*(top-dz)) in snow.cells:
+                        continue
+                    if height > 5 and max(abs(i), abs(j)) == 2 and foliage.random() < .19:
+                        continue
+                    grid.cells.setdefault((x+i, y+j, top-dz), "needles")
+
+
 def mountains(mats, sky):
     # Work in the camera's horizontal basis. Continue the range past the fog line.
     rng = random.Random(103)
@@ -2264,7 +2289,7 @@ def mountains(mats, sky):
                     # Two snow shelves break sharply above the exposed rock face.
                     crest = min(math.hypot(u-63, v-57), math.hypot(u-73, v-57))
                     lip = 4.61 + .6*math.sin(u*1.7) + .33*math.sin(u*3.9)
-                    ledge = 24.04 - .34*crest - 6.8*max(0, crest-lip)
+                    ledge = 23.95 - .32*crest - 3.85*max(0, crest-lip)
                     relief = max(relief, ledge + .17*rock)
                 # The small bare spur and pine bank frame the low incoming missile.
                 if 16 < u < 72 and 18 < v < 49:
@@ -2272,6 +2297,11 @@ def mountains(mats, sky):
                     spur_height = 24.17 - .37*spur - 1.67*max(0, spur-2)
                     bank = min(math.hypot(u-42, v-32), math.hypot(u-54, v-33))
                     relief = max(relief, spur_height + .23*rock, 17.5 - bank*.58 + .46*rock)
+                # The lower pine terrace dips away from the exposed summit.
+                if 31 < u < 72 and v < 43:
+                    edge = min(1., (u-31)/7, (72-u)/8, (43-v)/6)
+                    slope = 13.7 - .4*abs(v-32) + .75*math.sin(u*.36) - .19*max(0, u-49) + .16*rock
+                    relief -= edge*max(0, relief-slope)
                 if -11 < u < 14 and 33 < v < 69:
                     # An oak rises from the lip of a gravel terrace. Broken
                     # slate steps drop away toward the camera.
@@ -2312,8 +2342,11 @@ def mountains(mats, sky):
             # The lower spur under the shield is bare stone below the snowy range.
             snowline = 27
         if (x, y) in shelves:
-            snowline = 23.58
-        if h > scale*snowline + rng.randint(-2, 2):
+            snowline = 22.96
+        drift = rng.randint(-2, 2)
+        if (x, y) in shelves:
+            drift = .63*math.sin(.21*x + .39*y)
+        if h > scale*snowline + drift:
             cap = "ice"
         elif h > (16 if sky else 12)*scale or h-base > 3:
             cap = stone
@@ -2326,6 +2359,13 @@ def mountains(mats, sky):
                 cap = "shingle"
         if sky and -12 < x/scale < 5 and 71 < y/scale < 87 and h <= 5:
             cap = "shingle"
+        # Snow lingers on the broken upper ledges. Rock remains visible
+        # between the drifts and continues into the ravine below the cliff.
+        if (x, y) in shelves and h > scale*19.7 and h-base > 1 and (17*x + 31*y + h) % 11 < 3:
+            cap = "ice"
+        if (sky and 50 + .8*math.sin(y*.45) < x/scale < 74
+                and 38 + 1.65*math.sin(x*.2) < y/scale < 54 and h < scale*16):
+            cap = "slate" if (x//5 + y//3) % 3 else "bank"
         if (x, y) in shelves and cap == "ice":
             snow.set(x, y, 4*(h+1), "ice")
             cap = "slate"
@@ -2354,7 +2394,7 @@ def mountains(mats, sky):
     for (x, y), h in heights.items():
         if (x, y) in shelves:
             continue
-        if sky and -12 < x/scale < 6 and 31 < y/scale < 84:
+        if sky and ((-12 < x/scale < 6 and 31 < y/scale < 84) or (35 < x/scale < 65 and y/scale < 40)):
             continue
         summit = sky and grid.cells[x, y, h] == "ice" and x > 0 and rng.random() < .023
         if (not summit and grid.cells[x, y, h] != "turf") or y > (218 if sky else 310) or (x, y) in occupied:
@@ -2380,19 +2420,7 @@ def mountains(mats, sky):
         for u, v in ((-3, 52), (-4, 51), (1, 55), (4, 50), (4, 52), (2, 56)):
             x, y = round(u*scale), round(v*scale)
             grid.set(x, y, heights[x, y]+1, "moss")
-        for u, v in ((40, 32), (43, 33), (51, 32), (54, 33), (56.5, 32), (51, 51)):
-            x, y = round(u*scale), round(v*scale)
-            tree_crown(grid, rng, x, y, heights[x, y], tiered=True)
-        for u, v in ((63.5, 57), (70.4, 57), (72.9, 57)):
-            x, y = round(u*scale), round(v*scale)
-            h = heights[x, y]
-            snow.cells.pop((x, y, 4*(h+1)), None)
-            grid.fill(x, x, y, y, h+1, h+5, "bark")
-            for z, span in ((2, 2), (4, 1), (6, 1)):
-                for dx in range(-span, span+1):
-                    for dy in range(-span, span+1):
-                        if abs(dx)+abs(dy) <= (1 if z == 6 else span+1):
-                            grid.set(x+dx, y+dy, h+z, "needles")
+        pine_terrace(grid, snow, heights, scale)
     matrix = Matrix.Translation(Vector((0, 0, -76 if sky else -47))) @ Matrix.Rotation(-.8, 4, "Z")
     terrain = grid.build_object("Alpine river", mats, world_matrix=matrix, voxel_size=1.75/scale,
                                 side_materials={"turf": "sod", "moss": "sod"})
@@ -2919,6 +2947,22 @@ def render_ship(shot, args, output_dir):
         bank.inputs["From Max"].default_value = .71
         haze_nodes.links.new(separate.outputs["Y"], bank.inputs["Value"])
         haze_nodes.links.new(ceiling.outputs[0], bank.inputs["To Min"])
+        # Clear the first ridge below the inversion. Keep the sunward air
+        # behind it so the summit trees silhouette against the next valley.
+        falloff = haze_nodes.nodes.new("ShaderNodeVectorMath")
+        falloff.operation = "DISTANCE"
+        haze_nodes.links.new(position.outputs["Generated"], falloff.inputs[0])
+        falloff.inputs[1].default_value = (.657, .075, .635)
+        clearing = haze_nodes.nodes.new("ShaderNodeMapRange")
+        clearing.interpolation_type = "SMOOTHERSTEP"
+        clearing.inputs["From Min"].default_value = .065
+        clearing.inputs["From Max"].default_value = .176
+        clearing.inputs["To Min"].default_value = .37
+        haze_nodes.links.new(falloff.outputs["Value"], clearing.inputs["Value"])
+        veil_weight = haze_nodes.nodes.new("ShaderNodeMath")
+        veil_weight.operation = "MULTIPLY"
+        haze_nodes.links.new(bank.outputs[0], veil_weight.inputs[0])
+        haze_nodes.links.new(clearing.outputs[0], veil_weight.inputs[1])
         for socket, minimum, maximum in (("Density", .00069, .0041), ("Emission Strength", .000065, .00097)):
             altitude = haze_nodes.nodes.new("ShaderNodeMapRange")
             altitude.inputs["From Min"].default_value = .39
@@ -2929,7 +2973,7 @@ def render_ship(shot, args, output_dir):
             layer = haze_nodes.nodes.new("ShaderNodeMath")
             layer.operation = "MULTIPLY"
             haze_nodes.links.new(altitude.outputs[0], layer.inputs[0])
-            haze_nodes.links.new(bank.outputs[0], layer.inputs[1])
+            haze_nodes.links.new(veil_weight.outputs[0], layer.inputs[1])
             haze_nodes.links.new(layer.outputs[0], fog.inputs[socket])
         palette = haze_nodes.nodes.new("ShaderNodeValToRGB")
         dusk, dawn = palette.color_ramp.elements
@@ -2942,6 +2986,9 @@ def render_ship(shot, args, output_dir):
                     Euler((0, 0, -.8)))
         art.add_point_light("Canyon rim", Vector((53, -3, -32)), 3100, (.76, .68, .58), 10)
         art.add_point_light("Bank light", Vector((86, 114, -57)), 5900, (1, .72, .41), 14)
+        art.add_point_light("Gully bounce", Vector((106, -23, -47)), 3000, (1, .52, .39), 12)
+        art.add_point_light("Pine fill", Vector((84, -21, -50)), 20800, (1, .69, .58), 12)
+        art.add_point_light("Spruce rim", Vector((105, -22, -45)), 3400, (1, .75, .47), 5)
         art.add_point_light("Pine edge", Vector((100, 3, -38)), 14300, (1, .68, .38), 10)
         art.add_point_light("Pine bank sun", Vector((102, -9, -29)), 22000, (1, .79, .51), 13)
         art.add_point_light("Mountain rim", Vector((182, -14, -27)), 32000, (1, .61, .26), 15)
