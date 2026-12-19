@@ -211,7 +211,7 @@ class Ship:
             if abs(wheel.location.y-.5)-half <= edge:
                 raise ValueError(f"{wheel.name} intersects the hull")
 
-    def check_hoists(self):
+    def check_hoists(self, *, inner_links=3):
         """Detect detached static components using projected bounds in the ship frame."""
         parts = self.root.children_recursive
         inverse = self.root.matrix_world.inverted()
@@ -263,7 +263,7 @@ class Ship:
             for leg in legs:
                 connected([leg, sill], sill)
             connected([*legs, lower, back_low, shoe], shoe)
-        for hoist, intervals in zip(ordered("Hoist", 1), (24, 3)):
+        for hoist, intervals in zip(ordered("Hoist", 1), (24, inner_links)):
             children = [o for o in hoist.children if not o.hide_render]
             # Each interval has two sides and two ends in each of the two falls.
             for name, count in (("Trolley", 1), ("Spreader", 1), ("Sling eye", 2), ("Sling", 2),
@@ -275,6 +275,20 @@ class Ship:
             for rail in (lower, back_low):
                 connected([rail, carriage], rail)
             connected([lower, *children], lower)
+            if inner_links > 3:
+                # A transit lock can keep a broken fall connected in the broad-phase graph.
+                case, = [o for o in children if o.name.split(".")[0] == "Gearcase step"]
+                beam, = [o for o in children if o.name.split(".")[0] == "Spreader"]
+                top = bounds(case)[2][0]
+                bottom = bounds(beam)[2][1]
+                if top - bottom < (intervals - 3) * .23:
+                    raise ValueError(f"Show the exposed chains below {hoist.name}")
+                for side in (-1, 1):
+                    fall = [o for o in children if o.name.split(".")[0] in ("Chain link", "Chain end")
+                            and side * o.location.x > 0]
+                    if len(fall) != 4 * intervals:
+                        raise ValueError(f"Unbalanced chain pair on {hoist.name}")
+                    connected([beam, *fall, case], beam)
 
     def hull(self, siege):
         grid = art.VoxelGrid()

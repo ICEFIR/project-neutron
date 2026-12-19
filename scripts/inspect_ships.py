@@ -1480,6 +1480,40 @@ def check_accelerators(bore, stages):
             raise ValueError(f"Check the accelerator pitch on {bore.name}")
 
 
+def check_study_optics(scene):
+    """Trace the live surface and compositor connections in each packed study."""
+    def source(socket, kind):
+        if len(socket.links) != 1 or socket.links[0].from_node.type != kind or socket.links[0].from_node.mute:
+            raise ValueError(f"Check {kind} into {socket.node.name} / {socket.name}")
+        return socket.links[0].from_node
+
+    nodes = bpy.data.materials["Protective sight glass"].node_tree.nodes
+    output, = (n for n in nodes if n.type == "OUTPUT_MATERIAL" and n.is_active_output)
+    mix = source(output.inputs["Surface"], "MIX_SHADER")
+    glass = source(mix.inputs[1], "BSDF_GLASS")
+    factor = source(mix.inputs[0], "MAP_RANGE")
+    if (glass.inputs["Roughness"].default_value > .12 or glass.inputs["IOR"].default_value < 1.3
+            or factor.inputs["To Min"].default_value > .35):
+        raise ValueError("Check the gloss and reflection of the clear cover")
+
+    effect, = (effect for effect in scene.compositor_effects if effect.enable_for_render)
+    nodes = effect.node_group.nodes
+    output, = (n for n in nodes if n.type == "GROUP_OUTPUT" and n.is_active_output)
+    grade = source(output.inputs[0], "HUE_SAT")
+    glare = source(grade.inputs[0], "GLARE")
+    warp = source(glare.inputs[0], "DISPLACE")
+    scale = source(warp.inputs[1], "VECT_MATH")
+    blur = source(scale.inputs[0], "BLUR")
+    source(blur.inputs[0], "R_LAYERS")
+    if (scale.operation != "SCALE" or scale.inputs[3].default_value <= 0
+            or blur.inputs[0].links[0].from_socket.name != "Air gradient"):
+        raise ValueError("Feed a nonzero air gradient into the pressure displacement")
+    for name in ("Pressure", "Pressure fringe"):
+        nodes = bpy.data.materials[name].node_tree.nodes
+        field, = (n for n in nodes if n.type == "OUTPUT_AOV" and n.aov_name == "Air gradient")
+        source(field.inputs["Color"], "VECT_MATH")
+
+
 def check_study_valley(scene):
     """Check the separate terrain layers and the geometry behind the firing effects."""
     layers = {"Alpine river": "bank moss shingle shoal slate sod stream turf",
@@ -1544,7 +1578,8 @@ def check_study_gear(parts):
     expected = {"Receiver lip": 12, "Receiver rim": 12, "Lip stud": 24, "Trunnion web": 14,
                 "Carriage foot": 6, "Foot band": 6, "King post": 4, "Carriage": 4,
                 "Socket flange": 36, "Bearing cheek": 4, "Bearing rebate": 4, "Cheek outline": 4,
-                "Cast ledge": 4, "Recoil gusset": 6, "Gusset edge": 6, "Gusset seat": 3}
+                "Cast ledge": 4, "Recoil gusset": 6, "Gusset edge": 6, "Gusset seat": 3,
+                "Bed casting": 3, "Bed strap": 6}
     guards = [o for o in parts if o.name.split(".")[0] in expected]
     if not gears or Counter(o.name.split(".")[0] for o in guards) != expected:
         raise ValueError("Check the elevation gear, three receiver surrounds and two bearing supports")
@@ -1594,10 +1629,11 @@ def inspect_leviathan_study(filename, stages):
     ship = Ship.from_scene("super-cannon")
     parts = ship.root.children_recursive
     ship.check_clearance(False)
-    ship.check_hoists()
+    ship.check_hoists(inner_links=8)
     check_study_stern(scene, parts)
     check_study_gear(parts)
     check_study_valley(scene)
+    check_study_optics(scene)
     check_framing(scene, parts, False)
     check_gold(parts, False, joints_per_bore=6)
     if stages == 3:

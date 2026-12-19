@@ -5,7 +5,7 @@ description: Turn concept art into reusable editable 3D models and cinematic sce
 
 # Concept art to 3D
 
-Deliver an editable scene, review renders, evidence for the geometry and a comparison against the original. A request for analysis alone stops at the report. Use any capable 3D application, image viewer and text editor. Preserve existing source assets and the user's requested checkpoints.
+Deliver an editable scene, review renders, evidence for the geometry and a comparison against the original. A request for analysis alone stops at the report. Preserve existing source assets and the user's requested checkpoints.
 
 Review one reference and model at a time. Lead every comparison with both complete scenes, concept first, before any crops or controls. Interpret the shapes, explain the construction, rebuild and repeat. Finish with a list of unresolved differences and respect the requested review order. Never advance to a second subject because the first ran out of numbered parts.
 
@@ -17,7 +17,7 @@ Review one reference and model at a time. Lead every comparison with both comple
 
 ## Interpret, reason, reconstruct and repeat
 
-Before modeling and whenever a comparison fails, run the [context and shape review](references/regression.md#interpret-reason-reconstruct-and-repeat). Start with the [proportion procedure](references/proportions.md). Resolve the largest disputed shape before adding fittings.
+Before modeling and whenever a comparison fails, run the [context and shape review](references/regression.md#interpret-reason-reconstruct-and-repeat). Start with the [proportion procedure](references/proportions.md). Resolve the largest disputed shape before adding fittings. For ambiguous depth or after three unsuccessful attempts, [reassess the evidence and research online](references/research.md).
 
 1. **Interpret.** Read the whole silhouette, then the supporting assembly, then the detail. Describe visible edges, gaps and overlaps before naming parts. Return to the full frame to check the interpretation.
 2. **Reason.** Use a nearby feature of known or estimated size and a separate constraint from another view, neighboring part or function. Predict how two plausible explanations would differ somewhere else in the image. Reserve that observation for the test.

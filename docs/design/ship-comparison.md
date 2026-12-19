@@ -401,10 +401,59 @@ For each hardware marker the inspector traces the first ship polygon through a p
 |---|---|---|
 | Group L06–L12 | The paired iron pins now sit closer in value to the plates. Some airborne flecks still overlap the seams. At L10 the sampled cyan edge lands 22 pixels right on the two-stage ship and six left on Solis. | Keep the matched envelope. Track the flecks across frames and judge the two stage counts separately. |
 | Group L17–L28 | At L26 the collar sample moved from 11 pixels left and 23 up to one right and one up. L24 and L27 hit a spoke and a leg at the painted points. The platform sample at L28 remains 16 right and 18 down. | Compare the entire outline. The plate under the axle still extends too low even with the shaft near its mark. |
-| Group L29–L40 | The inner load is close beneath its trolley. The painted gap exposes more chain. The outer falls remain clear in front of the bridge. | Test a longer inner fall against the gear and sling, then recheck the hook path in motion. |
-| Group L41 and L60 | Tracing endpoints distinguishes the upper stay from the lower diagonal. The lower brace is at 1177,378 against 1181,381. One thick member stands in for two fine lines. | Check a twin brace against both the boom tip and the deck landing. |
+| Group L29–L40 | The elevated chain and inner skirt hit the painted points. The sampled load lands one pixel right. | Verify sway and travel. The smaller block still has a different end profile. |
+| Group L41 and L60 | Two slender braces converge at the boom tip. The second brace is visible at 1181,379 against 1181,381. | Check how much separation survives behind the bridge haze. |
 | Group L42–L56 | The Solis riser overlaps one inset diamond. The middle service boxes lack the painted seams. The aft lamp interrupts the pipe. The exposed keel vent at 845,707 is 27 pixels right and 15 down from the marked recess. | Inspect each lamp separately. Trace the pipe around the bracket and verify the vent from below. |
 | Group L57–L64 | The repeater now reads beneath the watch level. The stepped counter remains too dark. Haze crosses the secondary shield. | Compare the stair outline and plate lighting separately before widening any more courses. |
+
+#### Leviathan pending work
+
+Use this list at the start of each pass. Compare the whole painting with each variant, then the assembly, then native and 6× and 10× crops. Keep an item open while a recognizable mismatch remains.
+
+| Order | Area | What to test before closing |
+|---|---|---|
+| 1 | Sight glass and honey, L13–16 | Find a narrow glossy exterior highlight distinct from the amber under it. Check all three rows for opaque orange, blown disks, dark bands and apparent changes in barrel width. |
+| 1b | Electrical accelerator, L09–12 | Use **two longer sections per barrel** including Solis. Keep the straight steel jacket uniform and allow the collar to stand proud as in item 1d. Match the paired cyan bands, depth of winding and broad collars. Test a translucent outer sleeve, fine localized particles and light bleeding onto fittings. Verify the stage count in both packed files and update the inspector and variant descriptions together. |
+| 1c | Barrel steel, L04–08 | Compare the supplied plate crop at 10× with all three jacket faces. Match the dark warm steel, subtle mottling, narrow recessed seams, restrained corner fasteners and fine edge light. Test under neutral light and muzzle flash before accepting the texture. |
+| 1d | Perspective and section thickness, L04–16 | Fit receding jacket edges and transverse stations before comparing thickness. Measure the steel wall, lower plate step and honey cross section in perspective. The leading gold collar projects outward beyond thinner neighboring parts. Test a proud stepped rim and a narrower glass sleeve with distinct side and underside facets. Keep a straight common bore and even jacket run. Revisit the current uniform exterior check explicitly before changing individual fitting widths. |
+| 2 | Discharge, L01–08 | Compare residual flame curling along plates, irregular gas, streaks, fading wakes and background bending across a translucent pressure front. Keep the recessed muzzle edges. Check the timing in motion before trailer use. |
+| 3 | Light and atmosphere | Compare cloud luminance above the crane, warm reflected light under the turret, bridge haze, steel belt and shadowed keel separately. Check direct, indirect and glossy contributions before any global grade. |
+| 4 | Turret and receiver, L17–28 | The exposed thin diagonal under the glass has been removed. Recheck the new bed in profile. Study the **entire turret** again. Build the deep framed sockets, recessed machinery, massive inclined bed plates directly beneath each housing, gear, axle, foot and steam as one assembly. Preserve the straight barrel envelope and test clearances through elevation. |
+| 5 | Hull proportions and keel, L42–56 | Reconstruct a horizon range from independent parallel families. Compare longer, deeper and wider hulls with camera changes held separately. Test a narrowing V with a distinct center ridge against a flat bottom and a seam. Trace course terminations, occlusion, light breaks and cast shadows. Show transverse sections, underside and locked-camera silhouettes before choosing dimensions. |
+| 6 | Bridge and stern, L57–64 | Establish a larger stepped Minecraft silhouette behind the two falls. Read stacked lookout decks, window bands, projecting bridge yard and mast before layering industrial steam pipes, bronze ribs and Gothic arches. Recheck the taper, aft battery and far skyline at the new hull scale. |
+| 7 | Crane and ready rack, L29–41 | Trace both chains and trolley housings through the air gaps. Review the twin boom braces, truss underside and shoe ribbing. Check travel against the rebuilt turret, bridge, landing cradle and ammunition rack. |
+| 8 | Whole frame | Revisit bow rails, hull lamps, pipe runs, clouds, distant craft, water, terrain and foliage. Compare the full two-stage ship and Solis separately against the painting after each change. |
+
+#### Glass, pressure and lifting gear
+
+Start with the [full comparison](../assets/concept/leviathan-study.html). Use L13 through L16 for the three depths of amber, L01 through L08 against the sky, and L29 through L41 for the lifting equipment. This pass follows the [pending list](#leviathan-pending-work). The later tables preserve earlier experiments.
+
+**Glass.** The earlier shader mapped Fresnel to a glossy mix of 0.002–0.023 with roughness 0.32. Light passed through, but the cover barely reflected. The [Blender Glass BSDF manual](https://docs.blender.org/manual/en/5.0/render/shader_nodes/shader/glass.html) explains the effect of roughness on reflection and refraction and the option of transparent shadow rays. I used a glass lobe on the existing closed pane, IOR 1.46 and roughness 0.048. The camera mix allows 18% clear transmission and shadow rays bypass the glass shading. These settings are artistic choices. Amber remains a textured core. Its color does not model the optical absorption of honey.
+
+The first test exposed a broad white reflection on the near and middle panes. [Blender’s area light guide](https://docs.blender.org/manual/en/5.0/render/lights/light_object.html) relates highlight spread to emitter size. Broad fill lights now have selective glossy visibility. Two long, narrow reflectors per row provide a different source for the gloss. The reflectors are stationary studio objects visible to glossy rays only. Check where the highlights slide during elevation or a camera move.
+
+**Air and gas.** [NASA’s schlieren overview](https://www.nasa.gov/aeronautics/aeronautics-stem/bga/schlieren-systems/) explains how density gradients bend light. The [muzzle flow comparison](https://www.research-collection.ethz.ch/server/api/core/bitstreams/0a663f69-d5f3-454d-92dd-57c058e603ae/content) distinguishes the leading disturbance and subsequent gas expansion. The painted white loops are a stylization. The still suggests a departing shell, bright residual gas at the lip, cooler gas streaming across the steel and a pressure front crossing the view. It cannot determine timings or shell speed.
+
+Passing camera rays through refractive ring surfaces produced white patches over the jackets. The replacement uses camera-space normals and turbulent weights from the pressure meshes in the Air gradient pass. A blurred vector field displaces the rendered image before glare. With the flames hidden, the isolated pass traced the projected arcs across the three barrels. Faint broken emission helps the edges read. Ignition, propellant, residual gas and the fading wake remain separate volumes. [Principled Volume](https://docs.blender.org/manual/en/5.0/render/shader_nodes/shader/volume_principled.html) supports independent scattering and emission. The image is an authored firing instant. No fluid simulation, measured shock strength or timing validation is implied.
+
+**Handling.** The inner weight reads as a short service block, the outer as a long captive load. The painting leaves their contents uncertain. Each trolley straddles the paired rails. A winch takes up the two falls together. The spreader keeps the sling eyes apart. Release the transit locks before lowering, confirm support at the destination before unloading, and stop if the falls lose synchronization. This is an operating proposal for gameplay.
+
+The inner falls now have eight intervals each. The service block moved down 1.15 local blocks and projects at 932,320 against 930,321 in the painting. The outer falls retain 24 intervals each. The upper chain stops partway along the truss. The new underside braces are interrupted at the trolley stations. Each fall is checked separately between its spreader and gearbox in the firing pose. A disconnected fall can otherwise hide behind the rigid links in a combined bounds check. Check the trolley path under the braces and the swing envelope before animation.
+
+**Fixed-frame light check.** The world now has a broad brighter region behind the crane. A cool area light below the bow approximates the valley return. The earlier Solis render at d7ee749 and both new frames use the same 1344 × 756 measurement grid. Values are mean 8-bit sRGB. Each rectangle starts at its upper left.
+
+| Patch | Art | Earlier Solis | Two stages | Solis |
+|---|---|---|---|---|
+| Sky 108 × 48 at 904,130 | 155/133/132 | 110/94/100 | 154/134/129 | 154/134/129 |
+| Bridge 56 × 50 at 1043,338 | 128/94/71 | 142/102/74 | 148/109/82 | 143/105/77 |
+| Forward keel 58 × 40 at 715,624 | 30/29/30 | 19/16/15 | 20/20/23 | 20/20/23 |
+| Lower hull 86 × 49 at 825,592 | 30/27/27 | 33/31/30 | 33/31/31 | 33/31/31 |
+| Near glass 33 × 14 at 803,339 | 212/136/49 | 214/138/67 | 181/116/55 | 181/116/55 |
+| Middle glass 36 × 14 at 725,366 | 204/126/46 | 221/134/50 | 191/119/50 | 191/119/50 |
+| Far glass 40 × 12 at 656,393 | 195/122/57 | 206/127/49 | 182/113/49 | 182/113/49 |
+| Flash 72 × 56 at 233,102 | 253/245/218 | 254/236/205 | 254/238/207 | 254/239/210 |
+
+The sky approaches the target. The bridge stays bright and the keel stays too dark. At 10× the cover finally shows a distinct reflection, but the amber is darker than the painting and the lower joints look too regular. The moving air still reads as smooth loops in places. Gas along the upper jacket breaks into blurry islands. Preserve the highlight separately while testing the thinner geometry in item 1d.
 
 #### Valley, shadows and discharge
 
@@ -481,7 +530,7 @@ The Solis samples below use the same mean sRGB method as the discharge study. Th
 
 In both 120-block studies the receiver sits ahead of the wheel. The original bore datum stays at ship-local X 2, Z 8.3. The new saddle pivots at X 3.68, Z 7.42 beneath the bore line. This offset is an inference from the side view. The tilted battery, three square jackets and three pairs of braces under the receivers sit above the fixed platform. An offset drive would also load the elevation lock during recoil. In play, check lock engagement before discharge and hold elevation until the carriage returns to battery.
 
-**Lighting check on the 1344 × 756 grid.** Each mean uses 8-bit sRGB. The before column is Solis at 1022694. L26 locates the lower edge of the collar. Its center still projects around 1015,403. At 10× the iron face is cooler than the painting and the near receiver still exposes too much bright honey. At 6× the thinner plume no longer covers the entire diagonal bed. The dark platform and the gap under the far glass still need attention.
+**Earlier bearing lighting check at d7ee749 on the 1344 × 756 grid.** Each mean uses 8-bit sRGB. The before column is Solis at 1022694. L26 locates the lower edge of the collar. Its center still projects around 1015,403. At 10× the iron face is cooler than the painting and the near receiver still exposes too much bright honey. At 6× the thinner plume no longer covers the entire diagonal bed. The dark platform and the gap under the far glass still need attention.
 
 | Patch at x,y | Art | Before | Two stages | Solis |
 |---|---|---|---|---|
