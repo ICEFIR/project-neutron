@@ -9,8 +9,9 @@ from mathutils import Euler, Matrix, Vector
 import render_blender as art
 
 
-ACCELERATOR_LENGTH = 24
-FIELD_PITCH = 1.78
+FIELD_BAYS = 10
+FIELD_PITCH = 1.87
+FIELD_START = 2.35
 MOUNT_X = -2.75
 PIVOT_Z = 7.69
 GANTRY_X = 19
@@ -772,7 +773,7 @@ def build_crown(ship, receiver):
             ship.box("Crown ferrule", (x+.064, side*.86, 2.74), (.083, .07, .67), "brass", crown)
             ship.box("Clamp pin", (x-.043, side*.87, 2.42), (.091, .06, .091), "bronze", crown)
         # Narrow shelves above the shoulder filament fill the recess below the sill.
-        for x, length in ((-3.47, 1.04), (-1.27, 1.64)):
+        for x, length in ((-3.37, 1.27), (-.11, 3.43)):
             ship.box("Shoulder plinth", (x, side*.87, 1.86), (length, .63, .31), "gunmetal", crown)
             ship.box("Shoulder facing", (x, side*1.17, 1.77), (length, .11, .34), "rim iron", crown)
             ship.box("Rail lip", (x, side*1.52, 1.18), (length, .14, .145), "gunmetal", crown)
@@ -783,76 +784,83 @@ def build_crown(ship, receiver):
 
 def build_accelerator(ship):
     gun = group("Linear accelerator", ship.root, (MOUNT_X, 0, PIVOT_Z))
+    receiver = group("Receiver", gun)
+    receiver.scale.x = 1.15
+    front = FIELD_START / receiver.scale.x
+    build_crown(ship, receiver)
+    barrel = group("Field bays", gun, (FIELD_START, 0, 0))
+    span = FIELD_BAYS * FIELD_PITCH
+    # The long guide ends under the third stepped ring, just ahead of the pivot.
+    length = front + 4.5
+    mid = (front - 4.5) / 2
+    ship.axle("Breech", mid, 0, 0, 1.84, length, "iron", receiver, outline=CHAMFERED)
+    ship.axle("Tube", span/2, 0, 0, 1.4, span, "iron", barrel, outline=CHAMFERED)
     for side in (-1, 1):
-        ship.box("Breech rail", (-2.32, side * 1.8, .24), (4.74, .34, .95), "andesite", gun)
-        for x in (-4, -3, -2, -1):
-            ship.box("Breech latch", (x, side * 2.01, .24), (.39, .18, .48), "brass", gun)
-        for x, length in ((-3.51, 1.52), (-1.27, 1.99)):
-            ship.box("Rail filament", (x, side*2.05, .23), (length, .08, .09), "coolant", gun)
-        for x in (-3.87, -1.28):
-            ship.box("Rail clamp", (x, side*2.08, .16), (.14, .18, .84), "bronze", gun)
-        for x in (-3.52, -1.26):
-            ship.box("Receiver lip", (x, side*1.93, -.34), (1.32, .18, .15), "gunmetal", gun)
-            ship.box("Receiver lip", (x, side*1.93, .8), (1.32, .18, .15), "gunmetal", gun)
-    for x in (-4.52, -2.52, .03):
-        for side in (-1, 1):
-            ship.box("Breech band", (x, side * 1.99, .2), (.52, .33, 1.07), "gunmetal", gun)
-    ship.axle("Breech", -2, 0, 0, 1.84, 5, "iron", gun, outline=CHAMFERED)
-    ship.axle("Tube", ACCELERATOR_LENGTH / 2 + .25, 0, 0, 1.4, ACCELERATOR_LENGTH + .5, "iron", gun, outline=CHAMFERED)
-    for x in (-4.5, -2.5, 0, *range(2, ACCELERATOR_LENGTH + 1, 2)):
-        radius = 2.03 if x <= 0 else 1.87
-        profile = BREECH if x <= 0 else CHAMFERED
-        ship.axle("Field winding", x, 0, 0, radius, .81 if x <= 0 else .69, "breech gold" if x <= 0 else "gold", gun, outline=profile)
+        ship.box("Breech rail", (mid, side*1.8, .24), (length, .34, .95), "gunmetal", receiver)
+        for x, width in ((-3.385, 1.72), ((front-2.27)/2, front+1.76)):
+            ship.box("Rail filament", (x, side*2.05, .40), (width, .08, .085), "guide", receiver)
+            for z in (-.21, .74):
+                ship.box("Receiver lip", (x, side*1.93, z), (width, .18, .1), "gunmetal", receiver)
+        for x, width in ((-1.34, 1.24), (.54, 2.03)):
+            ship.box("Channel plate", (x, side*1.84, .92), (width, .22, .4), "pewter", receiver)
+        for x, finish in ((-3.87, "brass"), (-1.28, "red")):
+            ship.box("Rail clamp", (x, side*2.08, .3), (.14, .18, .84), finish, receiver)
+            ship.spar("Clamp return", (x, side*2.08, .7), (x, side*1.87, .94), .14, finish, receiver)
+        for x in (-4.52, -2.27, front):
+            ship.box("Breech band", (x, side*1.99, .2), (.52, .33, 1.07), "gunmetal", receiver)
+    for x in (-4.5, -2.27, front):
+        ship.axle("Field winding", x, 0, 0, 2.03, .67 if x == front else .81, "breech gold", receiver, outline=BREECH)
+        ship.axle("Insulator", x+(.34 if x == front else .41), 0, 0, 1.95, .19, "copper", receiver, outline=BREECH)
         for i in range(4):
             a = i * math.pi / 2
-            ship.box("Lug", (x, radius * math.cos(a), radius * math.sin(a)), (.45, .21, .34),
-                     "breech gold" if x <= 0 else "brass", gun, Euler((a, 0, 0)))
-        ship.axle("Insulator", x + (.41 if x <= 0 else .36), 0, 0, radius * .96, .19, "copper", gun, outline=profile)
-    for x in range(1, ACCELERATOR_LENGTH, 2):
-        for dx in (-.34, 0, .34):
-            ship.axle("Copper winding", x+dx, 0, 0, 1.69, .16, "coil copper", gun, outline=CHAMFERED)
+            ship.box("Lug", (x, 2.03*math.cos(a), 2.03*math.sin(a)), (.45, .21, .34),
+                     "breech gold", receiver, Euler((a, 0, 0)))
+    for bay in range(FIELD_BAYS):
+        x = (bay+.5) * FIELD_PITCH
+        end = (bay+1) * FIELD_PITCH
+        # The final bay closes against the dark muzzle.
+        if bay < FIELD_BAYS-1:
+            ring = ship.axle("Field winding", end, 0, 0, 1.87, .58, "gold", barrel, outline=CHAMFERED)
+            # All nine rings share a mesh. Give the lower facets a darker ochre tile.
+            if bay == 0:
+                ring.data.materials.append(ship.mats["tarnish"])
+                for face in ring.data.polygons:
+                    if face.normal.z < -.5:
+                        face.material_index = 1
+            ship.axle("Collar backing", end-.31, 0, 0, 1.85, .105, "oxide", barrel, outline=CHAMFERED)
+            ship.axle("Insulator", end+.32, 0, 0, 1.79, .13, "iron", barrel, outline=CHAMFERED)
+        for dx in (-.32, 0, .32):
+            ship.axle("Copper edge", x+dx-.05, 0, 0, 1.705, .067, "rim copper", barrel, outline=CHAMFERED)
+            ship.axle("Copper winding", x+dx, 0, 0, 1.69, .155, "coil copper", barrel, outline=CHAMFERED)
         for side in (-1, 1):
-            ship.box("Rail shoe", (x, side * 1.39, 0), (1.18, .14, .62), "iron", gun)
+            ship.box("Rail shoe", (x, side*1.645, 0), (1.35, .18, .65), "iron", barrel)
             for dx in (-.39, .39):
-                ship.box("Shoe bolt", (x + dx, side * 1.47, 0), (.125, .0625, .125), "brass", gun)
-    for i in range(4):
-        a = i * math.pi / 2
-        for x, radius, length in ((-2, 1.84, 5), (ACCELERATOR_LENGTH / 2, 1.71, ACCELERATOR_LENGTH)):
-            if x > 0:
-                ship.box("Conductor bed", (x, 1.52*math.cos(a), 1.52*math.sin(a)),
-                         (length, .35, .27), "iron", gun, Euler((a, 0, 0)))
-            ship.box("Conductor", (x, radius * math.cos(a), radius * math.sin(a)), (length, .13, .13),
-                     "coolant", gun, Euler((a, 0, 0)))
-    # A second rail follows each upper bevel, interrupted by the gold clamps.
+                ship.box("Shoe bolt", (x+dx, side*1.735, -.24), (.10, .055, .10), "bronze", barrel)
     for side in (-1, 1):
-        for x, radius, length in ((-2.25, 1.84, 4.5), (12, 1.69, 24)):
+        ship.box("Conductor bed", (span/2, side*1.52, 0), (span, .35, .27), "iron", barrel)
+        for parent, x, radius, width in ((receiver, mid, 1.84, length), (barrel, span/2, 1.753, span)):
+            ship.box("Conductor", (x, side*radius, 0), (width, .112, .092), "guide", parent)
+        for parent, x, radius, width in ((receiver, mid, 1.84, length), (barrel, span/2, 1.69, span)):
             offset = radius * .71
+            rise = .192 if parent == receiver else .40
             tilt = Euler((-side * math.pi / 4, 0, 0))
-            ship.box("Shoulder channel", (x, side*offset, offset), (length, .33, .14), "iron", gun, tilt)
-            ship.box("Shoulder filament", (x, side*(offset+.06), offset+.06),
-                     (length, .1, .075), "coolant", gun, tilt)
+            ship.box("Shoulder channel", (x, side*(offset-rise), offset+rise), (width, .37 if parent == receiver else .60, .16), "iron", parent, tilt)
+            ship.box("Shoulder filament", (x, side*(offset+.06-rise), offset+.06+rise),
+                     (width, .104 if parent == receiver else .062, .057), "guide", parent, tilt)
     # The outer closure follows the gold collar's stair profile.
     # Successive dark lips project aft, with a square lamp inset in the last boss.
     for x, radius, length, finish in ((-4.95, 1.67, .19, "rim iron"),
                                        (-5.09, 1.34, .18, "iron"),
                                        (-5.24, 1.03, .17, "rim iron")):
-        ship.axle("Closure plate", x, 0, 0, radius, length, finish, gun, outline=BREECH)
-    ship.axle("End bell", -5.37, 0, 0, .79, .14, "iron", gun)
-    ship.axle("Pilot socket", -5.48, 0, 0, .41, .12, "gunmetal", gun)
-    ship.axle("Rear pilot", -5.56, 0, 0, .197, .09, "rear lamp", gun)
+        ship.axle("Closure plate", x, 0, 0, radius, length, finish, receiver, outline=BREECH)
+    ship.axle("End bell", -5.37, 0, 0, .79, .14, "iron", receiver)
+    ship.axle("Pilot socket", -5.48, 0, 0, .41, .12, "gunmetal", receiver)
+    ship.axle("Rear pilot", -5.56, 0, 0, .197, .09, "rear lamp", receiver)
     spill = art.add_point_light("Pilot spill", Vector((-6.85, 0, 0)), 89, (.074, .73, 1), .55)
     spill.parent = gun
-    ship.axle("Terminal", 24.43, 0, 0, 1.8, .19, "gold", gun, outline=CHAMFERED)
-    ship.axle("Terminal seal", 24.54, 0, 0, 1.54, .1, "coolant", gun, outline=CHAMFERED)
-    # Lengthen the receiver behind the pivot and close up the twelve field bays.
-    receiver = group("Receiver", gun)
-    receiver.scale.x = 1.15
-    build_crown(ship, receiver)
-    barrel = group("Field bays", gun)
-    barrel.scale.x = FIELD_PITCH / 2
-    for part in list(gun.children):
-        if part.type == "MESH":
-            part.parent = receiver if part.location.x < 0 else barrel
+    ship.axle("Terminal lip", span+.57, 0, 0, 1.812, .083, "gold", barrel, outline=CHAMFERED)
+    ship.axle("Terminal", span+.22, 0, 0, 1.8, 1.05, "iron", barrel, outline=CHAMFERED)
+    ship.axle("Terminal seal", span+.79, 0, 0, 1.54, .09, "coolant", barrel, outline=CHAMFERED)
     return gun
 
 
@@ -1481,7 +1489,7 @@ def sky_fire(gun, mats):
         pos = muzzle + direction * randomizer.uniform(.4, 6.13)
         size = randomizer.uniform(.065, .31)
         # Restrict downward spray beneath the muzzle to leave the bow cleats legible.
-        if pos.z > muzzle.z - 4.3:
+        if pos.z > muzzle.z - 4.3 and (pos-muzzle).dot(axis) > -.35:
             art.add_box("Flux scatter", pos, Vector((size,) * 3), mats["plasma"])
     puff("Muzzle flash", muzzle, (2.1, 1.56, 1.56), mats["plasma_core"])
     vapor = art.make_volumetric_smoke_material("Ion mist", (.21, .85, 1), .52, 3.8)
@@ -1496,9 +1504,11 @@ def sky_fire(gun, mats):
     for x, count, scale in ((muzzle, 47, 1), (target, 17, .61)):
         for _ in range(count):
             end = x + scale * Vector((randomizer.gauss(0, 3), randomizer.gauss(0, 2.6), randomizer.gauss(0, 2.7)))
+            if x == muzzle and (end-x).dot(axis) < 0:
+                end -= 1.85 * axis * (end-x).dot(axis)
             art.add_beam_cylinder("Arc spark", x, end, .043, mats["plasma"], vertices=5, taper_end=.005)
     art.add_point_light("Strike corona", target, 14200, (.12, .86, 1), 2)
-    art.add_point_light("Plasma bounce", muzzle, 23500, (.12, .78, 1), 2)
+    art.add_point_light("Plasma bounce", muzzle, 12900, (.12, .78, 1), 2)
     rng = random.Random(61)
     flecks = random.Random(982)
     # Stagger the salvo. Only missiles that reach the dome produce a ripple.
@@ -2006,6 +2016,15 @@ def render_ship(shot, args, output_dir):
         mats["wake"] = art.solid_material("Ash", (.368, .33, .31, .51), roughness=.97,
                                           emission=(.29, .233, .223), emission_strength=.32)
         mats["ash"] = art.solid_material("Sunlit ash", (.72, .64, .58, .42), roughness=.97)
+        # The coolant block has copper corners. A continuous inset needs its own tile.
+        guide = []
+        for y in range(16):
+            for x in range(16):
+                value = (.76 if y in (0, 1, 14, 15) else .94) + .055*((x+2*y) % 3)
+                guide.append((.41*value, .97*value, .96*value, 1))
+        mats["guide"] = art.make_voxel_material("Cyan conductor", art.make_pixel_image("Guide crystal", guide),
+                                               metallic=0, emission_strength=1.81, bevel_radius=0, bump_strength=0)
+        mats["tarnish"] = painted_plate("Tarnished gold", (.391, .255, .032), trim=True)
         mats["oxide"] = painted_plate("Oxidized clamp iron", (.29, .17, .086))
         mats["sight glass"] = art.solid_material("Sea glass", (.17, .42, .32, 1),
                                                 emission=(.31, .51, .28), emission_strength=.29)
@@ -2022,11 +2041,12 @@ def render_ship(shot, args, output_dir):
                                                     metallic=0, emission_strength=.43, bevel_radius=0, bump_strength=0)
         mats["rim iron"] = painted_plate("Raised closure lips", (.304, .296, .329), trim=True)
         mats["iron"] = painted_plate("Blackened hull iron", (.231, .212, .231))
-        mats["coil copper"] = painted_plate("Winding copper", (.356, .128, .073), trim=True)
+        mats["rim copper"] = painted_plate("Rolled copper", (.58, .271, .184), trim=True)
+        mats["coil copper"] = painted_plate("Winding copper", (.296, .091, .047), trim=True)
         mats["saddle"] = painted_plate("Turbine brass", (.70, .525, .205), trim=True)
         mats["copper"] = painted_plate("Hammered copper", (.50, .25, .16), trim=True)
         mats["breech gold"] = painted_plate("Breech gold", (.61, .421, .008), trim=True, worn=True)
-        mats["gold"] = painted_plate("Collar gold", (.68, .519, .052), trim=True)
+        mats["gold"] = painted_plate("Collar gold", (.644, .47, .012), trim=True, worn=True)
         mats["bronze"] = painted_plate("Cast bronze", (.50, .34, .175))
         mats["red"] = painted_plate("Annealed copper", (.485, .20, .129), trim=True)
         mats["grate"] = art.solid_material("Vent shadow", (.003, .004, .007, 1))

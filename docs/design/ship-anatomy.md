@@ -15,7 +15,7 @@ Use the original [Skybattle](../assets/concept/banner-skybattle.jpg) and [Super 
 
 ## Reading the drawings
 
-Use the [Skybattle key](../assets/concept/anatomy/sky-key.jpg) for S01–S60 and the [Leviathan key](../assets/concept/anatomy/siege-key.jpg) for L01–L64. Open each key at full size to follow the white dots. The unmarked close-ups below retain the underlying detail. Use the table for precise sampling. The S54 key locates the rim region. The revised point seven pixels lower is on the cyan edge.
+Use the [Skybattle key](../assets/concept/anatomy/sky-key.jpg) for S01–S60 and the [Leviathan key](../assets/concept/anatomy/siege-key.jpg) for L01–L64. Open each key at full size to follow the white dots. The unmarked close-ups below retain the underlying detail. Use the table for precise sampling. The S54 key locates the rim region. The revised point seven pixels lower is on the cyan edge. For S46 sample seven pixels above its old dot to reach the guide light.
 
 The visual column records what survives enlargement. The function column proposes how to build, operate or animate it. Exact interiors, crew numbers, faction ownership, pressures, fuel and ammunition types cannot be read from the images. Repeated fittings share an entry. Coordinates give a point on the original 1344 × 756 image, measured from the upper left. Each crop is enlarged twofold from the source. Enlargement preserves the existing evidence and cannot recover hidden detail.
 
@@ -111,7 +111,7 @@ The silhouette has three long lines. The timber deck rises gently toward a fine 
 | S43 | 320,402 | Rear face | Module | Nested dark plates with small square setbacks around a small cyan square. | Read as a rear closure or charge indicator. Keep the concentric depth and central glow distinct from the firing end. |
 | S44 | 357,369 | Breech bands | Module | Thick gold rings sandwich a short charcoal receiver. | Retain the rear unit. Build the diagonal with narrow treads and risers over the inset body. |
 | S45 | 404,332 | Crown plumbing | Fine | A narrow red return bends over the top through several short clips. | Possible cooling or electrical service. Show an elbow at each end and dark clamps between. |
-| S46 | 433,354 | Guide rail | Fine | Long parallel grey strips flank a bright blue thread. | Align and protect the feed path. Keep a shadow gap under each raised runner. |
+| S46 | 433,347 | Guide rail | Fine | Long parallel grey strips flank a bright blue thread. | Align and protect the feed path. Keep a shadow gap under each raised runner. |
 | S47 | 562,336 | Field collars | Module | Gold rings narrow toward the right. Each flat crown turns through a broad diagonal into a vertical side and another diagonal below. | Modular focusing stations. Preserve equal physical pitch and let perspective compress the spacing. |
 | S48 | 521,344 | Copper windings | Fine | Several red ribs follow the sloping shoulders and turn down the vertical sides between collars. | Wound conductors are a plausible reading. Use real ribs nearby and a striped material at fleet distance. |
 | S49 | 547,345 | Luminous bus | Surface | Bright cyan dashes line up in two rows along the upper shoulder and side. Both disappear behind the gold. | Convey charge continuity. Let the gold occlude the line instead of drawing it over the clamps. |

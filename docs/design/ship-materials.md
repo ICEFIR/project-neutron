@@ -17,7 +17,7 @@ Run `just ship-inspect` and open `.agent-tmp/ship-audit/skybattle-materials.html
 
 Below the tiles, the inspection table pairs the proposed material with the first ship polygon under each marker. The last column counts materials across a 9 × 9 patch centered there. Each ray passes through a pixel center on the 1344 × 756 comparison grid. This samples the saved flagship geometry, including glass. It omits fog, effects, other ships and light transport. An empty hit on a shield or exhaust marker is expected.
 
-**Skybattle examples.** S44 hits Breech gold on all 81 rays. The darker S29 teeth and spokes use Gear brass on 78. At S48 the old point (543,338) landed on gold. At (530,336) the center hits Winding copper and 40 rays hit that material. Compare the raised ribs with the Neutron accelerator coil palette before considering flatter cut copper. S49 at (558,346) hits the luminous `m_coolant` facing on 14 rays including the center. It represents a possible crystal insert. Check its glow against a pale non-emitting glass strip in shadow before choosing a game component.
+**Skybattle examples.** S44 hits Breech gold on all 81 rays. The darker S29 teeth and spokes use Gear brass on 78. S46 at (433,348) hits a cyan filament on 14 rays. S47 at (562,336) hits Collar gold on 71. At S48 the old point (543,338) landed on gold. At (521,344) the camera now sees rolled copper. Two pixels right it hits Winding copper on 20 rays including the center. Compare those raised ribs with a Neutron accelerator coil before considering flat cut copper. S49 at (547,348) hits the dedicated Cyan conductor on 17 rays. The old coolant tile introduced orange corners along the stripe. The new insert represents a possible crystal bus. Check its glow against a pale non-emitting glass strip in shadow before choosing a game component.
 
 Two tentative brass targets remain open. The small S14 rim uses darker cast bronze to keep the hole readable against the plate. S26 uses gold straps that stay visible as the mounts recede. Compare each with the brass casing tile under neutral light before adopting either substitute across the ship.
 
@@ -83,7 +83,7 @@ Two tentative brass targets remain open. The small S14 rim uses darker cast bron
 | S47 | Gold accelerator bands | Likely | Repeated yellow faces turn across the broad diagonal shoulders. Compare sunlit and shaded stations. |
 | S48 | Neutron accelerator coil copper | Likely | Close red ribs repeat between yellow bands. Trace them over the diagonal. |
 | S49 | Cyan crystal bus in an iron channel | Tentative | The two luminous paths disappear under the clamps. A reflective rail alone may read grey in shadow. |
-| S50 | Gold rim and crystal seal | Tentative | The last yellow edge vanishes in white bloom. Check the material with the flash disabled. |
+| S50 | Dark iron cap with narrow gold lip and crystal seal | Tentative | The last yellow edge vanishes in white bloom. Check the material with the flash disabled. |
 
 ## Skybattle effects and ammunition
 

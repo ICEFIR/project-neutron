@@ -91,15 +91,15 @@ def check_profiles(parts, sky):
             label = obj.name.split(".")[0]
             if label == "Shoulder filament":
                 counts[label] += 1
-            if label not in {"Field winding", "Copper winding", "Insulator", "Terminal"}:
+            if label not in {"Field winding", "Copper winding", "Copper edge", "Insulator", "Terminal"}:
                 continue
             counts[label] += 1
-            if label in {"Field winding", "Insulator"} and obj.location.x < 1:
+            if label in {"Field winding", "Insulator"} and obj.parent == bpy.data.objects["Receiver"]:
                 counts["rear"] += 1
                 check_breech_steps(obj)
             else:
                 check_shoulders(obj, 10)
-        if counts != {"Field winding": 15, "Insulator": 15, "Copper winding": 36,
+        if counts != {"Field winding": 12, "Insulator": 12, "Copper winding": 30, "Copper edge": 30,
                       "Terminal": 1, "Shoulder filament": 4, "rear": 6}:
             raise ValueError(f"Accelerator repetition changed: {counts}")
     else:
@@ -146,7 +146,7 @@ def check_gold(parts, sky):
     counts = Counter()
     for obj in parts:
         label = obj.name.split(".")[0]
-        if label not in expected or (sky and obj.location.x >= 1):
+        if label not in expected or (sky and obj.parent != bpy.data.objects["Receiver"]):
             continue
         counts[label] += 1
         mat = obj.active_material
@@ -250,7 +250,35 @@ def check_framing(scene, parts, sky):
             raise ValueError(f"Recheck {name} against painted station {(x, y)}")
 
 
+def check_bays(parts):
+    """Read the saved stations in gun coordinates, including the two parent transforms."""
+    gun = bpy.data.objects["Linear accelerator"].matrix_world.inverted()
+
+    def stations(label):
+        return sorted((gun @ p.matrix_world.translation).x for p in parts
+                      if p.name.split(".")[0] == label and not p.hide_render)
+
+    rings = stations("Field winding")
+    ribs = stations("Copper winding")
+    end = stations("Terminal")
+    if len(rings) != 12 or len(ribs) != 30 or len(end) != 1:
+        raise ValueError("Expected three receiver bands, nine collars, thirty ribs and a muzzle")
+    if not 4.8 < rings[2] - rings[1] < 5.1:
+        raise ValueError("Check the exposed guide between the last two receiver bands")
+    boundaries = rings[2:] + end
+    for i, (left, right) in enumerate(zip(boundaries, boundaries[1:])):
+        pitch = right - left
+        # The final dark sleeve extends past the last nominal station.
+        if abs(pitch - (2.09 if i == 9 else 1.87)) > .01:
+            raise ValueError(f"Check accelerator pitch at bay {i+1}")
+        group = ribs[3*i:3*i+3]
+        if not left < group[0] < group[2] < right or min(group[1]-group[0], group[2]-group[1]) < .30:
+            raise ValueError(f"Separate three copper ribs in bay {i+1}")
+    print(f"Ten accelerator bays, long receiver interval {rings[2]-rings[1]:.3f} blocks")
+
+
 def check_sky_mount(parts):
+    check_bays(parts)
     collar = bpy.data.objects["Terminal"]
     seal = bpy.data.objects["Terminal seal"]
     if ((collar.matrix_world @ Vector((.5, 0, 0))) -
@@ -374,7 +402,8 @@ def surface_table(scene, parts, prefix):
            '<th>Assigned material</th><th>Materials across up to 81 rays</th><th>Rendered RGB by material</th></tr></thead><tbody>')
     # Thin features can be outnumbered by adjacent materials across the patch.
     expected = {"S29": "Gear brass", "S44": "Breech gold",
-                "S48": "Winding copper", "S49": "m_coolant",
+                "S46": "Cyan conductor", "S47": "Collar gold",
+                "S48": "Winding copper", "S49": "Cyan conductor",
                 "L13": "Amber sight glass", "L14": "Amber sight glass",
                 "L15": "Amber sight glass", "L16": "Recoil gold"}
     for key, (name, _, marker, *_) in report.items():
