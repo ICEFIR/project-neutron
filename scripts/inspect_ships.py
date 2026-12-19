@@ -419,6 +419,21 @@ def check_sky_shadows(scene, parts):
         raise ValueError("Expected three dark closure plates behind the rear collar")
     for cover in covers:
         check_breech_steps(cover)
+    rear = sorted(covers, key=lambda p: p.location.x)
+    if any(b.location.x-a.location.x < .19 or b.scale.y-a.scale.y < .24
+           for a, b in zip(rear, rear[1:])) or rear[0].location.x-scene.objects["Rear pilot"].location.x < .45:
+        raise ValueError("Keep the concentric steps between the pilot and the breech band")
+    for part in parts:
+        if part.name.startswith("Field winding") and part.parent.name != "Receiver" and part.scale.y < 2:
+            raise ValueError("Keep the forward collars proud of the copper coils")
+    leaf = scene.objects["Steering leaf"]
+    planks = [p for p in leaf.children if p.name.startswith("Rudder plank") and not p.hide_render]
+    if len(planks) != 5 or any(p.dimensions.x > .36 or p.dimensions.z > 3.1 for p in planks):
+        raise ValueError("Keep the short five-plank rudder")
+    mount = scene.objects["Ventral booster"]
+    ribs = [p for p in mount.children if p.name.startswith("Thrust rib") and not p.hide_render]
+    if len(ribs) != 8 or not .5 < mount.rotation_euler.y < .6:
+        raise ValueError("Keep the canted booster with eight ribs")
 
 
 def frame_sampler(path):
@@ -477,7 +492,9 @@ def surface_table(scene, parts, prefix):
     if prefix == "S":
         # Check the arm separately from the upright. An end-on cleat and a pile
         # of boxes can preserve the hull bounds while hiding the painted details.
-        stern = ((80, 514, "Stern post"), (64, 491, "Cleat"), (158, 523, "Stern terrace"),
+        stern = ((171, 687, "Hinge"), (295, 667, "Booster jacket"), (278, 684, "Exhaust lip"),
+                 (430, 460, "Plinth cap"), (425, 465, "Plinth step"), (732, 384, "Stem course"),
+                 (80, 514, "Stern post"), (64, 491, "Cleat"), (158, 523, "Terrace return"), (175, 523, "Stern terrace"),
                  (159, 493, "Cargo"), (223, 480, "Locker stud"), (231, 504, "Red case"),
                  (304, 437, "Stack"), (252, 433, "Stack"))
         for x, y, name in stern:
@@ -549,6 +566,7 @@ def surface_table(scene, parts, prefix):
                 "L15": "Amber sight glass", "L16": "Recoil gold"}
     faces = {"S05": ("Cargo", "Oak rail cap"), "S06": ("Locker clasp", "Cradle iron"),
              "S21": ("Catwalk", "Shaded oak"), "S27": ("Chase gun", "Stove plates"),
+             "S28": ("Stem rail", "m_spruce"),
              "S31": ("Outrigger rib", "Bearing steel"), "S39": ("Bed corner", "Darkened copper"),
              "S50": ("Terminal", "Blackened hull iron")}
     for key, (name, _, marker, *_) in report.items():
@@ -829,8 +847,9 @@ def check_salvo(scene, center, radius):
     missiles = [obj for obj in scene.objects if obj.name.split(".")[0] == "Missile" and not obj.hide_render]
     contacts = [obj for obj in scene.objects if obj.name.split(".")[0] == "Hot contact" and not obj.hide_render]
     distant = {(981, 250), (948, 277), (936, 301)}
-    if len(missiles) != 17 + len(distant) or len(contacts) != 4:
-        raise ValueError("Expected seventeen main rounds, three distant rounds and four hot contacts")
+    outbound = {(1040, 230), (1019, 251)}
+    if len(missiles) != 17 + len(distant) + len(outbound) or len(contacts) != 4:
+        raise ValueError("Expected seventeen main rounds, three distant rounds, two outbound and four hot contacts")
     rigs = {obj.parent for obj in missiles}
     if None in rigs or len(rigs) != len(missiles):
         raise ValueError("Each missile needs a separate rig")
@@ -861,6 +880,15 @@ def check_salvo(scene, center, radius):
         else:
             # The pale jacket at the lower rim passes in front of the sphere in this pose.
             u, v, depth = world_to_camera_view(scene, scene.camera, tip)
+            if obj.parent.name.startswith("Outbound round "):
+                point = next((xy for xy in outbound if abs(1344*u-xy[0]) <= 2
+                              and abs(756*(1-v)-xy[1]) <= 2), None)
+                target = scene.objects["Strike plate"].matrix_world.translation
+                motors = [p for p in obj.parent.children if p.name.startswith("Motor jet") and not p.hide_render]
+                if point is None or depth <= 0 or (tip-target).normalized().dot(axis) < .99 or len(motors) != 1:
+                    raise ValueError("Aim both outbound rounds at the battleship with visible motors")
+                outbound.remove(point)
+                continue
             match = next((point for point in distant if abs(1344*u-point[0]) <= 3
                           and abs(756*(1-v)-point[1]) <= 3), None)
             if match:
@@ -885,6 +913,8 @@ def check_salvo(scene, center, radius):
                 if to_center.dot(ray) <= 0 or to_center.cross(ray).length >= radius:
                     raise ValueError("Low incoming round must overlap the field from the front")
                 low_pass.append(obj.name)
+    if outbound:
+        raise ValueError(f"Missing outbound rounds at {sorted(outbound)}")
     if distant:
         raise ValueError(f"Missing distant rounds below the beam at {sorted(distant)}")
     if pending:
@@ -894,7 +924,7 @@ def check_salvo(scene, center, radius):
     if len(low_pass) != 1:
         raise ValueError("Expected one low incoming round in front of the field")
     check_ripples(scene, center, contacts)
-    print(f"Seventeen main and three distant round centers outside the shield, four paired strikes, low pass by {low_pass[0]}")
+    print(f"Seventeen main, three distant and two outbound round centers outside the shield, four paired strikes, low pass by {low_pass[0]}")
 
 
 def check_sky_landscape(scene):

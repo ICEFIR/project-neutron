@@ -89,3 +89,10 @@ At 10× trace the core to the first receiving face. Check the rim, the reflected
 A small marker can fall on a latch instead of its recessed seat, or one collar behind the muzzle. At 10× locate both sides of the boundary in the painting. Trace the model camera ray at the marker and record the first object, face finish and nearby materials. Use separate rays on the raised feature, its shadow and the next repeated part. Compare the display colors only after those identities agree. A bright fleck or thin rim may occupy only a few pixels of a median patch.
 
 When a marker moves, record why and sample both renders again at the corrected location. Keep the reference point fixed. Report any gain from correcting the marker separately from a gain due to modeling or lighting. For a jet, inspect the fin, white core, cooling sparks and ash individually. A main-hull ray cannot identify transparent effects or a different craft.
+
+### Check relief and direction at 10×
+
+- For a raised ring, trace the exposed strip against its neighbor, the shadow on the smaller cylinder and the offset of the next rim. Compare these widths locally. A correct repeat count and outer diameter can still leave the winding almost flush. Check stair corners separately from continuous bevels.
+- Check a pointed bow in plan and in the shot. Mark where the lower hull ends, where the rails converge and which cheek hides the tip. A long overhang can project as a square wall. Recheck clearance after changing the taper.
+- Separate surface grain from seams. Compare a plain patch inside each material, then the boundary and any deliberate diagonal stripe. Reduce random contrast independently of rim shading.
+- For every moving object mark its leading end, motor, recent trail and destination. Trace both directions through a crossing before assigning sides. Verify the actual nose orientation and contact count independently of projected center. Record unseen launch points as inference.

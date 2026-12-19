@@ -46,8 +46,8 @@ Two tentative brass targets remain open. The small S14 rim uses darker cast bron
 | S15 | Brass shrouds over iron sockets | Likely | Paired warm edges surround recessed charcoal faces. Keep some rim in shadow. |
 | S16 | Copper pipe and bronze unions | Likely | Salmon highlights wrap the red elbow below the boxes. Preserve the joint breaks. |
 | S17 | Blackened iron and spruce shelf | Tentative | The lowest course retreats under a narrow brown reveal. Check with the key removed. |
-| S18 | Spruce blade with iron straps | Likely | Upright grain crosses dark horizontal braces. Avoid stretching a single board. |
-| S19 | Ribbed iron and andesite | Tentative | Alternating dark sleeves are clearer than the hidden attachment. Compare with a nozzle. |
+| S18 | Oak planks with bronze straps and iron stiles | Likely | Upright grain crosses dark horizontal braces. Avoid stretching a single board. |
+| S19 | Iron jacket, pewter ribs and bronze band | Tentative | A narrower dark exhaust lip follows the sloping drum. The upper mount disappears into shadow. |
 | S20 | Iron drum, brass strap and blue-grey enamel | Tentative | A pale return stays muted below a gold line. Compare passive enamel with tinted glass. The amber end may be a lens. A separate weakly emissive diffuser interprets the pale underside, which could also be reflected light. |
 | S21 | Oak catwalk with brass posts and iron rails | Likely | Thin lit uprights and darker floor slats span a gap behind the gun. |
 | S22 | Copper header with brass clips | Likely | Pink raised pipe catches one continuous highlight interrupted by unions. |
