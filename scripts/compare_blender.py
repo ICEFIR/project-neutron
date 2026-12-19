@@ -17,7 +17,7 @@ SHOTS = {
         ("Stepped shield cells", (209, 323, 164), (209, 323, 164)),
         ("Windings and beam origin", (458, 401, 236), (454, 405, 236)),
         ("Gears, casing and propellers", (393, 771, 276), (420, 719, 292)),
-        ("Winch, exhaust and transom", (149, 706, 263), (154, 702, 283)),
+        ("Stores, exhaust and transom", (149, 706, 263), (154, 702, 283)),
         ("Chase guns and bow", (490, 550, 243), (517, 528, 226)),
         ("Shield contacts and salvos", (743, 496, 500), (746, 496, 500)),
     ]),

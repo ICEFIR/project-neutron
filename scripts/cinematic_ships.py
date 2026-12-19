@@ -220,7 +220,8 @@ class Ship:
                 depth = min(10, 1 + (x - start) // 2, 2 + (end - x) // 4)
             else:
                 # Broad transom shoulders over a recessed timber course and a narrow keel.
-                width = min(4, 1 + (x-start), 1 + (end-x)//3)
+                # Terminate the three-wide forecastle with a single square stem.
+                width = 0 if x == end else min(4, 1 + (x-start), 1 + (end-x)//3)
                 depth = min(7, 3 + (x-start)//2, 2 + (end-x)//2)
                 if x >= 16:
                     depth = min(depth, 1 + (end-x+2)//3)
@@ -256,6 +257,8 @@ class Ship:
                         finish = "lantern"
                     grid.set(x, y, 2 - layer, finish)
             open_bow = not siege and x >= 19
+            if open_bow and x == end:
+                continue
             gauge = .085 if open_bow else .14
             if x > start and width != previous_width and (siege or x >= -8):
                 for side in (-1, 1):
@@ -308,11 +311,12 @@ class Ship:
                     continue
                 if open_bow:
                     # Leave the fairlead clear between the two horns.
-                    if x in (19, 21, 22, 24, 25, 27):
-                        self.box("Bow stanchion", (x+.5, edge-side*.23, 3.4), (.107, .12, .84), "spruce")
-                        self.box("Stanchion cap", (x+.5, edge-side*.23, 3.85), (.15, .15, .09), "brass")
+                    if x in (19, 21, 22, 24, 25, 26):
+                        station = x + (.9 if x == 26 else .5)
+                        self.box("Bow stanchion", (station, edge-side*.23, 3.4), (.107, .12, .84), "spruce")
+                        self.box("Stanchion cap", (station, edge-side*.23, 3.85), (.15, .15, .09), "brass")
                     # Terminate both handrails on the final stanchion.
-                    span = .5 if x == 27 else 1
+                    span = .9 if x == 26 else 1
                     for z in (3.34, 3.78):
                         self.box("Bow rail", (x+span/2, edge-side*.23, z), (span, gauge, gauge), "spruce")
                     continue
@@ -384,31 +388,37 @@ def engine_room(ship):
                 for depth, width, finish in ((.94, .49, "iron"), (1.02, .34, "bronze"), (1.1, .22, "iron")):
                     ship.box("Inspection socket", (x, y+side*depth, 3.63), (width, .1, width), finish)
             if i == 2:
-                ship.box("Regulator", (x, y+side*.99, 3.59), (.65, .25, .41), "gold")
+                ship.box("Regulator", (x, y+side*.99, 3.65), (.65, .25, .47), "bronze")
+                ship.box("Regulator pin", (x, y+side*1.17, 3.65), (.22, .16, .29), "drive gold")
                 for dx in (-.2, .2):
-                    ship.box("Regulator stud", (x+dx, y+side*1.15, 3.59), (.13, .11, .16), "bronze")
-        for i, top in enumerate((5.45, 6.05) if side < 0 else (5.63, 6.14)):
-            x = -12.99 + i*1.86 - (.24 if side > 0 else 0)
-            ship.box("Flue seat", (x, y, 5.02), (1.35, 1.23, .3), "andesite")
-            ship.box("Flue step", (x, y, 5.27), (1.07, 1, .22), "pewter")
-            if top > 5.5:
-                ship.box("Stack", (x, y, (top+5.34)/2), (.73, .75, top-5.34), "pewter")
-            if top > 6:
-                for z in (5.62, top-.25):
-                    ship.box("Flue belt", (x, y, z), (.88, .88, .17), "iron")
-            ship.box("Throat", (x, y, top-.08), (.72, .72, .16), "iron")
+                    ship.box("Regulator stud", (x+dx, y+side*1.15, 3.65), (.12, .11, .21), "brass")
+        for i, top in enumerate((5.17, 6.54) if side < 0 else (5.28, 6.02)):
+            x = (-12.91, -11.36)[i] if side < 0 else (-13.23, -11.34)[i]
+            # Low square exhaust and narrower raised stack, each with an open rim.
+            ship.box("Flue seat", (x, y, 4.99), (1.16, 1.14, .23), "andesite")
+            if i:
+                ship.box("Flue step", (x, y, 5.23), (.94, .93, .27), "pewter")
+                ship.box("Stack", (x, y, (top+5.36)/2), (.63, .63, top-5.36), "pewter")
+                for z in (5.45, top-.23):
+                    ship.box("Flue belt", (x, y, z), (.72, .72, .105), "iron")
+                for dx in (-.25, .25):
+                    ship.box("Stack edge", (x+dx, y+side*.32, (top+5.36)/2),
+                             (.057, .063, top-5.36), "bearing steel")
+            width = .72 if i else .98
+            ship.box("Throat", (x, y, top-.1), (width-.07, width-.07, .2), "grate")
             for sign in (-1, 1):
-                ship.box("Stack lip", (x+.41*sign, y, top+.08), (.17, .99, .29), "andesite")
-                ship.box("Stack lip", (x, y+.41*sign, top+.08), (.65, .17, .29), "andesite")
-            if i == 1:
+                lip = (width-.13)*sign/2
+                ship.box("Stack lip", (x+lip, y, top+.075), (.13, width, .22), "andesite")
+                ship.box("Stack lip", (x, y+lip, top+.075), (width-.26, .13, .22), "andesite")
+            if i:
                 continue
             wind = random.Random(812 + side)
             for j in range(17):
-                drift = .004*j*j + .22*math.sin(j*1.7+side)
+                drift = .0028*j*j + .23*math.sin(j*1.7+side)
                 for sign in (-1, 1):
-                    size = (.38 + j*.024)*wind.uniform(.67, 1.23)
+                    size = (.27 + j*.024)*wind.uniform(.65, 1.27)
                     local = Vector((x-drift+wind.uniform(-.32, .32), y+sign*size*.65,
-                                    top+.12+j*.158+wind.uniform(-.11, .11)))
+                                    top+.12+j*.177+wind.uniform(-.11, .11)))
                     puff("Steam", ship.root.matrix_world @ local, (size, size, size*1.37), ship.mats["stack vapor"])
         for i in range(3):
             edge = .5+side*(4.36+.075*i)
@@ -416,11 +426,58 @@ def engine_room(ship):
                      (5.69, 1.35, .195), "plank")
             ship.box("Sill lip", (-11.38, edge+side*.66, 2.67+i*.21),
                      (5.67, .055, .045), "bronze")
-        ship.box("Cargo coaming", (-16.46, .5+side*2.75, 3.33), (2.06, .56, .68), "plank")
-        for x in (-16.94, -15.91):
-            ship.box("Cargo rail post", (x, .5+side*2.92, 3.95), (.16, .16, .83), "bronze")
-        for z in (3.76, 4.18):
-            ship.box("Cargo rail", (-16.46, .5+side*2.92, z), (1.93, .13, .15), "spruce")
+
+
+def quarterdeck(ship):
+    # Recessed courses follow the narrowing transom. Leave the working edge
+    # in front of the cargo clear enough to see between the timber posts.
+    for i, half in enumerate((1.37, 1.94, 2.61, 2.98, 3.35)):
+        for tier in range(3):
+            ship.box("Stern terrace", (-18.87+i*.97, .5, 3.1+tier*.2),
+                     (.966, 2*half-tier*.14, .2), "plank")
+    # Low stair onto the machinery deck at the forward edge of the stores.
+    for tier in range(2):
+        ship.box("Locker step", (-14.19, .5, 3.1+tier*.2), (.61, 6.8-tier*.25, .2), "plank")
+    for side in (-1, 1):
+        # Short returns follow the stair between the two rail runs.
+        for j in range(3):
+            x = -18.87+j*.97
+            y = .5 + side*(.99, 1.56, 2.23)[j]
+            for u in (-.41, .41):
+                ship.box("Cargo rail post", (x+u, y, 3.87), (.146, .16, .56), "spruce")
+                ship.box("Post cap", (x+u, y, 4.15), (.16, .18, .07), "bronze")
+            for z in (3.73, 4.03):
+                ship.box("Cargo rail", (x, y, z), (.82, .1, .115), "spruce")
+                if j < 2:
+                    gap = (.57, .67)[j]
+                    ship.box("Cargo return", (x+.485, y+side*gap/2, z), (.15, gap, .115), "spruce")
+    # A single framed crate sits behind the near rail.
+    ship.box("Cargo", (-17.01, .21, 4.03), (.9, .92, .86), "plank")
+    for y in (-.19, .61):
+        ship.box("Crate stile", (-17.56, y, 4.03), (.06, .08, .85), "brass")
+    for z in (3.66, 4.4):
+        ship.box("Crate batten", (-17.56, .21, z), (.06, .77, .08), "oak cap")
+    for side in (-1, 1):
+        ship.box("Cargo strap", (-17.01+side*.49, .21, 4.05), (.091, .98, .90), "oak cap")
+        ship.box("Cargo rim", (-17.01, -.266, 4.03+side*.38), (1.07, .074, .074), "spruce")
+    ship.spar("Cargo diagonal", (-17.44, -.273, 3.71), (-16.58, -.273, 4.35), .078, "spruce")
+    ship.box("Stowage", (-15.94, .37, 4.02), (.95, .91, .84), "plank")
+    ship.box("Tool lid", (-15.94, .37, 4.48), (.985, .955, .08), "oak cap")
+    ship.box("Tool handle", (-15.94, .37, 4.56), (.36, .18, .08), "drive gold")
+    for dx in (-.38, .38):
+        ship.box("Tool strap", (-15.94+dx, -.092, 4.02), (.072, .061, .84), "bronze")
+    ship.box("Spare case", (-16.9, 1.22, 3.88), (.9, .83, .56), "red")
+    # The raised brass locker clears the low red case in front of it.
+    ship.box("Locker", (-14.97, -.74, 4.105), (.94, 1.08, 1.01), "bronze")
+    ship.box("Locker lid", (-14.97, -.74, 4.7), (1.03, 1.14, .18), "gold")
+    for dx in (-.35, .35):
+        ship.box("Locker strap", (-14.97+dx, -1.29, 4.13), (.075, .06, .98), "brass")
+    ship.box("Locker clasp", (-14.97, -1.347, 4.55), (.24, .12, .27), "drive gold")
+    ship.box("Locker stud", (-14.97, -1.42, 4.55), (.13, .053, .12), "drive highlight")
+    ship.box("Red case", (-15.02, -2.14, 3.93), (.92, .91, .66), "red")
+    ship.box("Case lip", (-15.02, -2.14, 4.297), (.95, .94, .074), "red")
+    for dx in (-.39, .39):
+        ship.box("Case seam", (-15.02+dx, -2.605, 3.93), (.068, .053, .63), "rim copper")
 
 
 def build_skyship(ship):
@@ -429,26 +486,15 @@ def build_skyship(ship):
     ship.root.matrix_world = Matrix.Translation(pivot) @ Matrix.Rotation(.042, 4, "Y") @ Matrix.Translation(-pivot)
     ship.hull(False)
     engine_room(ship)
-    for step in range(3):
-        ship.box("Stern terrace", (-17.8+step*.6, .5, 3.1+step*.18),
-                 (5-step*.9, 4.9-step*.4, .2), "spruce")
+    quarterdeck(ship)
     # Leave five open bays between six bright stiles over a recessed dark back.
     ship.box("Intake", (-20.16, .5, 1.68), (.56, 2.86, .84), "iron")
     for z in (1.31, 2.05):
-        ship.box("Vent lip", (-20.53, .5, z), (.28, 2.86, .15), "pewter")
+        ship.box("Vent lip", (-20.48, .5, z), (.20, 2.86, .15), "pewter")
     for i in range(6):
-        ship.box("Vent stile", (-20.52, -.85+i*.54, 1.68), (.22, .16, .64), "pewter")
+        ship.box("Vent stile", (-20.5, -.85+i*.54, 1.68), (.19, .16, .64), "pewter")
     for i in range(5):
         ship.box("Intake slot", (-20.47, -.58+i*.54, 1.68), (.08, .38, .62), "grate")
-    ship.box("Locker stand", (-14.26, -.6, 3.43), (1.14, 1.11, .86), "spruce")
-    ship.box("Locker", (-14.26, -.6, 4.32), (1.14, 1.11, 1.06), "bronze")
-    ship.box("Locker lid", (-14.26, -.6, 4.92), (1.22, 1.2, .23), "gold")
-    ship.box("Locker clasp", (-14.26, -1.25, 4.67), (.22, .16, .44), "iron")
-    ship.box("Red case", (-14.35, -1.92, 3.52), (1, 1, 1.04), "red")
-    ship.box("Case lip", (-14.35, -1.92, 4.06), (1.06, 1.06, .13), "wire")
-    for x in (-16.82, -16.08):
-        ship.box("Cargo strap", (x, .1, 4.94), (.11, 1.02, .94), "bronze")
-    ship.box("Cargo upper", (-16.45, .1, 4.94), (.97, .98, .89), "spruce")
     # Low side brackets project past the cutback, independently of the end rail.
     for side in (-1, 1):
         y = .5 + side*1.62
@@ -465,21 +511,14 @@ def build_skyship(ship):
             ship.box("Keel rib", (x, y-side*.22, -.5), (.3, .71, 1.4), "iron")
             ship.box("Pipe", (x, y, -.84), (3, .3, .28), "copper")
             ship.box("Pipe boss", (x, y, -.84), (.39, .44, .5), "brass")
-    for i in range(6):
-        ship.box("Cargo", (-16.45 + i // 3, -.9 + i % 3, 4), (.98, .98, 1), "crate")
-    for i in range(3):
-        ship.box("Hatch trim", (-16, -.9 + i, 4.54), (1.96, .12, .12), "copper")
-    for tier in range(3):
-        ship.box("Stern fascia", (-17.22, -2.41+tier*.28, 3.16+tier*.26),
-                 (3.71-tier*.39, .78, .28), "spruce")
-    ship.box("Stern post", (-19.68, .96, 3.69), (.42, .41, 1.4), "copper")
-    ship.box("Cleat", (-19.68, .96, 4.34), (1.33, .45, .38), "brass")
-    for side in (-1, 1):
-        for x in (-17, -15.9):
-            ship.box("Stowage", (x, .5 + side * 2.15, 3.86), (1, 1, .95), "crate")
-        ship.box("Winch post", (-17.8, .5 + side * 1.18, 3.84), (.25, .3, 1.78), "copper")
-        ship.box("Winch cap", (-17.8, .5 + side * 1.18, 4.72), (.4, .45, .32), "brass")
-    ship.box("Winch drum", (-17.8, .5, 4.44), (.58, 2.16, .58), "spruce")
+    # The transverse arm projects over the far corner of the transom.
+    ship.box("Post socket", (-19.65, 1.28, 3.16), (.57, .68, .32), "iron")
+    ship.box("Stern post", (-19.65, 1.28, 3.69), (.37, .39, .89), "copper")
+    ship.box("Post band", (-19.65, 1.28, 3.69), (.395, .41, .08), "red")
+    ship.box("Cleat elbow", (-19.65, 1.62, 4.16), (.36, 1.11, .32), "copper")
+    ship.box("Cleat", (-19.65, 2.91, 4.16), (.61, 1.57, .51), "belt")
+    for y in (2.18, 3.64):
+        ship.box("Cleat strap", (-19.65, y, 4.16), (.65, .107, .55), "bronze")
     for side in (-1, 1):
         ship.box("Bow horn", (26.56, .5+side*1.09, 3.6), (.25, .26, 1.23), "iron")
         ship.box("Horn band", (26.56, .5+side*1.09, 3.91), (.31, .32, .14), "bronze")
@@ -1391,8 +1430,8 @@ def stepped_field(center, radius, material):
     # Sample the shared sides of the geodesic cells once, then cull buried voxel faces.
     sphere = bmesh.new()
     bmesh.ops.create_icosphere(sphere, subdivisions=5, radius=1)
-    # Tilt the cells before voxelizing to stagger the crown rows.
-    sphere.transform(Matrix.Rotation(.38, 4, (-.47, -.46, .75)))
+    # Orient the lattice before voxelizing so the cleat shows through an open cell.
+    sphere.transform(Matrix.Rotation(.684566, 4, (-.442, -.393, .80633)))
     cells = art.VoxelGrid()
     pitch = .104
     for edge in sphere.edges:
@@ -1476,7 +1515,7 @@ def sky_shield(center, radius, muzzle, axis):
     tree.links.new(normal.outputs[0], facing.inputs[0])
     tree.links.new(geometry.outputs["Incoming"], facing.inputs[1])
     falloff = next(node for node in tree.nodes if node.type == "MAP_RANGE")
-    falloff.inputs["From Min"].default_value = .691
+    falloff.inputs["From Min"].default_value = .658
     falloff.inputs["From Max"].default_value = .26
     incidence = tree.nodes.new("ShaderNodeMath")
     incidence.operation = "ABSOLUTE"
@@ -1742,7 +1781,7 @@ def sky_fire(gun, mats):
         point = muzzle + axis*dist
         art.add_mach_shock_ring("Wave", point, axis, radius - 1.3, radius, mats["shock"])
         pixel_ring("Wavelet", point, axis, radius, .275, pulse)
-    center = Vector((2.87256, 6.16787, -10.14237))
+    center = Vector((3.076389, 5.799114, -9.407157))
     # Fit the full vessel after the accelerator is aimed, including the fittings.
     hull_radius = max(((part.matrix_world @ vertex.co) - center).length
                       for part in gun.parent.children_recursive if part.type == "MESH"
@@ -1792,7 +1831,7 @@ def sky_fire(gun, mats):
     ember = art.solid_material("Intercept amber", (.89, .29, .024, 1),
                                emission=(1, .32, .028), emission_strength=14)
     burst = random.Random(168)
-    echo = Vector((0.003998, -0.904357, 0.426757)).normalized()
+    echo = Vector((0.005595, -0.912362, 0.409345)).normalized()
     echo_center = center + echo*radius
     for r in (1.04, 1.56):
         pixel_ring("Fading echo", echo_center, echo, r, .14, ripple)
@@ -1803,23 +1842,23 @@ def sky_fire(gun, mats):
     # Last sample, launch offset, shield normal, then cubic handles relative
     # to launch and contact. The lower trails bend independently at both ends.
     flights = (
-        (97, (1.0, 6.02, 2.45), (-0.204554, -0.371295, 0.905703), (-43.102735, -1.629414, 10.160977), (17.851899, 9.07091, 11.882682)),
-        (96, (2.2, 4.3, 3.18), (-0.041861, -0.393477, 0.918381), (-47.817666, 18.372602, 8.523607), (7.362229, -3.279951, 8.364973)),
-        (106, (3.4, 2.58, 3.91), (0.44822, -0.192934, 0.872855), (-21.823717, 1.552667, -12.389263), (19.646679, -5.293634, 26.872201)),
-        (93, (1.0, 0.86, 2.45), (-0.140132, -0.556195, 0.819152), (-44.396761, 9.947571, 0.877019), (9.524555, 3.770671, 12.877282)),
-        (89, (2.2, -0.86, 3.18), (0.260398, -0.567672, 0.780988), (-26.556797, 20.093788, 2.169066), (-6.779688, -2.399837, 12.628526)),
-        (82, (3.4, -2.58, 3.91), (0.43744, -0.705051, 0.558166), (-19.660477, 11.642403, -2.48623), (-28.47266, -3.706939, 27.134797)),
-        (81, (1.0, -4.3, 2.45), (0.357292, -0.664629, 0.65621), (-18.209696, 24.897801, 2.684723), (25.642528, 19.226408, 13.78134)),
-        (69, (2.2, -6.02, 3.18), (0.527804, -0.739583, 0.417661), (-26.659024, 12.179058, -0.859842), (28.109221, 22.250163, 23.229153)),
-        (106, (9.5043, -1.4284, -4.5687), (0.221594, -0.824045, 0.521388), (-32.788257, -15.669733, -6.501913), (23.528433, 2.716654, 1.2909)),
-        (96, (1.1833, 3.7379, -5.0407), (0.35068, -0.709768, 0.610944), (-79.324337, -20.254483, -0.068519), (23.325191, -8.375841, 2.938441)),
-        (95, (6.5817, -2.7759, -4.185), (0.389017, -0.766551, 0.510946), (-30.024344, -7.881233, -5.680467), (68.198366, -6.929065, 0.989825)),
-        (88, (7.6655, -3.9696, -3.5738), (-0.053357, -0.803996, 0.592236), (-38.591581, -15.541512, -4.493337), (47.330797, -11.340599, -6.610264)),
-        (82, (5.1897, -5.8138, -3.099), (0.02493, -0.802399, 0.596267), (-39.304965, -19.262713, -7.726952), (33.710585, -18.631615, -2.501385)),
-        (87, (5.8498, -6.6727, -3.0983), (0.105424, -0.899127, 0.424801), (-93.311327, -32.717474, -3.948925), (28.311048, -9.018945, 3.421289)),
-        (106, (6.5654, -7.4867, -2.7405), (0.27822, -0.933925, 0.22445), (-21.974587, -23.012254, -7.800744), (17.345826, -8.651535, -0.808374)),
-        (106, (6.3, -10.4, -1.77), (-0.240161, -0.911481, 0.333954), (-96.770204, -34.315134, -5.150396), (-6.481987, -19.564737, -0.121089)),
-        (102, (5.12, -8.39, -2.95), (-0.061898, -0.963765, 0.259472), (-69.69177, -33.647622, -5.412473), (-0.98116, -13.345097, 1.794317)),
+        (97, (1.0, 6.02, 2.45), (-0.214851, -0.365479, 0.905684), (-42.997666, -1.594135, 10.162303), (17.848556, 9.036799, 11.910607)),
+        (96, (2.2, 4.3, 3.18), (-0.049961, -0.391362, 0.91888), (-47.813562, 18.374159, 8.523381), (7.358081, -3.286708, 8.367261)),
+        (106, (3.4, 2.58, 3.91), (0.452089, -0.186997, 0.872151), (-21.969454, 1.506852, -12.38089), (19.616351, -5.298068, 26.843902)),
+        (93, (1.0, 0.86, 2.45), (-0.149695, -0.557505, 0.816565), (-44.335364, 9.967155, 0.875416), (9.52778, 3.765147, 12.893633)),
+        (89, (2.2, -0.86, 3.18), (0.258326, -0.572779, 0.777941), (-26.673438, 20.059524, 2.169429), (-6.846014, -2.450565, 12.597854)),
+        (82, (3.4, -2.58, 3.91), (0.446636, -0.708053, 0.546971), (-19.775386, 11.594792, -2.50409), (-28.255779, -3.705304, 27.216065)),
+        (81, (1.0, -4.3, 2.45), (0.362661, -0.669122, 0.648655), (-18.213114, 24.892778, 2.68291), (25.681828, 19.229777, 13.801614)),
+        (69, (2.2, -6.02, 3.18), (0.529178, -0.745935, 0.404415), (-27.249544, 12.01754, -0.868791), (28.422107, 22.085771, 23.198452)),
+        (106, (9.5043, -1.4284, -4.5687), (0.228733, -0.830434, 0.507997), (-32.806613, -15.671375, -6.502881), (23.435694, 2.606483, 1.354785)),
+        (96, (1.1833, 3.7379, -5.0407), (0.359461, -0.713723, 0.601154), (-79.227436, -20.218354, -0.069298), (23.530835, -8.359026, 2.932457)),
+        (95, (6.5817, -2.7759, -4.185), (0.40428, -0.768472, 0.495992), (-29.622789, -7.757151, -5.689225), (69.272852, -6.869109, 0.932504)),
+        (88, (7.6655, -3.9696, -3.5738), (-0.057361, -0.811253, 0.581875), (-38.401242, -15.492435, -4.498983), (47.385475, -11.40805, -6.611262)),
+        (82, (5.1897, -5.8138, -3.099), (0.022971, -0.809814, 0.586236), (-39.146291, -19.223175, -7.73282), (33.751317, -18.710484, -2.503265)),
+        (87, (5.8498, -6.6727, -3.0983), (0.111759, -0.906457, 0.407241), (-93.211092, -32.689662, -3.948526), (28.289825, -9.172704, 3.481392)),
+        (106, (6.5654, -7.4867, -2.7405), (0.317745, -0.929594, 0.186798), (-21.067343, -22.828756, -7.831478), (17.04116, -9.18541, -0.476384)),
+        (106, (6.3, -10.4, -1.77), (-0.244891, -0.91803, 0.311849), (-96.496699, -34.261025, -5.149614), (-6.68014, -19.824187, -0.038165)),
+        (102, (5.12, -8.39, -2.95), (-0.057294, -0.970773, 0.233061), (-69.381558, -33.584434, -5.424018), (-1.226161, -13.625698, 1.958399)),
     )
     # Keep each wake independent. The first tuple marks visible ash after
     # dispersion near launch. The second counts hot samples behind each motor.
@@ -2416,9 +2455,11 @@ def render_ship(shot, args, output_dir):
         key.data.angle = math.radians(4)
         # Lift the visible faces of the engine and accelerator, keeping the keel dark.
         art.add_point_light("Copper bounce", Vector((-6, -16, -1)), 1280, (1, .74, .48), 5)
-        art.add_point_light("Vent bounce", Vector((-24, -3, 3)), 920, (.76, .84, 1), 3)
+        art.add_point_light("Cleat bounce", Vector((-21.93, 1.31, 6.1)), 870, (1, .64, .37), 1.2)
+        art.add_point_light("Locker bounce", Vector((-17.65, -3.6, 6.4)), 455, (1, .71, .45), 1.8)
+        art.add_point_light("Vent bounce", Vector((-24, -3, 3)), 550, (.86, .78, .76), 3)
         art.add_point_light("Engine glint", Vector((-6, -17, 5)), 1750, (1, .78, .56), 5)
-        art.add_point_light("Deck lantern fill", Vector((-12, -7, 7)), 960, (1, .86, .68), 4.2)
+        art.add_point_light("Deck lantern fill", Vector((-11, -5, 6.6)), 1110, (1, .71, .48), 2.8)
         art.add_point_light("Breech glint", Vector((-13, -6, 12)), 2580, (1, .9, .6), 2.5)
         art.add_point_light("Transom bounce", Vector((-16, -10, 5)), 1720, (1, .63, .35), 3)
         art.add_point_light("Chine bounce", Vector((-14, -8, -3.4)), 370, (1, .72, .51), 3.5)
@@ -2542,7 +2583,7 @@ def render_ship(shot, args, output_dir):
                                       emission=(1, .143, .003), emission_strength=4.8)
     ship = Ship(shot, mats)
     if sky:
-        mats["stack vapor"] = art.make_volumetric_smoke_material("Boiler steam", (.74, .8, .87), .74, 6.9)
+        mats["stack vapor"] = art.make_volumetric_smoke_material("Boiler steam", (.82, .82, .85), 1.06, 6.9)
         mats["nose rim"] = art.solid_material("Weathered nose iron", (.125, .094, .075, 1), roughness=.91,
                                                emission=(.25, .17, .11), emission_strength=.088)
         mats["seeker"] = art.solid_material("Smoked seeker", (.018, .012, .009, 1), roughness=.89)

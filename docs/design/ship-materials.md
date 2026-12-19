@@ -17,7 +17,7 @@ Run `just ship-inspect` and open `.agent-tmp/ship-audit/skybattle-materials.html
 
 Below the tiles, the inspection table pairs the proposed material with the first ship polygon under each marker. The last column counts materials across a 9 × 9 patch centered there. Each ray passes through a pixel center on the 1344 × 756 comparison grid. This samples the saved flagship geometry, including glass. It omits fog, effects, other ships and light transport. An empty hit on a shield or exhaust marker is expected.
 
-**Skybattle examples.** S44 hits Breech gold on all 81 rays. The darker S29 teeth and spokes use Gear brass on 78. S46 at (433,348) hits a cyan filament on 14 rays. S47 at (562,336) hits Collar gold on 71. At S48 the old point (543,338) landed on gold. At (521,344) the camera now sees rolled copper. Two pixels right it hits Winding copper on 20 rays including the center. Compare those raised ribs with a Neutron accelerator coil before considering flat cut copper. S49 at (547,348) hits the dedicated Cyan conductor on 17 rays. The old coolant tile introduced orange corners along the stripe. The new insert represents a possible crystal bus. Check its glow against a pale non-emitting glass strip in shadow before choosing a game component.
+**Skybattle examples.** S44 hits Breech gold on all 81 rays. The darker S29 teeth and spokes use Gear brass on 79. S46 at (433,349) hits a cyan filament on 13 rays. S47 at (562,336) hits Collar gold on 70. At S48 the old point (543,338) landed on gold. At (521,344) the camera now sees rolled copper. Two pixels right it hits Winding copper on 22 rays including the center. Compare those raised ribs with a Neutron accelerator coil before considering flat cut copper. S49 at (547,348) hits the dedicated Cyan conductor on 18 rays. The old coolant tile introduced orange corners along the stripe. The new insert represents a possible crystal bus. Check its glow against a pale non-emitting glass strip in shadow before choosing a game component.
 
 Two tentative brass targets remain open. The small S14 rim uses darker cast bronze to keep the hole readable against the plate. S26 uses gold straps that stay visible as the mounts recede. Compare each with the brass casing tile under neutral light before adopting either substitute across the ship.
 
@@ -33,7 +33,7 @@ Two tentative brass targets remain open. The small S14 rim uses darker cast bron
 | S02 | Iron grille and recessed charcoal backing | Tentative | The vertical black slots need depth and a separate top lip. Compare a vent with a painted stripe. |
 | S03 | Cut copper post and brass cleat | Likely | Red upright meets a honey-colored projecting cap. Check below the cap shadow. |
 | S04 | Dark oak planks | Likely | Long brown end courses change direction at the stair. Compare the grain with the crates. |
-| S05 | Spruce crate with oak battens | Likely | A lighter frame surrounds a recessed wooden center. Keep the corner grain visible. |
+| S05 | Wooden crate with oak battens | Likely | The center is dark wood. The model uses quarterdeck oak under lighter oak strips. Keep the corner grain visible. |
 | S06 | Neutron brass facing over timber | Tentative | Yellow edge and dark lid seam interrupt the brown boxes. A pale oak lid is possible. |
 | S07 | Cut copper case | Tentative | Red return and orange top could also be painted wood. Look for edge bands. |
 | S08 | Pale iron service doors on andesite | Likely | Grey slabs and dark panel joints enclose brass fittings. Compare with the warmer deck. |

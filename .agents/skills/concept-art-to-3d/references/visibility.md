@@ -47,3 +47,9 @@ For crossing trails mark the nose and jacket end separately. Use the tangent to 
 A single matched point on a dome can hide a large miss at either side. Sample the visible crown, both shoulders and lower limbs away from impacts. For a sphere, compare the distance from each camera ray to its center with the radius. Report the geometric miss separately from the colored edge in the graded frame. State the sampling scale, color threshold and exclusions. Check the shadowed lattice, glare and rear layer at 10×. Vary radiance in the field's coordinates so a camera move does not drag the pattern.
 
 Fit against the outermost fittings in the firing pose. Inspect which parts determine the radius before changing them. After a refit, check each contact in 3D and compare the projected nose, tangent and luminous tail with the previous shot. Keep launch points independent of the point being struck. A ray hitting the right plate can still miss the painted landmark. Test both.
+
+### Check the fittings that set the boundary
+
+Find the most distant vertices in the posed assembly. View their supports in plan and compare the same area with the painting at 10×. A rail hanging beyond its last upright or a wide end course can distort the fit of the entire sphere. Preserve the overall length, structural support and clearance when testing an alternative. Measure the new extent from the actual vertices again.
+
+Trace individual rays to a post and its projecting head, a chest and its latch, and the near and far outlets. Then check the graded frame at those points. A mesh hit can be correct while a bright lattice edge or steam hides the feature. Try rotating the complete lattice around the field center before changing intensity. Check the opposing limb and crown after every rotation.

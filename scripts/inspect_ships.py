@@ -433,6 +433,16 @@ def surface_table(scene, parts, prefix):
         return labels[index] if index is not None else ("Outside ship", "No ship face")
 
     if prefix == "S":
+        # Check the arm separately from the upright. An end-on cleat and a pile
+        # of boxes can preserve the hull bounds while hiding the painted details.
+        stern = ((80, 514, "Stern post"), (64, 491, "Cleat"), (158, 523, "Stern terrace"),
+                 (159, 493, "Cargo"), (223, 480, "Locker stud"), (231, 504, "Red case"),
+                 (304, 437, "Stack"), (252, 433, "Stack"))
+        for x, y, name in stern:
+            obj, _ = sample(x, y)
+            if obj.split(".")[0] != name:
+                raise ValueError(f"Expected {name} at {(x, y)}, found {obj}")
+        print("S03–09 cleat, stores and two tall stacks visible")
         # S45. A single marker cannot distinguish a clamp from its adjacent opening.
         crown = ((386, 335, "Oxidized clamp iron"), (397, 330, "Sea glass"),
                  (407, 330, "Oxidized clamp iron"), (416, 325, "Amber glass"),
@@ -649,7 +659,7 @@ def check_sky_rim(scene, shell, radius):
     rms = math.sqrt(sum(e*e for e in errors)/len(errors))
     worst = max(map(abs, errors))
     print(f"S54 rim at {len(samples)} rays, RMS {rms:.2f}, maximum {worst:.2f} equivalent pixels")
-    if rms > 6 or worst > 14:
+    if rms > 2 or worst > 5:
         raise ValueError("Check the whole S54 silhouette, including the left shoulder and right limb")
 
 
