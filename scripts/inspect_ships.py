@@ -1410,6 +1410,36 @@ def check_accelerators(bore, stages):
             raise ValueError(f"Check the accelerator pitch on {bore.name}")
 
 
+def check_study_stern(scene, parts):
+    """A turret center alone misses extra gun tiers and an obscured service light."""
+    near = []
+    tiers = Counter()
+    for tube in parts:
+        if tube.name.split(".")[0] != "Broadside":
+            continue
+        side = tube.location.y < .5
+        upper = tube.location.z > 11
+        tiers[side, upper] += 1
+        end = max(v.co.z for v in tube.data.vertices)
+        tip = tube.matrix_world @ Vector((0, 0, end))
+        direction = (tip - tube.matrix_world.translation).normalized()
+        check_path(parts, tube, tip, direction, 40)
+        if side:
+            u, v, depth = world_to_camera_view(scene, scene.camera, tip)
+            x, y = round(1344*u), round(756*(1-v))
+            tx, ty = (1190, 422) if upper else (1252, 455)
+            if depth <= 0 or abs(x-tx) > 14 or abs(y-ty) > 6:
+                raise ValueError(f"Recheck {tube.name} tip at {(x, y)} against {(tx, ty)}")
+            near.append((x, y))
+    if len(tiers) != 4 or set(tiers.values()) != {2}:
+        raise ValueError("Check both pairs of stern guns on each side")
+    pane, = [o for o in parts if o.name.split(".")[0] == "Hatch pane" and o.location.y < .5]
+    start = scene.camera.matrix_world.translation
+    ray = pane.matrix_world.translation - start
+    check_path(parts, pane, start, ray.normalized(), ray.length)
+    print(f"Clear stern tips {sorted(near)} and visible service light")
+
+
 def inspect_leviathan_study(filename, stages):
     """Measure the 120-block studies independently of the numbered baseline."""
     import json
@@ -1420,6 +1450,7 @@ def inspect_leviathan_study(filename, stages):
     parts = ship.root.children_recursive
     ship.check_clearance(False)
     ship.check_hoists()
+    check_study_stern(scene, parts)
     check_framing(scene, parts, False)
     check_gold(parts, False, joints_per_bore=6)
     if stages == 3:

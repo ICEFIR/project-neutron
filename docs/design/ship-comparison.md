@@ -391,6 +391,21 @@ Read the [bridge and art-direction study](leviathan-art-direction.md) alongside 
 
 ### 120-block structural study
 
+#### Aft battery and counter
+
+Start with the [full-frame study](../assets/concept/leviathan-study.html). Switch between the two 120-block ships and keep the same frame alignment while judging the overhang. L61–L63 below describe the earlier 96-block ship.
+
+| Scale | Evidence in the painting | Reconstruction and proposed operation |
+|---|---|---|
+| Full frame | The stern lifts out of the dark belly in two stages. The silhouette carries weight well beyond the last gun. | Both hulls lose depth before they lose the last broad deck courses. Full blocks carry the load. Shorter strakes and shoes wrap the outer corner. Inspect stations 70, 89, 103 and 113 for the transition to the counter. |
+| 3× | An upper gun breaks the skyline beside the bridge. A second, lower group projects over a pitched face. The regular third tier in the earlier study extended the staircase too far aft. | Two levels of enclosed side mounts leave the center for the uptakes. Each shield covers a pair of tubes on a common bearing above a deck plinth. The pairs and mirrored far bank are design inferences. Crews would feed local ready rounds from below, aim outward and return to a loading angle. The still fixes elevation and train. Magazine access, recoil space and safe arcs need separate motion tests. |
+| 6× | A red vertical fitting interrupts the dark side. Short highlights follow the curve above the step in the keel. | A copper service pipe with accessible unions marks the end of the plated belt. The lower return turns back into the hull. These are proposed cooling connections. The image cannot establish fluid type or flow direction. |
+| 10× | A dark framed opening contains one pale upright mark beside a short horizontal projection. The light edge beneath it is thicker than a rail. | Model the frame and sill in partial blocks. Recess a pilot lamp in the service opening so the jamb casts a shadow. Bracket a short inspection walk against the outer plating for access to the strakes. A figure or reflected sky could also explain the pale mark. The walk has no demonstrated crew route yet. |
+
+The earlier check used a turret center as a proxy for the whole group. Check the tip positions, number of levels, visible recess and lower silhouette independently. An unchanged center can hide a change to any of those features.
+
+#### Hull and main battery
+
 Open the [study and interactive cross-sections](../assets/concept/leviathan-study.html) or [editable scene](../../studio/studies/Leviathan-120.blend). The numbered results remain tied to the 96-block baseline. The new study uses a 120 × 17 × 13 structural grid. It scales the machinery and camera distance together to hold the composition. A camera match alone cannot establish in-world size. The keel reaches its full depth under the forward machinery, narrows to five blocks and rises toward the stern. The section viewer measures the hull mesh without the outer ribs and accessories.
 
 **Caliber and recoil.** In the enlarged reference, the muzzle has a thick return around a recessed opening. The honey housing shows an upright wall, a broad diagonal and a narrower underside. A square box lost the diagonal in the test render. Rotating a square 45 degrees lost the wall. The study keeps four flat faces and cuts back each corner. The dry opening is 1.50 blocks square. Both studies keep a 3 × 3 block outer section at the muzzle, jacket, coil collars, field rings and outer sight glass. These are proposed dimensions. The three bores share one transverse trunnion with centers 6.4375 blocks apart. Each jacket can be placed as a manufactured segment with its own trim.
