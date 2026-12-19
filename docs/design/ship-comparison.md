@@ -404,6 +404,19 @@ Start with the [full-frame study](../assets/concept/leviathan-study.html). Switc
 
 The earlier check used a turret center as a proxy for the whole group. Check the tip positions, number of levels, visible recess and lower silhouette independently. An unchanged center can hide a change to any of those features.
 
+#### Following the loads through the ship
+
+At full size the reference reads as one heavy machine from the amber sleeves down to the side belt. At 3× the brightest gap in the earlier study was open sky between the inclined legs. At 10× the painting has a dark vertical plate there, a narrow edge catching light and a succession of ledges across the foot.
+
+| Assembly | Interpretation and build | Review limit |
+|---|---|---|
+| Glass to breech | A four-sided bronze surround seats the damper at the moving receiver. Shallow side plates clear the reduction gear. The upper and lower lips stand proud to give a shadow around the glass. Treat this as a fitted part of the receiver, outside the straight barrel run. | The first deep side plates crossed several teeth. The revised mesh check tests the surfaces of both gears against the new guards in the saved firing pose. A full elevation sweep still needs testing. |
+| Elevation bearing | The wheel turns the battery about its transverse axle. Two inclined legs spread the force onto the projecting platform. A stepped iron web and a split central post stiffen each support. Shoes and struts carry the reaction into the side structure. | Alternate full plates and shorter ledges across the web. At 6× the dark mass should read through steam while the teeth remain distinct above it. Static members do not prove a working drive or a structural rating. |
+| Command tower | Three bracketed lookout levels put the watch above the working deck. Narrow rails and dark undersides separate the floors. The existing signal yard stays with the tower, behind the hoist. | Check the two hoist loads against the rail silhouette. The human refit keeps its pointed arches. The source is too small to establish the glazing pattern. |
+| Forward shoulder | Half courses soften the largest drops below the blunt deck lip. The two diamond lights share an armored seat below the short pipe. Both would be serviced from inside the hull. | These slabs are outer plating and remain outside the structural station count. The light placement is a visual cue. No source establishes a navigation code. |
+
+**Review of the saved frames.** Both studies have cooler fill beneath the bow, thinner low cloud slabs and less light scattered across the bridge. At 3× the bearing is solid below the axle. At 6× the lamp pair is still about ten reference pixels to the right and has less spill on the adjacent blocks. At 10× the refit has brighter, more regular panes and a weaker red signal hood than the painting. The lower hull reads more purple, the steam breaks into fewer clusters and the distant ridges have less tree cover. The close-up targets remain open for these differences.
+
 #### Hull and main battery
 
 Open the [study and interactive cross-sections](../assets/concept/leviathan-study.html) or [editable scene](../../studio/studies/Leviathan-120.blend). The numbered results remain tied to the 96-block baseline. The new study uses a 120 × 17 × 13 structural grid. It scales the machinery and camera distance together to hold the composition. A camera match alone cannot establish in-world size. The keel reaches its full depth under the forward machinery, narrows to five blocks and rises toward the stern. The section viewer measures the hull mesh without the outer ribs and accessories.

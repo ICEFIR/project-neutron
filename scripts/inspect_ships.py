@@ -1410,6 +1410,27 @@ def check_accelerators(bore, stages):
             raise ValueError(f"Check the accelerator pitch on {bore.name}")
 
 
+def check_study_gear(parts):
+    """Surface intersections in the saved pose, including the far side of the battery."""
+    from mathutils.bvhtree import BVHTree
+
+    def surface(obj):
+        vertices = [obj.matrix_world @ v.co for v in obj.data.vertices]
+        return BVHTree.FromPolygons(vertices, [list(face.vertices) for face in obj.data.polygons])
+
+    gears = {o: surface(o) for o in parts if o.type == "MESH" and o.name.startswith("Reduction gear")}
+    expected = {"Receiver lip": 12, "Receiver rim": 12, "Lip stud": 24, "Trunnion web": 14,
+                "Carriage foot": 6, "Foot band": 6, "King post": 4}
+    guards = [o for o in parts if o.name.split(".")[0] in expected]
+    if not gears or Counter(o.name.split(".")[0] for o in guards) != expected:
+        raise ValueError("Check the elevation gear, three receiver surrounds and two bearing supports")
+    for guard in guards:
+        mesh = surface(guard)
+        for gear, other in gears.items():
+            if mesh.overlap(other):
+                raise ValueError(f"{guard.name} cuts into {gear.name}")
+
+
 def check_study_stern(scene, parts):
     """A turret center alone misses extra gun tiers and an obscured service light."""
     near = []
@@ -1451,6 +1472,7 @@ def inspect_leviathan_study(filename, stages):
     ship.check_clearance(False)
     ship.check_hoists()
     check_study_stern(scene, parts)
+    check_study_gear(parts)
     check_framing(scene, parts, False)
     check_gold(parts, False, joints_per_bore=6)
     if stages == 3:
