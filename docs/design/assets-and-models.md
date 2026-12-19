@@ -43,16 +43,16 @@ Defined centrally in `scripts/generate_assets.py` (`PALETTE`) and enforced for b
 - **EMP & disruption:** Deep/mid/glow violet (`#4A1C7A`–`#D698FF`)
 - **Viscous honey & thermal buffers:** Deep/mid/glow amber (`#9C560E`–`#FCCE48`)
 
-## Satin-Metallic Concept-Art Block Direction (Pass 5 & Leviathan Pass 43)
+## Clean Matte Block Surface Direction (Official Art Direction)
 
-Project Neutron preserves crisp nearest-sampled `16×16` Minecraft block silhouettes (zero mirror-chrome or smooth-cylinder loss of voxel identity) while differentiating material light response so gold, copper, steel, and oak read unmistakably like our concept paintings (`scripts/upgrade_skybattle_pass5.py`, `scripts/upgrade_leviathan_pass43.py`, `.agents/skills/concept-art-to-3d/references/compare-page.md`):
+Project Neutron uses **Codex's Clean Matte Block Surface Direction** across all hero renders, in-game textures, and upcoming Leviathan / Skybattle rebuilds. Brass, copper, and iron describe the color, block construction, and subtle bevel wear—not glossy metallic shaders or noisy micro-bump:
 
-| Material Family | 16×16 Tile Construction | Metallic | Roughness | Specular | Micro-Bump |
-|---|---|---:|---:|---:|---:|
-| **Gold & Brass** | Smooth satin base + crisp `1px` pale-lemon catch-edges, horizontal brushed grain (zero diagonal chevrons), subtle corner rivets | `0.36` | `0.44` | `0.46` | `0.032` |
-| **Copper Windings** | Vivid hammered salmon-copper ridges over dark recessed grooves | `0.34` | `0.46–0.48` | `0.42–0.44` | `0.032–0.040` |
-| **Hull Steel & Iron** | 45/55 smooth brushed base + forged plate bevels & restrained corner fasteners (no noisy speckle) | `0.22–0.24` | `0.55–0.58` | `0.36–0.38` | `0.036–0.038` |
-| **Oak & Masonry** | Staggered warm plank lengths & stone courses (matte contrast against satin metal) | `0.00–0.04` | `0.72–0.84` | `0.10–0.35` | `0.034–0.042` |
+| Parameter | Official Target | Visual Intent |
+|---|---|---|
+| **Shader Response (Opaque Blocks)** | `Metallic = 0.0`, `Roughness = 0.86`, `Specular IOR Level = 0.14`, `Coat = 0.0`, **unmodified normals** | Crisp, clean Create-style block planes shaped by sunlight, sky fill, contact shadows, and warm bounce—zero metallic glare or noisy bump static. |
+| **16×16 Tile Construction** | Smooth restrained dark charcoal/steel & ochre-brass faces with crisp `1px` pale catch-edges and dark border joints | Every full block reads cleanly side-by-side at thumbnail and `10×` crop scale; zero noisy speckle or repeated diagonal chevrons across flat walls. |
+| **Material Differentiation** | **Iron/Steel:** charcoal face + subtle cool-grey bevel; **Brass/Gold:** warm ochre face + pale top bevel + dark joint; **Copper:** red-brown body; **Oak:** matte warm planks | Distinct silhouette & color readability even in deep shadow without relying on specular highlights. |
+| **Reflective / Luminous Exceptions** | Water, sight glass (`IOR 1.46`), glowing honey chambers, cyan accelerator bands, pilot lamps, shield fields | Reserve specular reflection and emission strictly for fluids, glazing, and active energy/light sources. |
 
 - **Ordnance & Effects Invariants:** Keep VLS missile launcher blast covers full-height and structurally sealable; drive shield missile impact glow through tight (`~3.4m`) curved 3D hex cells without obscuring hull silhouettes; keep `Guide crystal` bus tiles 100% pure luminous white-cyan (`Emission = 1.45`); render Leviathan Mach shockwave arcs in crisp cool-silver translucent vapor over soft backlit ember smoke + pinpoint sparks.
 - **Permanent Visual Comparison Hub:** Open [latest-compare.html](../assets/concept/latest-compare.html) (regenerated automatically by `just compare-page`) to drag-wipe **Before ↔ Latest** and **Concept ↔ Latest** plus inspect `3×` and `10×` crops across both Skybattle and Leviathan passes.
