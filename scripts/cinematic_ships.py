@@ -1713,16 +1713,17 @@ def sky_fire(gun, mats):
 def valley_materials(mats, sky):
     """Original 16px tiles. Cluster neighboring texels into strata, tufts and ripples."""
     rng = random.Random(814)
-    water_tiles = (("stream", (.071, .266, .397), .31), ("run", (.089, .298, .402), .33),
-                   ("shallows", (.106, .329, .409), .34), ("shoal", (.118, .36, .42), .36)) if sky else (
+    water_tiles = (("stream", (.076, .135, .251), .31), ("run", (.113, .173, .277), .33),
+                   ("shallows", (.151, .225, .305), .34), ("shoal", (.175, .269, .325), .36)) if sky else (
                        ("stream", (.075, .30, .44), .2), ("shoal", (.14, .43, .47), .27))
+    scree = (("scree", (.236, .205, .227), .91),) if sky else ()
     for key, color, roughness in (
         ("turf", (.205, .32, .12), .84), ("bank", (.39, .26, .16), .88),
         ("shingle", (.56, .5, .39), .89), ("bark", (.22, .13, .08), .88),
         ("needles", (.086, .23, .14), .82), ("fir", (.16, .31, .13), .82),
         ("oak", (.23, .36, .115), .82), ("moss", (.17, .265, .1), .89),
         ("slate", (.35, .34, .37), .84), ("ice", (.82, .88, .96), .68),
-        *water_tiles,
+        *water_tiles, *scree,
     ):
         water = key in ("stream", "run", "shallows", "shoal")
         if sky:
@@ -1786,6 +1787,7 @@ def tree_crown(grid, rng, x, y, ground, conifer=True, *, tiered=False):
                 if corner and (conifer or rng.random() < .55):
                     continue
                 grid.cells.setdefault((x+i, y+j, z), leaves)
+    return top
 
 
 def sky_islands(mats):
@@ -1852,7 +1854,15 @@ def mountains(mats, sky):
             if sky:
                 # Keep the river bend in view between the rudder and lower impact.
                 channel = 13*math.sin((v-69)*.088) - 2.4 + 2.8*math.sin(v*.25)
+                # Back-project the bend, pool and outlet onto the water plane.
+                # Join the distant course upstream of the sunlit terrace.
+                if 47 < v < 102:
+                    blend = min(1, (v-47)/10, (102-v)/14)
+                    bend = -12 + .58*(v-64) + .55*math.sin((v-64)*.43)
+                    channel += blend*(bend-channel)
                 river = abs(u - channel)
+                pool = math.hypot(u+7, (v-75)*.94)
+                river = min(river, max(0, pool-5.1))
             else:
                 # The river runs across the valley, with two bends below the keel.
                 river = abs(v - (143 + 12*math.sin(u*.094) + 6*math.sin(u*.19) + 1.3*math.cos(u*.48)))
@@ -1873,11 +1883,24 @@ def mountains(mats, sky):
                     spur_height = 24.17 - .37*spur - 1.67*max(0, spur-2)
                     bank = min(math.hypot(u-42, v-32), math.hypot(u-54, v-33))
                     relief = max(relief, spur_height + .23*rock, 17.5 - bank*.58 + .46*rock)
+                if -11 < u < 14 and 33 < v < 69:
+                    # An oak rises from the lip of a gravel terrace. Broken
+                    # slate steps drop away toward the camera.
+                    terrace = math.hypot((u+1)*.73, (v-50)*.79) + .34*math.sin(1.3*v)
+                    ledge = 6.4 - max(0, terrace-4.9)*1.05
+                    spur = 8.59 - .72*math.hypot(u+.4, v-45.9)
+                    # Offset adjoining scree ridges so they catch separate shadows.
+                    spur += .69*math.sin(2.4*u + .67*v) + .34*math.cos(v*1.45)
+                    relief = max(relief, ledge + .16*rock, spur + .46*rock)
                 height = max(1, round(scale * relief))
             else:
                 # Low foothills leave the switchback visible below the elevated bow.
                 height = max(1, round(scale*(ridge+rock)), round(2+rock+max(0, v-148)*(.55+.26*math.sin(u*.17))))
-            if river < (9 if sky else 19):
+            if sky and -10 < u < 5 and 39 < v < 59:
+                height = min(height, max(1, round((river-3)*2.4)))
+            elif sky and -14 < u < 6 and 71 < v < 89 and 3.5 <= river < 9:
+                height = max(1, round((river-3)*1.34))
+            elif river < (9 if sky else 19):
                 height = min(height, max(1, round((river-(3 if sky else 11))*1.3)))
             heights[x, y] = 0 if river < (3.5 if sky else 11.5) else height
             if not heights[x, y]:
@@ -1907,6 +1930,13 @@ def mountains(mats, sky):
             cap = stone
         else:
             cap = "shingle" if h <= 2 else "turf"
+        if sky and -8 < x/scale < 6 and 38 < y/scale < 57 and h > 5.5*scale:
+            if y/scale < 47.5 + math.sin(x*.7):
+                cap = "scree" if (x + 2*y)//3 % 4 else "slate"
+            elif math.hypot((x/scale+1)*.86, (y/scale-51)*.76) < 3.67 + .64*math.sin(y*.64):
+                cap = "shingle"
+        if sky and -12 < x/scale < 5 and 71 < y/scale < 87 and h <= 5:
+            cap = "shingle"
         if (x, y) in shelves and cap == "ice":
             snow.set(x, y, 4*(h+1), "ice")
             cap = "slate"
@@ -1919,8 +1949,23 @@ def mountains(mats, sky):
         grid.set(x, y, h, cap)
     # Plant after surfacing. Avoid burying branches in cliffs or growing through neighbors.
     occupied = set()
+    if sky:
+        # Reserve the bank oaks before scattering the rest of the forest.
+        grove = random.Random(5)
+        for u, v in ((-6.9, 50.3), (-16.8, 66.7), (-19, 62), (5, 54), (-21.5, 55), (-17, 71)):
+            x, y = round(u*scale), round(v*scale)
+            if not heights[x, y]:
+                raise ValueError("Riverbank oak needs a dry footing")
+            crown = tree_crown(grid, grove, x, y, heights[x, y], conifer=False)
+            # Drop a few clumps below the squared skirt and fill out one shoulder.
+            for i, j, dz in ((-1, -1, -4), (0, -1, -4), (2, 0, -2),
+                             (2, -1, -2), (-2, 0, -1), (-2, 1, -1), (-1, -2, -1)):
+                grid.cells.setdefault((x+i, y+j, crown+dz), "oak")
+            occupied.update((x+i, y+j) for i in range(-4, 5) for j in range(-4, 5))
     for (x, y), h in heights.items():
         if (x, y) in shelves:
+            continue
+        if sky and -12 < x/scale < 6 and 31 < y/scale < 84:
             continue
         summit = sky and grid.cells[x, y, h] == "ice" and x > 0 and rng.random() < .023
         if (not summit and grid.cells[x, y, h] != "turf") or y > (218 if sky else 310) or (x, y) in occupied:
@@ -1943,6 +1988,9 @@ def mountains(mats, sky):
                 if grid.cells.get((x+i,y+j,h)) == "turf" and rng.random() < .6:
                     grid.set(x+i,y+j,h,"moss")
     if sky:
+        for u, v in ((-3, 52), (-4, 51), (1, 55), (4, 50), (4, 52), (2, 56)):
+            x, y = round(u*scale), round(v*scale)
+            grid.set(x, y, heights[x, y]+1, "moss")
         for u, v in ((40, 32), (43, 33), (51, 32), (54, 33), (56.5, 32), (51, 51)):
             x, y = round(u*scale), round(v*scale)
             tree_crown(grid, rng, x, y, heights[x, y], tiered=True)
@@ -2353,7 +2401,7 @@ def render_ship(shot, args, output_dir):
         separate = haze_nodes.nodes.new("ShaderNodeSeparateXYZ")
         haze_nodes.links.new(position.outputs["Generated"], separate.inputs[0])
         # Thin the veil below the distant ridgeline to preserve the valley floor.
-        for socket, minimum, maximum in (("Density", .0014, .0041), ("Emission Strength", .00015, .00097)):
+        for socket, minimum, maximum in (("Density", .00069, .0041), ("Emission Strength", .000065, .00097)):
             altitude = haze_nodes.nodes.new("ShaderNodeMapRange")
             altitude.inputs["From Min"].default_value = .39
             altitude.inputs["From Max"].default_value = .66
@@ -2376,7 +2424,10 @@ def render_ship(shot, args, output_dir):
         art.add_point_light("Pine bank sun", Vector((102, -9, -29)), 22000, (1, .79, .51), 13)
         art.add_point_light("Mountain rim", Vector((182, -14, -27)), 32000, (1, .61, .26), 15)
         art.add_point_light("Snow light", Vector((147, -16, -17)), 3400, (1, .78, .46), 12)
-        art.add_point_light("Riverbank sun", Vector((69, 86, -64)), 3100, (1, .64, .39), 13)
+        art.add_point_light("Riverbank sun", Vector((69, 62, -58)), 1950, (1, .37, .35), 4)
+        art.add_point_light("Pool glint", Vector((103, 93, -69)), 6150, (1, .57, .26), 2.5)
+        art.add_point_light("Oak edge", Vector((58, 67, -57)), 2400, (1, .94, .38), 2)
+        art.add_point_light("Gravel glint", Vector((55, 101, -68)), 2750, (1, .68, .38), 4)
         art.add_point_light("Horizon gold", Vector((128, -24, 13)), 56000, (1, .55, .065), 23)
         art.add_point_light("Island break", Vector((70, -4, -11)), 10300, (1, .58, .43), 8)
         art.add_point_light("Sun patch", Vector((55, 10, -37)), 67000, (1, .53, .19), 12)

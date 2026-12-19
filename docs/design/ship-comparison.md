@@ -44,7 +44,7 @@ The stern winch, enclosed drive and transit locks explain handling and support i
 
 ### Landscape and scale
 
-Both scenes use original 16×16 textures on a culled valley mesh. A close camera study shows a jagged grass edge on the earth, gravel steps, a turquoise bank and darker blue channel. Skybattle varies four opaque water tiles across the bank and channel. Each top face spans one tile with a whole-texel offset. The four finishes use 242 to 256 distinct offsets each. Short glints still repeat near the camera. The siege valley retains two water finishes. They do not model flow or refraction. At trailer distance the valley reads through the bank outline and snow line. Most fine texels disappear in haze. Skybattle exposes the channel below the keel. The siege shot mostly exposes the distant ridge.
+Both scenes use original 16×16 textures on a culled valley mesh. A close camera study shows a jagged grass edge on the earth, gravel steps, a pale bank and darker blue channel. Skybattle varies four opaque water tiles across the bank and channel. Each top face spans one tile with a whole-texel offset. The four finishes use 246 to 256 distinct offsets each. Short glints still repeat near the camera. The siege valley retains two water finishes. They do not model flow or refraction. At trailer distance the valley reads through the bank outline and snow line. Most fine texels disappear in haze. Skybattle exposes the channel below the keel. The siege shot mostly exposes the distant ridge.
 
 ## Skybattle
 
@@ -88,9 +88,11 @@ In the earlier shadow study we rendered the same 1344 × 756 crop at 12 samples 
 
 **Island and ridge at 10×.** The earlier near island occupied rows 409–508 with its crowns merging into a green block. In the painting the leaves start near 438 and the rock ends near 510. Back-project the trunk bases onto the grass, then check their tips separately. Using a 0.428-block pitch here separates the short trees from the taller middle oak. The grass height and underlying soil vary by column. At this distance the 16 × 16 pixels mostly blend. Read the grass edge and stone in steps across several blocks.
 
-The old snow, rock and foliage had similar average color to the reference in a broad crop, yet snow continued down the exposed wall. Check the ridge in two bands on the review grid. Sample every second pixel from (1140,460) to (1320,510) for needles and snow, then (1140,510) to (1320,581) for rock. Stop before the upper bounds. Intersect just the valley and thin snow meshes, taking the nearer hit. This ignores smoke, haze, cutout alpha and flying objects. The saved camera found oak starting at row 440 and stone at 3236 of 3240 wall samples. A quarter-block layer sits above the ledges. The spruce tops and the smoke trails crossing the crest still differ in spacing from the painting. The bare spur beneath the low missile and the foreground pine bank now step down toward the viewer. Moving the amber haze back brought out the rock grooves but cooled the floor under the keel. Its red median fell from 72 to 66 against 79 in the painting. Revisit the light below the hull before changing the grass palette again.
+The old snow, rock and foliage had similar average color to the reference in a broad crop, yet snow continued down the exposed wall. Check the ridge in two bands on the review grid. Sample every second pixel from (1140,460) to (1320,510) for needles and snow, then (1140,510) to (1320,581) for rock. Stop before the upper bounds. Intersect just the valley and thin snow meshes, taking the nearer hit. This ignores smoke, haze, cutout alpha and flying objects. The saved camera found oak starting at row 440 and stone at 3235 of 3240 wall samples. A quarter-block layer sits above the ledges. The spruce tops and the smoke trails crossing the crest still differ in spacing from the painting. The bare spur beneath the low missile and the foreground pine bank now step down toward the viewer. Moving the amber haze back brought out the rock grooves but cooled the floor under the keel. The river study below adjusts the low haze and adds local illumination.
 
-In the low camera study the gravel steps and grass fringe remain distinct, but shallow water still ends abruptly at the dark channel. The refitted bend exposes pale banks below the nacelle. The floor now has more contrast. The gravel is broader and the near bank is darker than painted.
+**River under the drive.** Follow the painted water from the pool at (484,664) through (433,710) to (384,746). Rays onto the water plane land near (−7.4,74.0), (−11.7,64.5) and (−15.5,58.2) in the terrain generator's horizontal coordinates. In `6e02a55` grass, shoal and gravel occupied these three rays. Opening the bend and widening the pool put all three on the stream. At two-pixel spacing the saved mesh shows water across 345 pool samples, 80 bend samples and 90 outlet samples. A separate check walks edge neighbors across the whole water surface.
+
+**Terrace at 10×.** A gravel ledge projects over the near shore. The oak starts on solid ground, even though the ray through the crown would meet water farther back. Reserve space for six bank oaks before scattering trees. A stepped rock spur breaks up the foreground. The sunlit gravel measures 176/143/113 against 172/137/107 in the painting. The pool measures 90/80/74 against 85/75/75. The oak still looks too gray. The painting shows a more irregular gravel edge and longer lateral shadows. The water is still opaque and the dark channel transition needs a separate close-camera study before a low flyover.
 
 The first haze test flattened the river. A separate volume now starts behind the deck and grades from cool light on the left into amber on the right. Compare the per-channel image medians over fixed rectangles in the 1344 × 756 grid. The bounds include multiple surfaces. These measurements check broad color relationships and include the effect of moving the ridges.
 
@@ -99,10 +101,10 @@ A global saturation trial pushed the blue median of the distant ridge down to 26
 | Region | Bounds | Painting | ae08d70 | 022e192 | Latest |
 |---|---|---|---|---|---|
 | Solar halo | 1240,125 to 1323,173 | 251/224/166 | 250/220/175 | 250/223/182 | 251/223/183 |
-| Distant ridge | 918,384 to 998,421 | 193/137/98 | 173/128/86 | 177/133/94 | 188/145/110 |
+| Distant ridge | 918,384 to 998,421 | 193/137/98 | 173/128/86 | 177/133/94 | 188/145/109 |
 | Island | 916,441 to 1007,501 | 113/83/57 | 113/91/45 | 118/92/50 | 105/84/53 |
-| Snow and trees | 1170,464 to 1328,532 | 135/106/78 | 141/108/67 | 144/115/93 | 143/106/83 |
-| Valley floor | 400,665 to 600,739 | 79/73/66 | 74/66/53 | 73/73/62 | 66/74/63 |
+| Snow and trees | 1170,464 to 1328,532 | 135/106/78 | 141/108/67 | 144/115/93 | 142/106/82 |
+| Valley floor | 400,665 to 600,739 | 79/73/66 | 74/66/53 | 73/73/62 | 86/82/73 |
 
 ### Field and missile paths
 
@@ -341,6 +343,6 @@ The previous trial used the origins of `Muzzle frame` and `Glazing bar.025`. Mov
 The viewer checks these SHA-256 digests before pairing crops. Reinspect changed images before replacing their digests.
 
 - `banner-skybattle.jpg` `41f1af29d37059a67d5eafbfb3ea273475de42b22940e94683fca8963b25f69a`
-- `render-blender-skybattle.png` `5039ed0882b6aea4431142f3cd091e58d8db92c452b49d29619ec4bc5e363ed3`
+- `render-blender-skybattle.png` `542ef72b37e8afa31f115f329aee8cb62f867e19116699fbfd0537869a21a417`
 - `concept-super-cannon.jpg` `6aa930ca0fe680e1d2c9ba2c488a8da56ccddfe5f5a63370b4b775900f7c8e1e`
 - `render-blender-super-cannon.png` `ddf9f1aaf1bbe433ea3c4f84e983a6be57f61c374ba5375e5adb60f8df3046cc`

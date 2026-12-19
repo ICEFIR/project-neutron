@@ -651,22 +651,52 @@ def check_sky_landscape(scene):
         raise ValueError("Keep snow and spruce on the crest")
     print(f"Near canopy starts at y = {min(leaves)}, rock at {rock}/{cliff.total()} cliff samples")
 
+    # Test the connected course as three separate views. A wide lake alone
+    # can cover the same pixel count as a pool with a narrow outlet.
+    water = {"Alpine stream", "Alpine run", "Alpine shallows", "Alpine shoal"}
+    for label, bounds, allowed, fraction in (
+            ("pool", (503, 645, 549, 675), water, .90),
+            ("bend", (425, 696, 445, 712), water, .85),
+            ("outlet", (382, 732, 402, 750), water, .85),
+            ("bank oak", (449, 678, 483, 707), {"Alpine oak"}, .50),
+            ("gravel terrace", (509, 690, 579, 713), {"Alpine shingle"}, .65),
+            ("rock spur", (515, 721, 567, 751), {"Alpine scree", "Alpine slate"}, .50)):
+        hits = [mat in allowed for _, mat in samples(layers, bounds)]
+        if sum(hits) < fraction * len(hits):
+            raise ValueError(f"Recheck {label} beneath the drive, only {sum(hits)}/{len(hits)} hits")
+        print(f"Valley {label} at {sum(hits)}/{len(hits)} samples")
+
 
 def check_river_tiles(mesh):
     """Check UV pitch and phase diversity on the visible river surface."""
     names = {"Alpine " + key for key in ("stream", "run", "shallows", "shoal")}
     slots = {i: mat.name for i, mat in enumerate(mesh.materials) if mat.name in names}
     phases = {name: set() for name in names}
+    cells = set()
     uv = mesh.uv_layers.active.data
     for face in mesh.polygons:
         if face.material_index not in slots or face.normal.z < .99:
             continue
+        # Each quad has independent vertices. Compare centers in voxel units.
+        pitch = 1.75/1.85
+        cells.add(tuple(round(c/pitch - .5) for c in face.center.xy))
         corners = [uv[i].uv for i in face.loop_indices]
         if any(abs(t*16-round(t*16)) > .001 for corner in corners for t in corner):
             raise ValueError("Water UVs must start on whole texels")
         if sorted((v-corners[0]).length_squared for v in corners) != [0, 1, 1, 2]:
             raise ValueError("Keep one full ripple tile per water block")
         phases[slots[face.material_index]].add(tuple(t % 1 for t in corners[0]))
+    # Reject isolated puddles and diagonal-only links between adjacent bends.
+    if cells:
+        stack = [cells.pop()]
+        while stack:
+            x, y = stack.pop()
+            for neighbor in ((x-1, y), (x+1, y), (x, y-1), (x, y+1)):
+                if neighbor in cells:
+                    cells.remove(neighbor)
+                    stack.append(neighbor)
+        if cells:
+            raise ValueError("Restore the continuous Skybattle river surface")
     for name, offsets in sorted(phases.items()):
         if len(offsets) < 16:
             raise ValueError(f"Vary the ripple offsets on {name}")
@@ -694,7 +724,7 @@ def inspect_scene(name, camera):
 
     required = ("turf", "sod", "bank", "slate", "bark", "oak", "moss", "needles", "fir", "shingle", "stream", "shoal")
     if name == "skybattle":
-        required += ("run", "shallows")
+        required += ("run", "shallows", "scree")
         check_tiles(scene.objects["Snow shelves"].data, ("ice",))
         check_tiles(scene.objects["Sky island"].data, ("turf", "sod", "bank", "slate", "bark", "oak", "moss"))
     else:

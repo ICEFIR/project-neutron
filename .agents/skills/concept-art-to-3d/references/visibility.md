@@ -21,3 +21,11 @@ For Skybattle the aft rotor shows four tips around the whole hub. Four tips on t
 ## Verify apparent depth
 
 A dark square can read as a hole even when its mesh projects beyond the rim. In a section through the socket, measure the outer face of the key against each rim piece in local coordinates. Repeat on the mirrored assembly. Confirm that a ray from the camera through the opening reaches the intended surface, then test an intentionally protruding key in a disposable copy.
+
+## Recover terrain behind a foreground object
+
+Follow the visible shores on both sides of the occluder. Mark the pool, narrow bend, outlet, exposed stone, canopy and sunlit bank separately. Intersect camera rays with the water plane first, then test plausible heights for tree roots and ledges. Convert those hits into the terrain's own axes. A crown can project onto water while its trunk stands on dry ground. Check the ground column before planting and reserve the crown footprint before scattering other trees.
+
+Compare a map of the nearest terrain material with the graded frame. Record which objects, cutouts and atmospheric layers the map omits. Use several small sample windows along the channel. Total water coverage can look right with a missing bend. Check continuity on the terrain grid separately. On Skybattle the pool below the drive was mostly gravel and foliage in the earlier model. Changing the water shader could only affect a small fraction of the patch.
+
+Check the light on each receiving surface. Test a bank highlight against both the opposite shore and the foreground gravel. A local light that restores the distant patch can wash out the nearer ledge. Recheck distant silhouettes after terrain edits, since a procedural planting pass may now consume random numbers in a different order.
