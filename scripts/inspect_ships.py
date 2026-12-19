@@ -6,6 +6,7 @@ import argparse
 from base64 import b64encode
 from html import escape
 import csv
+import math
 from pathlib import Path
 import sys
 
@@ -254,6 +255,56 @@ def check_framing(scene, parts, sky):
             raise ValueError(f"Recheck {name} against painted station {(x, y)}")
 
 
+def check_drive(scene, parts):
+    """Compare actual paddle ends, shaft lines and the depth of each service socket."""
+    pods = [ob for ob in parts if ob.name.split(".")[0] == "Drive pod"]
+    if len(pods) != 2:
+        raise ValueError("Expected two drive pods")
+    for pod in pods:
+        rotors = sorted((ob for ob in pod.children if ob.name.startswith("Propeller")),
+                        key=lambda ob: ob.location.x)
+        if len(rotors) != 2 or (rotors[0].location.yz - rotors[1].location.yz).length > .001:
+            raise ValueError(f"Realign both rotor centers on {pod.name}")
+        for rotor, expected in zip(rotors, (4, 6)):
+            axis = rotor.matrix_local.to_3x3() @ Vector((1, 0, 0))
+            if axis.yz.length > .001:
+                raise ValueError(f"Align the spin axis of {rotor.name} with its shaft")
+            # One radial direction per paddle. Its front and back plates share the same tip.
+            ends = {}
+            for ob in rotor.children:
+                if not ob.name.startswith("Blade") or ob.hide_render:
+                    continue
+                direction = ob.location.yz.normalized()
+                key = tuple(round(v, 4) for v in direction)
+                reach = max((ob.matrix_local @ v.co).yz.dot(direction) for v in ob.data.vertices)
+                ends[key] = max(ends.get(key, 0), reach)
+            if len(ends) != expected or min(ends.values()) < 3.6:
+                raise ValueError(f"Expected {expected} full paddles on {rotor.name}")
+            angles = sorted(math.atan2(z, y) for y, z in ends)
+            for a, b in zip(angles, angles[1:] + [angles[0] + math.tau]):
+                if abs(b - a - math.tau/expected) > .001:
+                    raise ValueError(f"Uneven paddle spacing on {rotor.name}")
+            if rotor == scene.objects["Propeller.001"]:
+                tips = []
+                for (y, z), reach in ends.items():
+                    tip = rotor.matrix_world @ Vector((0, reach*y, reach*z))
+                    u, v, _ = world_to_camera_view(scene, scene.camera, tip)
+                    tips.append(Vector((1344*u, 756*(1-v))))
+                for target in ((620, 480), (676, 507), (690, 564), (650, 616)):
+                    if min((p - Vector(target)).length for p in tips) > 10:
+                        raise ValueError(f"Check forward blade at {target}")
+        side = 1 if rotors[0].location.y > .5 else -1
+
+        def outer_face(obj):
+            return max(side*(obj.matrix_local @ v.co).y for v in obj.data.vertices)
+
+        plug, = [ob for ob in pod.children if ob.name.split(".")[0] == "Plug"]
+        rim = [ob for ob in pod.children if ob.name.startswith(("Service rail", "Service lintel"))]
+        if (len(rim) != 4 or min(map(outer_face, rim)) - outer_face(plug) < .1
+                or any(ob.hide_render or ob.active_material.name != "Drive gold" for ob in rim)):
+            raise ValueError(f"Recess the service plug inside its four gold rails on {pod.name}")
+
+
 def check_bays(parts):
     """Read the saved stations in gun coordinates, including the two parent transforms."""
     gun = bpy.data.objects["Linear accelerator"].matrix_world.inverted()
@@ -405,8 +456,9 @@ def surface_table(scene, parts, prefix):
     yield ('<table><thead><tr><th>Part</th><th>Target, confidence and evidence</th><th>Grid</th><th>Center face</th>'
            '<th>Assigned material</th><th>Materials across up to 81 rays</th><th>Rendered RGB by material</th></tr></thead><tbody>')
     # Thin features can be outnumbered by adjacent materials across the patch.
-    expected = {"S29": "Gear brass", "S30": "Gear brass",
-                "S33": "Weathered drive copper", "S34": "Drive gold", "S44": "Breech gold",
+    expected = {"S20": "Blue grey enamel", "S29": "Gear brass", "S30": "Gear brass",
+                "S33": "Weathered drive copper", "S34": "Drive gold",
+                "S35": "Blackened hull iron", "S37": "Blackened hull iron", "S44": "Breech gold",
                 "S46": "Cyan conductor", "S47": "Collar gold",
                 "S48": "Winding copper", "S49": "Cyan conductor",
                 "L13": "Amber sight glass", "L14": "Amber sight glass",
@@ -414,6 +466,8 @@ def surface_table(scene, parts, prefix):
     for key, (name, _, marker, *_) in report.items():
         x, y = point(marker)
         obj, material = sample(x, y)
+        if key == "S37" and obj != "Rotor boss.001":
+            raise ValueError(f"Check the exposed forward hub at {marker}, hit {obj}")
         if key in expected and material != expected[key]:
             raise ValueError(f"Recheck {key} marker at {marker}: hit {material}, expected {expected[key]}")
         colors = defaultdict(list)
@@ -657,6 +711,7 @@ def inspect_scene(name, camera):
     if sky:
         check_river_tiles(valley)
         check_sky_landscape(scene)
+        check_drive(scene, parts)
         check_sky_mount(parts)
         check_sky_shadows(scene, parts)
         guns = [p for p in parts if p.name.split(".")[0] == "Chase gun"]

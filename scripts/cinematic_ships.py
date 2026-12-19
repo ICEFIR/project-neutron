@@ -511,12 +511,23 @@ def build_skyship(ship):
             ship.box("Trim nozzle", (-11.78-i*.29, .5+side*2.14, -3.69-i*.54),
                      (1.26, 1.32, .64), "iron" if i%2 else "andesite", rotation=Euler((0, .56, 0)))
         ship.box("Trim cradle", (-11.78, .5+side*2.14, -3.27), (1.6, 1.21, 1.41), "bronze")
-        ship.axle("Trim plug", -10.0, .5 + side*2.1, -4.16, .44, .26, "red")
-        ship.box("Trim fairing", (-6.7, .5+side*2.76, -4.16), (5.76, .29, .84), "bronze")
-        ship.box("Trim strip", (-6.7, .5+side*2.94, -4.16), (5.61, .09, .21), "saddle")
-        ship.axle("Trim engine", -6.7, .5 + side * 2.1, -4.16, .76, 6.5, "iron")
-        for x in (-9.7, -6.7, -3.7):
-            ship.axle("Band", x, .5 + side * 2.1, -4.16, .84, .4, "brass")
+        # S20. Hang the auxiliary canister below the chine. Only the small
+        # aft lens and telltale are lit. The pale blue insert stays passive.
+        drum_y = .5 + side*2.1
+        drum_z = -4.93
+        ship.axle("Trim engine", -6.2, drum_y, drum_z, .82, 5.42, "iron", outline=BREECH)
+        ship.axle("Trim end", -8.94, drum_y, drum_z, .7, .15, "gunmetal", outline=BREECH)
+        ship.axle("Trim socket", -9.06, drum_y, drum_z, .41, .12, "iron")
+        ship.axle("Trim plug", -9.15, drum_y, drum_z, .215, .09, "ember")
+        for x in (-7.55, -5.62, -3.7):
+            ship.box("Drum hanger", (x, drum_y, -3.71), (.36, .68, 1.43), "iron")
+            ship.axle("Drum clamp", x, drum_y, drum_z, .94, .31, "brass", outline=BREECH)
+        for x, width in ((-6.585, 1.62), (-4.66, 1.61)):
+            ship.box("Trim insert", (x, drum_y + side*.82, drum_z - .18),
+                     (width, .18, .57), "enamel")
+            ship.box("Trim strip", (x, drum_y + side*.87, drum_z + .22),
+                     (width, .16, .22), "saddle")
+        ship.box("Trim telltale", (-7.87, drum_y + side*.44, drum_z - .75), (.19, .24, .25), "ember")
         # Neighboring centers are the sum of pitch radii apart. Offset the idler
         # by half a tooth so it meets the gaps on both neighboring wheels.
         for x, teeth, phase in ((-3, 20, 0), (.6, 16, math.pi / 16), (3.2, 10, 0)):
@@ -537,19 +548,32 @@ def build_skyship(ship):
         # The drive shaft enters the top of the gearbox. Its output sits below the belt.
         pod = Ship("Drive pod", ship.mats)
         pod.root.parent = ship.root
-        pod.root.location = (-1.24, 0, -1.41)
-        pod.root.rotation_euler.y = -.056
+        pod.root.location = (-1.32, 0, -1.618)
+        pod.root.rotation_euler.y = -.027
         # A continuous stepped shroud carries the inspection plug. Keep the
         # shoulders wide enough to see the two risers beside the top flat.
         pod.axle("Turbine", 0, y, 0, 1.62, 5.6, "pod copper", outline=BREECH)
         center = -.38
         pod.axle("Saddle", center, y, 0, 2.03, 2.32, "drive gold", outline=SADDLE)
-        pod.box("Engine plate", (center, y + side*2.08, 0), (1.16, .16, 1.24), "bronze")
-        pod.box("Service cap", (center, y + side*2.2, 0), (.97, .13, 1.02), "drive gold")
-        pod.box("Plug", (center, y + side*2.3, 0), (.55, .12, .61), "iron")
-        pod.box("Service stud", (center, y + side*2.39, 0), (.19, .1, .23), "bronze")
+        # A four-piece bezel leaves the square key below the gold rim.
+        pod.box("Engine plate", (center, y + side*2.08, .2), (1.16, .16, 1.24), "bronze")
+        for sign in (-1, 1):
+            pod.box("Service rail", (center + sign*.38, y + side*2.25, .2),
+                    (.2, .20, 1.02), "drive gold")
+            pod.box("Service lintel", (center, y + side*2.25, .2 + sign*.41),
+                    (.56, .20, .2), "drive gold")
+        pod.box("Plug", (center, y + side*2.19, .2), (.56, .08, .62), "iron")
+        pod.box("Service stud", (center, y + side*2.25, .2), (.15, .06, .18), "bronze")
         for lip in (-1.45, .69):
-            pod.axle("Saddle edge", lip, y, 0, 2.055, .09, "drive gold", outline=SADDLE)
+            pod.axle("Saddle edge", lip, y, 0, 2.055, .09, "drive highlight", outline=SADDLE)
+        # Broken dark tool marks along the crown of the folded strap.
+        for step in range(4):
+            pod.box("Saddle nick", (center - .17 + step*.08, y + .19 - step*.13, 2.034),
+                    (.1, .12, .012), "bronze")
+        for sign in (-1, 1):
+            for rise, reach in ((2.03, .56), (1.5225, .8), (1.015, 1)):
+                pod.box("Tread lip", (center, y + sign*(reach*2.03 - .045), rise),
+                        (2.10, .09, .064), "drive highlight")
         for dx in (-2.2, 1.74):
             pod.box("Service hatch", (dx, y + side*1.66, 0), (1.05, .14, 1.29), "pod copper")
             pod.box("Hatch lock", (dx, y + side*1.77, 0), (.41, .14, .46), "bronze")
@@ -564,19 +588,21 @@ def build_skyship(ship):
         for station, radius, length, finish in (
                 (-3.45, 1.34, 1.36, "iron"), (-4.36, 1.04, .48, "rim iron"),
                 (-5.1, .87, 1.04, "iron"), (-5.86, .55, .5, "bronze"),
-                (3.27, 1.27, .98, "rim iron"), (4.1, 1.03, .72, "iron"),
-                (4.845, .62, .77, "bronze")):
+                (3.27, 1.51, .98, "rim iron"), (4.1, 1.35, .72, "bearing steel"),
+                (4.77, .76, .62, "bronze")):
             pod.axle("Bearing drum", station, y, 0, radius, length, finish, outline=BREECH)
-        for dx, radius in ((-4, 1.4), (-3.52, 1.38), (-3.2, 1.39), (-5.49, .94), (3.6, 1.31), (4.3, 1.09)):
+        for dx, radius in ((-4, 1.4), (-3.52, 1.38), (-3.2, 1.39), (-5.49, .94), (3.6, 1.56), (4.3, 1.4)):
             pod.axle("Bearing lip", dx, y, 0, radius, .12, "bearing steel", outline=BREECH)
-        for rotor_x, phase in ((-6.59, .772), (5.71, .062)):
+        # The four exposed forward tips cover roughly half a revolution.
+        for rotor_x, count, phase in ((-6.59, 4, .772), (5.56, 6, 1.221)):
             rotor = group("Propeller", pod.root, (rotor_x, y, 0))
             pod.axle("Rotor boss", 0, 0, 0, .61, .96, "iron", rotor)
             pod.axle("Shaft key", math.copysign(.51, rotor_x), 0, 0, .24, .14, "bronze", rotor)
-            for i in range(4):
-                a = i * math.pi / 2 + phase
-                for start, end, width in ((.34, .95, .47), (.95, 1.24, .72), (1.24, 3.2, .99),
-                                          (3.2, 3.47, .78), (3.47, 3.68, .57)):
+            for i in range(count):
+                a = i * math.tau / count + phase
+                for start, end, width in ((.44, .88, .4), (.88, 1.1, .68), (1.1, 1.34, .86),
+                                          (1.34, 2.94, 1.04), (2.94, 3.22, .92),
+                                          (3.22, 3.46, .73), (3.46, 3.65, .51)):
                     distance = (start + end) / 2
                     # Pale steel on the narrow axial return catches the rim light.
                     for x, depth, finish in ((-.04, .15, "paddle"), (.075, .08, "edge steel")):
@@ -1662,10 +1688,14 @@ def sky_fire(gun, mats):
         tangent = direction.to_track_quat("Z", "Y")
         for k in range(18):
             angle = k * math.tau/18 + chips.uniform(-.13, .13)
+            if cooling:
+                angle += .12
             ray = tangent @ Vector((math.cos(angle), math.sin(angle), 0))
-            start = contact + ray * chips.uniform(2.64, 3.16)
+            # Fading debris stays near the outer pulse at the lower strike.
+            distance = chips.uniform(2.58, 2.73) if cooling else chips.uniform(2.64, 3.16)
+            start = contact + ray * distance
             art.add_beam_cylinder("Pulse fragment", start, start + ray * chips.uniform(.14, .35),
-                                  .066, pulse, vertices=4, taper_end=.047)
+                                  .047 if cooling else .066, pulse, vertices=4, taper_end=.036 if cooling else .047)
         for j in range(40):
             spark = Vector((rng.gauss(0, 1), rng.gauss(0, 1), rng.gauss(0, 1))).normalized()
             pos = contact + spark * rng.uniform(.2, 1.9)
@@ -2195,7 +2225,10 @@ def render_ship(shot, args, output_dir):
         mats["iron"] = painted_plate("Blackened hull iron", (.231, .212, .231))
         mats["rim copper"] = painted_plate("Rolled copper", (.58, .271, .184), trim=True)
         mats["coil copper"] = painted_plate("Winding copper", (.296, .091, .047), trim=True)
-        mats["drive gold"] = painted_plate("Drive gold", (.63, .466, .029), trim=True)
+        mats["drive highlight"] = painted_plate("Gilt seams", (.786, .642, .255), trim=True)
+        mats["ember"] = painted_plate("Amber indicator", (.953, .485, .147), emission_strength=.68)
+        mats["enamel"] = painted_plate("Blue grey enamel", (.46, .528, .499), trim=True)
+        mats["drive gold"] = painted_plate("Drive gold", (.669, .496, .045), trim=True)
         mats["pod copper"] = painted_plate("Weathered drive copper", (.442, .263, .174), trim=True)
         mats["bearing steel"] = painted_plate("Bearing steel", (.423, .397, .383), trim=True)
         mats["edge steel"] = painted_plate("Polished steel", (.533, .493, .455), trim=True)

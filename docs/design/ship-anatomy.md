@@ -94,7 +94,7 @@ The silhouette has three long lines. The timber deck rises gently toward a fine 
 | S34 | 587,563 | Gold-faced saddle | Module | Broad gold band steps over the middle of the engine. | Clamp the casing. Give its crown a second narrower step. |
 | S35 | 593,582 | Square access plug | Fine | Black square recess within nested gold frames. | Maintenance socket. Carry its silhouette from medium distance and paint the tiny center pin. |
 | S36 | 465,620 | Aft propeller | Moving | Four broad grey paddles with stair-stepped tips and a copper hub. | Axial propulsion. Pitch the blades and test their entire swept disc against the gear train. |
-| S37 | 644,547 | Forward propeller | Moving | A second set of grey paddles extends past the front bearing. | A second rotor on the same nacelle. Rotation direction and shaft linkage are unresolved. |
+| S37 | 644,547 | Forward propeller | Moving | Four visible tips span roughly half the forward disc. A six-blade rotor fits this partial arc. | A second rotor on the same nacelle. Rotation direction and shaft linkage are unresolved. |
 | S38 | 529,623 | Lower casing shadow | Surface | The underside drops almost to black with a thin reflected edge. | Preserve metal volume with a narrow bounce highlight. Avoid a glowing motor body. |
 
 ### Accelerator and shield
