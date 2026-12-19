@@ -391,6 +391,21 @@ Read the [bridge and art-direction study](leviathan-art-direction.md) alongside 
 
 ### 120-block structural study
 
+#### Numbered review of both 120-block ships
+
+Use [Start L01–L64 inspection](../assets/concept/leviathan-study.html#parts) below the full frames. At each location compare the same frame first, then center the parts to inspect their finishes. Each model has 61 hardware markers. L22, L52 and L64 use the rendered pixels because steam, flames and exhaust are volumes. The viewer pairs the intended use and operational test with the proposed material, confidence and visible cues from the source reports. The numbered results farther down this page still describe the 96-block scene.
+
+For each hardware marker the inspector traces the first ship polygon through a pixel center, then counts how many rays in a 5 × 5 square hit the same object. These rays exclude background geometry and atmospheric effects. They can hit glass or a plate hidden by the flash. The offsets locate a representative surface near the painted feature. They do not measure the difference between object centers or prove a silhouette match.
+
+| Mark | Finding from both studies | Next visual test |
+|---|---|---|
+| Group L06–L12 | The top pins are conspicuous bright dots. At L10 the sampled cyan edge lands 22 pixels right on the two-stage ship and six left on Solis. | Keep the matched envelope. Lower the pin contrast and judge the two stage counts separately. |
+| Group L17–L28 | The bronze surrounds remain partially hidden behind the damper and wheel. At L26 the visible collar sample lies 11 pixels left and 23 up. | Compare axle height against the bottom of the pilot house before changing the bearing. |
+| Group L29–L40 | The inner load is close beneath its trolley. The painted gap exposes more chain. The outer falls remain clear in front of the bridge. | Test a longer inner fall against the gear and sling, then recheck the hook path in motion. |
+| Group L41 and L60 | Tracing endpoints distinguishes the upper stay from the lower diagonal. The lower brace is at 1177,378 against 1181,381. One thick member stands in for two fine lines. | Check a twin brace against both the boom tip and the deck landing. |
+| Group L42–L56 | The Solis riser overlaps one inset diamond. The middle service boxes lack the painted seams. The aft lamp interrupts the pipe. The exposed keel vent at 845,707 is 27 pixels right and 15 down from the marked recess. | Inspect each lamp separately. Trace the pipe around the bracket and verify the vent from below. |
+| Group L57–L64 | The repeater now reads beneath the watch level. The stepped counter remains too dark. Haze crosses the secondary shield. | Compare the stair outline and plate lighting separately before widening any more courses. |
+
 #### Valley, shadows and discharge
 
 Open the [full frames](../assets/concept/leviathan-study.html) first. At 3× compare the gap between the ridges under the bow. At 6× trace the bridge signal lamps against the lookout rail. At 10× compare snow thickness, the dark iron recesses and the pressure fronts where they cross the glowing edges of the barrels.

@@ -576,13 +576,10 @@ def frame_sampler(path):
     return rgb
 
 
-def surface_table(scene, parts, prefix):
-    """Trace the foremost ship polygon at and around each saved review marker."""
+def ship_face_sampler(scene, parts):
+    """First ship surface on the painting grid, excluding scenery and atmospheric effects."""
     from mathutils.bvhtree import BVHTree
-    from ship_audit import ART, DESIGN, SHOTS, table, point
 
-    report = table((DESIGN / "ship-comparison.md").read_text(encoding="utf-8"), 6, prefix)
-    targets = table((DESIGN / "ship-materials.md").read_text(encoding="utf-8"), 3, prefix)
     vertices, polygons, labels = [], [], []
     for obj in parts:
         if obj.type != "MESH" or obj.hide_render:
@@ -606,6 +603,48 @@ def surface_table(scene, parts, prefix):
         index = ship.ray_cast(origin, rotation @ local.normalized())[2]
         return labels[index] if index is not None else ("Outside ship", "No ship face")
 
+    return sample
+
+
+def check_study_markers(scene, parts, page, variant):
+    """Keep each published 5×5 sample tied to its variant and the original inventory."""
+    import json
+    from ship_audit import DESIGN, point, table
+
+    markers, _ = json.JSONDecoder().raw_decode(page.split("const inventory=", 1)[1])
+    report = table((DESIGN / "ship-comparison.md").read_text(encoding="utf-8"), 6, "L")
+    operations = table((DESIGN / "ship-operations.md").read_text(encoding="utf-8"), 3, "L")
+    materials = table((DESIGN / "ship-materials.md").read_text(encoding="utf-8"), 3, "L")
+    if [m["id"] for m in markers] != [f"L{i:02d}" for i in range(1, 65)]:
+        raise ValueError("Keep the 64 original Leviathan locations in order")
+    sample = ship_face_sampler(scene, parts)
+    for marker in markers:
+        key = marker["id"]
+        title, coords = report[key][:2]
+        if (marker["name"] != title or marker["art"] != point(coords) or
+                marker["use"] != operations[key][1:] or marker["finish"] != materials[key]):
+            raise ValueError(f"Refresh {key} from the original comparison, operations and materials reports")
+        hit = marker[variant]
+        if key in ("L22", "L52", "L64"):
+            if hit is not None:
+                raise ValueError(f"Review {key} in the rendered pixels")
+            continue
+        x, y, face, mat, count = hit
+        if not (2 <= x < 1342 and 2 <= y < 754 and face != "Outside ship" and sample(x, y) == (face, mat)):
+            raise ValueError(f"Check the first ship face for {key} on {variant}")
+        coverage = sum(sample(x+i, y+j)[0] == face for i in range(-2, 3) for j in range(-2, 3))
+        if count != coverage:
+            raise ValueError(f"Refresh {key} coverage on {variant}")
+    print(f"{variant} checked 61 ship surfaces and reserved three effect locations")
+
+
+def surface_table(scene, parts, prefix):
+    """Trace the foremost ship polygon at and around each saved review marker."""
+    from ship_audit import ART, DESIGN, SHOTS, table, point
+
+    report = table((DESIGN / "ship-comparison.md").read_text(encoding="utf-8"), 6, prefix)
+    targets = table((DESIGN / "ship-materials.md").read_text(encoding="utf-8"), 3, prefix)
+    sample = ship_face_sampler(scene, parts)
     if prefix == "S":
         # Check the arm separately from the upright. An end-on cleat and a pile
         # of boxes can preserve the hull bounds while hiding the painted details.
@@ -1539,6 +1578,7 @@ def inspect_leviathan_study(filename, stages):
         row[k] = max(row.get(k, 0), round(2*abs(pos.y-mid)))
     widths = [[row[k] for k in range(len(row))] for row in sections]
     page = (ROOT / "docs/assets/concept/leviathan-study.html").read_text()
+    check_study_markers(scene, parts, page, "solis" if stages == 3 else "base")
     if widths != json.loads(page.split("const rows=", 1)[1].splitlines()[0]):
         raise ValueError("Refresh the station widths from the packed hull")
 
