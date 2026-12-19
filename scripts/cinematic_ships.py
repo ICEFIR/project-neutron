@@ -54,6 +54,16 @@ SADDLE = ((1, .5), (.8, .5), (.8, .75), (.56, .75), (.56, 1),
           (.56, -1), (.56, -.75), (.8, -.75), (.8, -.5), (1, -.5))
 
 
+def sky_half_width(x):
+    """Count full blocks on either side of the centerline at each station."""
+    if x < 5:
+        return min(4, x + 21)
+    if x <= 17:
+        return 5
+    # Nine, seven, five, three, then one block across the stem.
+    return (4, 4, 3, 3, 2, 1, 1)[x-18] if x < 25 else 0
+
+
 class Ship:
     def __init__(self, name, materials):
         self.root = group(name)
@@ -139,12 +149,13 @@ class Ship:
         parts = self.root.children_recursive
         # Pitch about the transverse axis preserves lateral distances.
         midline = .5 if sky else 0
-        inboard = ("Reduction gear",) if sky else ("Reduction gear", "Round", "Ogive")
+        inboard = ("Reduction gear", "Sponson") if sky else ("Reduction gear", "Round", "Ogive")
         limit = max(abs((obj.matrix_world @ vertex.co).y - midline)
                     for obj in parts if obj.type == "MESH" and obj.name.startswith(inboard)
                     for vertex in obj.data.vertices)
         # Keep all struts between the blade planes, including the displaced pod origin.
         if sky:
+            self.check_sponsons(parts)
             braces = [p for p in parts if p.name.split(".")[0] == "Strut"]
             rotors = [p for p in parts if p.name.split(".")[0] == "Propeller"]
             if len(braces) != 2 or len(rotors) != 4:
@@ -171,6 +182,26 @@ class Ship:
                 continue
             if clearance <= limit:
                 raise ValueError(f"Move {obj.name} outboard past {limit:.3f} blocks from the centerline")
+
+    def check_sponsons(self, parts):
+        """Compare the full swept tooth circle to each gun shoulder in hull axes."""
+        panels = [obj for obj in parts if obj.name.startswith("Sponson") and not obj.hide_render]
+        crowns = [obj for obj in panels if obj.name.startswith("Sponson crown")]
+        for side in (-1, 1):
+            row = sorted((p for p in crowns if side*(p.location.y-.5) > 0), key=lambda p: p.location.x)
+            if len(row) != 7 or any(abs(p.location.x+7.7-i) > .01 or
+                                    abs(side*(p.location.y-.5)+p.dimensions.y/2-5.5) > .01
+                                    for i, p in enumerate(row)):
+                raise ValueError("Check the seven-block shoulders and eleven-block fitted beam")
+        for wheel in (p for p in parts if p.name.split(".")[0] == "Reduction gear"):
+            points = [obj.matrix_local @ v.co for obj in wheel.children for v in obj.data.vertices]
+            radius = max(math.hypot(p.x, p.z) for p in points)
+            half = max(abs(p.y) for p in points)
+            for panel in panels:
+                delta = wheel.location-panel.location
+                dx, dy, dz = (max(0., abs(c)-w/2) for c, w in zip(delta, panel.dimensions))
+                if dy <= half and math.hypot(dx, dz) <= radius:
+                    raise ValueError(f"{panel.name} crosses the swept teeth of {wheel.name}")
 
     def check_hoists(self):
         """Detect detached static components using projected bounds in the ship frame."""
@@ -253,9 +284,7 @@ class Ship:
             else:
                 # Broad transom shoulders over a recessed timber course and a narrow keel.
                 # Terminate the three-wide forecastle with a single square stem.
-                width = min(4, 1 + (x-start), 1 + (end-x)//3)
-                if x >= 19:
-                    width = 0 if x >= 25 else 1 + (25-x)//3
+                width = sky_half_width(x)
                 depth = min(7, 3 + (x-start)//2, 2 + (end-x)//2)
                 if x >= 16:
                     depth = min(depth, 1 + (end-x+2)//3)
@@ -311,7 +340,7 @@ class Ship:
             previous_width = width
             for side in (-1, 1):
                 edge = .5 + side * (width + .5)
-                if x % 3 == 0 and depth >= 4 and (x <= 48 if siege else -8 <= x < 6):
+                if x % 3 == 0 and depth >= 4 and (x <= 48 if siege else -5 <= x < 6):
                     self.box("Knee", (x + .5, edge, 1.16), (.31, .31, 3.63), "iron")
                     for z in (.36, 2.46):
                         self.box("Rivet", (x + .5, edge + side * .18, z), (.22, .14, .22), "brass")
@@ -323,7 +352,7 @@ class Ship:
                     for tier in range(3):
                         self.box("Transom shelf", (x+.66, edge-side*.17, -.089-tier*.156),
                                  (.68, .86-tier*.105, .15), "plank")
-                if not siege and width == 4:
+                if not siege and width >= 4:
                     # Offset the quarter panels to catch alternating light at the stern.
                     raised = x in (-17, -16, -14, -13, -11, -10, -9)
                     if raised:
@@ -365,6 +394,10 @@ class Ship:
                 if not siege and x < 0:
                     continue
                 if not siege and 4 <= x < 19:
+                    if 7 <= x <= 15:
+                        # Let the dark lower course show underneath the return pipes.
+                        self.box("Forward chine", (x+.5, edge-side*1.31, -1.64),
+                                 (.995, 1.42, 1.24), "iron")
                     # The raised timber bulwark replaces the open rail beside the battery.
                     for tier in range(3):
                         self.box("Bow plank", (x+.5, edge-side*.25, 3.14+tier*.24),
@@ -532,10 +565,10 @@ def engine_room(ship):
                     puff("Steam", ship.root.matrix_world @ local, (size, size, size*1.37), ship.mats["stack vapor"])
         for i in range(3):
             edge = .5+side*(4.36+.075*i)
-            ship.box("Boiler sill", (-11.38, edge, 2.775+i*.113),
-                     (5.69, 1.23, .107), "plank")
-            ship.box("Sill lip", (-11.38, edge+side*.61, 2.81+i*.113),
-                     (5.67, .055, .028), "bronze")
+            ship.box("Boiler sill", (-11.38, edge, 2.484+i*.218),
+                     (5.69, 1.23, .205), "plank")
+            ship.box("Sill lip", (-11.38, edge+side*.61, 2.56+i*.218),
+                     (5.67, .055, .032), "bronze")
 
 
 def quarterdeck(ship):
@@ -654,7 +687,7 @@ def build_chase_battery(ship):
                      Euler((0, math.pi/2, 0)))
     # The exposed foredeck catches a narrow stripe of sunlight between the mounts.
     for x in range(11, 24):
-        width = min(4, 1 + (27-x)//3)
+        width = sky_half_width(x)
         for side in (-1, 1):
             for lane in range(2):
                 y = .5 + side*(width-.43-lane*.52)
@@ -735,11 +768,11 @@ def build_skyship(ship):
         ship.box("Bow bracket", (20.65, y, -3.24), (4.94, 1.18, .67), "iron")
         ship.box("Jaw plate", (23.11, y, -3.24), (1.32, 1.54, .36), "bronze")
         ship.box("Bow end", (23.11, y, -3.24), (1.1, 1.46, .84), "gold")
-        ship.box("Bow port", (17.5, .5+side*4.54, 1.99), (.54, .14, .54), "gold")
-        ship.box("Bow plug", (17.5, .5+side*4.63, 1.99), (.29, .085, .29), "iron")
+        ship.box("Bow port", (17.5, .5+side*5.54, 1.99), (.54, .14, .54), "gold")
+        ship.box("Bow plug", (17.5, .5+side*5.63, 1.99), (.29, .085, .29), "iron")
     for x in range(7, 16, 3):
         for side in (-1, 1):
-            y = .5 + side * 4.8
+            y = .5 + side * 5.8
             ship.box("Keel rib", (x, y-side*.22, -.5), (.3, .71, 1.4), "iron")
             ship.box("Pipe", (x, y, -.84), (3, .3, .28), "copper")
             ship.box("Pipe boss", (x, y, -.84), (.39, .44, .5), "brass")
@@ -764,6 +797,8 @@ def build_skyship(ship):
         # Set the aft service bank into the second iron course below the three deck boards.
         for start, drop in ((-10.96, 1.28), (9, .76), (12.1, .76)):
             aft = start < 0
+            radius = sky_half_width(int(start)) + .5
+            face = .5 + side * (radius + .76)
             for dz in (-.105, .105):
                 ship.box("Port return", (start+1, face, .91-drop+dz), (2.24, .21, .145), "red")
             for dx in (.27, .45, 1.54, 1.72):
@@ -771,7 +806,7 @@ def build_skyship(ship):
             for x in (start, start+2):
                 ship.box("Drop", (x, face, 1.42-drop), (.24, .24, 1.14), "red")
                 ship.box("Union", (x, face, .91-drop), (.38, .39, .38), "bronze")
-                y = .5 + side * 4.7
+                y = .5 + side * (radius + .2)
                 if aft:
                     ship.box("Valve stem", (x, face-.14*side, .95), (.26, .33, .42), "brass")
                     ship.box("Valve shoe", (x, y, 1.41), (.84, .79, .83), "plank")
@@ -928,21 +963,50 @@ def build_skyship(ship):
     ship.box("Header highlight", (-.96, -5.39, 3.02), (3.2, .075, .085), "copper")
     for x in (-2.19, .27):
         ship.box("Union band", (x, -5.2, 2.87), (.14, .5, .5), "gold")
-    # Return the rail around the aft corner and support it on a shaded tread.
-    ship.box("Catwalk", (-4.81, -3.85, 3.015), (6.62, .85, .27), "dark oak")
-    for i in range(6):
-        ship.box("Catwalk tread", (-7.62+i*.98, -3.84, 3.17), (.95, .81, .08), "gunmetal")
-    for z in (3.33, 3.8):
-        ship.box("Walkway return", (-7.93, -3.57, z), (.12, 1.04, .13), "gunmetal")
-    ship.box("Return post", (-7.93, -3.07, 3.57), (.15, .15, 1.08), "brass")
-    for i in range(4):
-        x = -7.02+i*1.98
-        for z in (3.33, 3.8):
-            ship.box("Walkway rail", (x, -4.09, z), (1.99, .13, .14), "gunmetal")
-        ship.box("Walkway brass", (x-.91, -4.09, 3.57), (.15, .22, .99), "brass")
-        ship.box("Walkway cap", (x-.91, -4.09, 4.07), (.21, .27, .074), "brass")
+    build_mount_shoulders(ship)
     build_cradle(ship)
     return build_accelerator(ship)
+
+
+def build_mount_shoulders(ship):
+    """Widen the nine-block spine to eleven at the gun, tapering below the belt."""
+    for side in (-1, 1):
+        edge = .5 + side*4.5
+        for i in range(7):
+            x = -7.7+i
+            # Stop the full-depth wall ahead of the wheel's swept circumference.
+            ship.box("Sponson crown", (x, edge+side*.5, 2.62), (.997, 1, .76), "iron")
+            if i < 3:
+                ship.box("Sponson waist", (x, edge+side*.5, 1.62), (.997, 1, 1.23), "iron")
+                ship.box("Sponson belt", (x, edge+side*.5, .5), (.997, 1, .995), "belt")
+                for tier in range(3):
+                    reach = .95-.052*tier
+                    ship.box("Sponson timber", (x, edge+side*(reach-.16)/2, -.11-.22*tier),
+                             (.997, reach+.16, .213), "plank")
+                for tier in range(2):
+                    reach = .78-tier*.12
+                    ship.box("Sponson chine", (x, edge+side*(reach-.5)/2, -1.16-tier),
+                             (.997, reach+.5, .99), "iron")
+                ship.box("Sponson sole", (x, edge-side*.13, -2.81), (.997, 1.32, .3), "spruce")
+        # The toe board and iron shoes tie the outer rail to the deck.
+        ship.box("Walkway board", (-5.64, edge+side*.87, 3.264), (4.92, .14, .11), "oak cap")
+        for x in (-8.04, -6.44, -4.84, -3.24):
+            ship.box("Walkway shoe", (x, edge+side*.87, 3.29), (.23, .25, .2), "iron")
+        # Small square inspection port on the exposed flank between valve and gear.
+        for offset, width, finish in ((1.05, .49, "bearing steel"), (1.12, .32, "grate")):
+            ship.box("Sponson socket", (-6.85, edge+side*offset, 1.48), (width, .09, width), finish)
+        ship.box("Catwalk", (-4.7, edge+side*.25, 3.085), (7, 1.5, .17), "dark oak")
+        for i in range(7):
+            ship.box("Catwalk tread", (-7.7+i, edge+side*.25, 3.197), (.967, 1.44, .054), "gunmetal")
+        outside = edge+side*.87
+        # Leave the pipes clear beyond the last stanchion.
+        for z in (3.39, 3.85):
+            ship.box("Walkway return", (-8.04, edge-side*.04, z), (.12, 1.82, .13), "gunmetal")
+            ship.box("Walkway rail", (-5.64, outside, z), (4.8, .13, .14), "gunmetal")
+        ship.box("Return post", (-8.04, edge-side*.95, 3.57), (.15, .15, 1.08), "brass")
+        for x in (-8.04, -6.44, -4.84, -3.24):
+            ship.box("Walkway brass", (x, outside, 3.64), (.15, .22, .99), "brass")
+            ship.box("Walkway cap", (x, outside, 4.17), (.21, .27, .074), "brass")
 
 
 def cheek_plate(ship, bed, sign):
@@ -1830,8 +1894,9 @@ def color_lower_wake(cluster, mats, flight, sample, age, band):
         return
     for slot in cluster.material_slots:
         sunny = slot.material == mats["ash"]
-        if launch and age < 6:
-            finish = "flare" if flight == 14 else "pink"
+        if launch and age < 9:
+            # Keep the incoming plume cool behind the flanking motors.
+            finish = "thin ash"
         elif launch or rose or amber:
             if not sunny and sample % 5 == 0:
                 continue
@@ -2208,7 +2273,8 @@ def return_fire(center, radius, mats, ember):
         bend = tip - (aim-tip).normalized()*10
         curve = (Vector(start), Vector(rise), bend, tip)
         _, tail = flight_sample(*curve, 1.)
-        rig = salvo_round(tip, tail.normalized(), mats, True, ember, jacket="iron")
+        rig = salvo_round(tip, tail.normalized(), mats, True, ember, jacket="red")
+        rig.scale = (.63, .63, .8)
         rig.name = f"Outbound round {index+1}"
         path = group(f"Counterfire {index+1}")
         for j in range(1, 187):
@@ -2216,11 +2282,11 @@ def return_fire(center, radius, mats, ember):
             distance = (tip-pos).length
             if (pos-center).length < radius+.35 or distance < 1.9:
                 continue
-            if distance > 13 and rng.random() < .24:
+            if distance > 10 and rng.random() < .48:
                 continue
-            width = rng.uniform(.16, .36)
+            width = rng.uniform(.12, .22)
             jitter = Vector([rng.uniform(-.15, .15) for _ in range(3)])
-            finish = "gold spark" if distance < 5 else "gold ash" if distance < 9 else "wake"
+            finish = "gold spark" if distance < 5 else "gold ash" if distance < 9 else "thin ash"
             art.add_box("Return wake", pos+jitter, Vector((width,)*3), mats[finish], parent=path)
 
     # Five returning tips below the struck ship. Only the terminal leg is
@@ -2233,16 +2299,16 @@ def return_fire(center, radius, mats, ember):
         rig = salvo_round(tip, aft, mats, True, ember, jacket="red")
         rig.name = f"Outbound round {index}"
         # Smaller flanking rockets leave a narrow dark point above a long white jet.
-        rig.scale = (.62,)*3
+        rig.scale = (.48, .48, .57)
         glow = "flare" if index == 6 else "pink"
         art.add_beam_cylinder("Return core", tip+aft*1.1, tip+aft*2.32, .14,
                               mats["core"], vertices=8, taper_end=.108)
         art.add_beam_cylinder("Return jet", tip+aft*2.27, tip+aft*3.73, .126,
                               mats[glow], vertices=8, taper_end=.067)
         path = group(f"Counterfire {index}")
-        for j in range(32):
+        for j in range(19):
             pos = tip + aft*(3.5+j*.21) + Vector((-.002*j*j, 0, -.0024*j*j))
-            width = rng.uniform(.12, .32)
+            width = rng.uniform(.10, .26)
             offset = Vector([rng.uniform(-.14, .14) for _ in range(3)])
             finish = glow if j < 4 else "warm rose" if j < 12 else "thin ash"
             art.add_box("Return wake", pos+offset, Vector((width,)*3), mats[finish], parent=path)
@@ -2395,6 +2461,9 @@ def sky_fire(gun, mats):
 
         # Keep the wake clear of the casing even where the samples are dense.
         nose, tail = flight_sample(start, first, second, contact, last / 106)
+        # The three foreshortened casings need longer jackets. Keep the
+        # leading face, tangent and impact stations anchored on the cubic.
+        length = {10: 1.64, 11: 1.68, 12: 1.35}.get(i, 1.)
         previous = start
         dust = random.Random(300 + i)
         # Vary the luminous fraction and density independently of the path.
@@ -2420,14 +2489,19 @@ def sky_fire(gun, mats):
             # Drift only the cooled particles. The missile, plume and shield
             # contact retain the exact cubic pose and tangent.
             cold = j < last - burn
-            if cold and i == 11:
-                pos.z += 1.22 * max(0., min((j-39)/28, (83-j)/10, 1.))
+            if cold and i == 10:
+                pos += Vector((1.3, -1.8, .35))*max(0., 1-abs(j-26)/23)
+            elif cold and i == 11:
+                pos.z += 1.92 * max(0., min((j-39)/28, (83-j)/10, 1.))
+                pos += Vector((.6, -.72, .38))*max(0., 1-abs(j-23)/21)
             elif cold and i == 12:
                 pos.z += .85 * max(0., 1-abs(j-53)/24)
             elif cold and i == 15:
                 pos += Vector((.72, -.72, .03)) * max(0., 1-abs(j-63)/31)**2
             elif cold and i == 16:
                 pos += Vector((-.77, .77, .08)) * max(0., 1-abs(j-42)/25)
+            elif cold and i == 13:
+                pos.z -= .56*max(0., 1-abs(j-51)/22)
             elif cold and i == 14:
                 pos += Vector((.65, -.65, .1)) * max(0., 1-abs(j-64)/31)
             finish = lower_ash(i, j) if cold and i >= 8 else None
@@ -2452,13 +2526,22 @@ def sky_fire(gun, mats):
                     if hot:
                         size *= 1.55 if i < 8 else (1.04 if low_amber else 1.4)
                     fleck = previous + segment*step + offset
-                    if hot and (fleck - nose).length < 1.65:
+                    if hot and (fleck - nose).length < 1.65*length:
                         continue
                     art.add_box("Trail fleck", fleck,
                                 Vector((size,)*3), mats[exhaust if hot else ash])
             previous = pos
             if j == last:
-                salvo_round(pos, tail.normalized(), mats, last < 106, ember, low_amber=low_amber)
+                rig = salvo_round(pos, tail.normalized(), mats, last < 106, ember, low_amber=low_amber)
+                rig.scale.z = length
+                if i in (10, 12):
+                    rig.scale.x = rig.scale.y = .82
+                if 9 <= i <= 13:
+                    # A short bright throat inside the cooler broken exhaust.
+                    axis = tail.normalized()
+                    art.add_beam_cylinder("Hot plume", pos+axis*(1.35*length),
+                                          pos+axis*(1.35*length+1.33), .237,
+                                          mats["core"], vertices=8, taper_end=.14)
             elif j < last - burn:
                 spread = rng.uniform(.13, .55) * (.64 + .74*math.sin(t*math.pi))
                 jitter = Vector([dust.uniform(-.21, .21) for _ in range(3)])
@@ -2477,6 +2560,14 @@ def sky_fire(gun, mats):
                     spread = .036 + spread*.84
                 if i == 15:
                     spread *= 1.15
+                if i in (8, 10, 11, 12, 13, 14):
+                    # Wind shears apart the crossing turns while the denser,
+                    # cooler ash breaks into alternating large and small clumps.
+                    spread *= .66 if age < 17 else (1.37 if j % 3 == 0 else .93)
+                if i in (10, 11, 12):
+                    spread *= .84
+                if i == 8 and 26 < j < 89:
+                    spread *= 1.16 if j % 3 == 0 else .75
                 spread *= density
                 cluster = wake_cluster(pos + jitter, spread * wake_scale, (i+j) % 6, mats)
                 cluster.parent = path
@@ -2517,10 +2608,10 @@ def sky_fire(gun, mats):
             else:
                 spread = rng.uniform(.115, .236)
                 spread *= 1.26 if i < 8 else 1.23
-                if (pos - nose).length < 1.74:
+                if (pos - nose).length < 1.74*length:
                     continue
                 if low_amber:
-                    spread *= .74 if j % 2 else .89
+                    spread *= .93 if j % 2 else 1.04
                 if j < last-2:
                     art.add_box("Incandescent fleck", pos+Vector((0, .14*math.sin(j), .19*math.cos(j))),
                                 Vector((.11,)*3), mats[spark_finish])
@@ -3267,7 +3358,7 @@ def render_ship(shot, args, output_dir):
         mats["white jet"] = art.solid_material("White jet", (1, .58, .56, 1),
                                                 emission=(1, .47, .54), emission_strength=17)
         mats["gold spark"] = art.solid_material("Motor spark", (1, .61, .11, 1),
-                                                 emission=(1, .59, .104), emission_strength=3.2)
+                                                 emission=(1, .65, .116), emission_strength=4.7)
         mats["gold ash"] = art.solid_material("Gold ash", (.81, .55, .28, .51), roughness=.98,
                                                emission=(1, .42, .063), emission_strength=1.14)
         mats["pearl"] = art.solid_material("Pearl ash", (.83, .71, .58, .53), roughness=.98,
@@ -3412,6 +3503,9 @@ def render_ship(shot, args, output_dir):
         lamp.location = position
         lamp.rotation_euler = (Vector(aim) - lamp.location).to_track_quat("-Z", "Y").to_euler()
     if sky:
+        art.add_point_light("Walkway bounce", Vector((-9.65, -7.95, 4.55)), 1800, (1, .58, .33), 2.7)
+        art.add_point_light("Wheel spill", Vector((.4, -7.8, 2.45)), 1370, (1, .57, .29), 2.3)
+        art.add_point_light("Bed spill", Vector((-5, -5.4, 6.8)), 260, (1, .56, .31), 1.75)
         art.add_point_light("Propeller rim", Vector((-5, -9, 1.7)), 270, (1, .79, .61), 1.7)
         art.add_point_light("Collar reflection", Vector((8, -10, 11)), 2400, (1, .86, .6), 6)
         art.add_point_light("Bow reflection", Vector((19, -9, 3)), 7300, (1, .84, .66), 5)

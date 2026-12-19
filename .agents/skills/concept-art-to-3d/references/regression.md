@@ -4,6 +4,12 @@ A valid point can become empty sky when the rail moves. A valid color can come f
 
 If a part moved, check the old point first. Find the same physical feature, update only the candidate coordinate and regenerate all crops and measurements. If hidden, keep the result obscured. Use a second ray on the adjacent face. Hide the intended part in a disposable copy to prove a neighboring piece cannot satisfy the check. Repeat at final resolution with the saved camera, visibility and pose.
 
+### Recheck beam and light
+
+Measure the bare hull and the fitted silhouette separately. Slice at every block along the centerline and draw both edges in plan at a fixed scale. Mark the first and last full-width stations, the gun shoulders, rotor gaps, forward battery and tip. A single maximum width can hide a pinched bow. After changing beam, follow each port, pipe and rail out to its supporting face and test the full rotor and gear sweep.
+
+For a dark-looking assembly, compare the same fixed regions of the graded frames at the same size. Record shadow, median and highlight values (15th, 50th and 85th percentiles) alongside matched material samples. Check the objects under each sample again after moving geometry. Separate loss of lit area from a dark material. Keep contact shadows legible when adding local fill and check the full frame for spill.
+
 ### Check relief and direction at 10×
 
 - For a raised ring, trace the exposed strip against its neighbor, the shadow on the smaller cylinder and the offset of the next rim. Compare these widths locally. A correct repeat count and outer diameter can still leave the winding almost flush. Check stair corners separately from continuous bevels.

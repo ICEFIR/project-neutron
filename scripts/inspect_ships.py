@@ -148,7 +148,7 @@ def check_profiles(parts, sky):
 
 
 def hull_stations(parts, directory, name):
-    """Measure the voxel hull alone in ship axes, one transverse slice per unit."""
+    """Measure the voxel hull and fitted shoulders in ship axes, one transverse slice per unit."""
     hull, = [p for p in parts if p.name == "Citadel"]
     points = [hull.matrix_local @ v.co for v in hull.data.vertices]
     sections = {}
@@ -158,14 +158,18 @@ def hull_stations(parts, directory, name):
         if max(v.x for v in corners) == x:
             continue  # End caps sit on the boundary between stations.
         sections.setdefault(round(x), []).extend(corners)
+    crowns = [p for p in parts if p.name.startswith("Sponson crown") and not p.hide_render]
     length, beam, depth = hull.dimensions
     print(f"{name} Citadel in blocks: {length:g} long, {beam:g} wide, {depth:g} deep")
     with (directory / f"{name}-hull.csv").open("w", newline="") as stream:
         writer = csv.writer(stream)
-        writer.writerow(("x_start", "y_min", "y_max", "z_min", "z_max"))
+        writer.writerow(("x_start", "y_min", "y_max", "z_min", "z_max", "fitted_min", "fitted_max"))
         for x, vertices in sorted(sections.items()):
-            writer.writerow((x, min(v.y for v in vertices), max(v.y for v in vertices),
-                             min(v.z for v in vertices), max(v.z for v in vertices)))
+            lo, hi = min(v.y for v in vertices), max(v.y for v in vertices)
+            row = [p for p in crowns if abs(p.location.x-x-.5) <= p.dimensions.x/2]
+            writer.writerow((x, lo, hi, min(v.z for v in vertices), max(v.z for v in vertices),
+                             min([lo] + [p.location.y-p.dimensions.y/2 for p in row]),
+                             max([hi] + [p.location.y+p.dimensions.y/2 for p in row])))
 
 
 def check_gold(parts, sky):
@@ -444,12 +448,19 @@ def check_sky_shadows(scene, parts):
     shadow = median(red[16*y+(22-y)] for y in range(8, 15))
     if bright < 1.15*shadow:
         raise ValueError("Check the rising diagonal across the belt")
+    # Read both flanks directly from the saved mesh, including every taper transition.
+    for station, width in enumerate([11]*13 + [9, 9, 7, 7, 5, 3, 3, 1, 1, 1], start=5):
+        for side in (-1, 1):
+            origin = Vector((station+.5, side*10, 2.5))
+            hit, point, _, _ = hull.ray_cast(origin, Vector((0, -side, 0)))
+            if not hit or abs(point.y-(.5+side*width/2)) > .01:
+                raise ValueError(f"Check the {width}-block foredeck at X={station}")
     # Sample the flat flank at the belt, wooden course and lower iron plate.
-    for x in (-15.5, -12.5, -7.5, -3.5, 3.5, 10.5):
+    for x in (-15.5, -12.5, -7.5, -3.5, 3.5, 5.5, 10.5):
         lower = -3 if -9 <= x < 7 else -2
         for z, expected in ((.5, -4), (-.5, -3), (-1.5, lower)):
             hit, point, _, _ = hull.ray_cast(Vector((x, -10, z)), Vector((0, 1, 0)))
-            if not hit or abs(point.y-expected) > .01:
+            if not hit or abs(point.y-expected+(1 if x >= 5 else 0)) > .01:
                 raise ValueError(f"Check the hull setback at X={x}, Z={z}")
     armor = [p for p in parts if p.name.split(".")[0] == "Lower armor" and not p.hide_render]
     if len(armor) != 64:
@@ -536,7 +547,7 @@ def surface_table(scene, parts, prefix):
                  (430, 460, "Plinth cap"), (425, 465, "Plinth step"), (732, 384, "Stem course"),
                  (80, 514, "Stern post"), (64, 491, "Cleat"), (158, 523, "Terrace return"), (175, 523, "Stern terrace"),
                  (159, 493, "Cargo"), (223, 480, "Locker stud"), (231, 504, "Red case"),
-                 (304, 437, "Stack"), (252, 432, "Stack"), (418, 588, "Lower armor"))
+                 (304, 437, "Stack"), (252, 432, "Stack"), (418, 588, "Sponson chine"))
         for x, y, name in stern:
             obj, _ = sample(x, y)
             if obj.split(".")[0] != name:
@@ -566,7 +577,11 @@ def surface_table(scene, parts, prefix):
             (167, 491, "Cargo diagonal", "Fresh oak"),
             (214, 468, "Locker knob", "Gilt seams"),
             (389, 473, "Walkway return", "Cradle iron"),
-            (430, 464, "Walkway cap", "Gear brass"),
+            (425, 525, "Sponson socket", "Bearing steel"),
+            (423, 550, "Sponson belt", "Belt brass"),
+            (430, 466, "Walkway cap", "Gear brass"),
+            (656, 458, "Port inset", "Cradle iron"),
+            (723, 431, "Bow port", "Collar gold"),
             (648, 398, "Foredeck board", "Fresh oak"),
             (703, 284, "Terminal lip", "Gilt seams"),
             (703, 287, "Terminal gasket", "Sight markings"),

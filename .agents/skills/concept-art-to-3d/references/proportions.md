@@ -36,7 +36,7 @@ Define the acceptable range from the visible edge thickness, occlusion and inten
 
 ## Audit scale on two axes
 
-Draw a station map from the nose to the tail before modeling secondary detail. Mark the gun pivot, frame edges, mast, gallery ends, last window and stern. Record the length and depth of each large mass relative to a repeated feature nearby. Compare the forward and aft lengths separately. Foreshortening makes a short stern look plausible at one camera angle. Check the footprint in plan and the storey heights in elevation. State which dimensions are inferred. Carry the station map through every camera change.
+Map nose to tail before detailing. Mark the gun pivot, frame edges, mast, gallery ends, last window and stern. Measure each mass against a nearby repeat in length and depth. Compare the forward and aft lengths separately. Foreshortening makes a short stern look plausible at one camera angle. [Recheck beam and light](regression.md#recheck-beam-and-light). Check footprints in plan and storey heights in elevation. State which dimensions are inferred. Carry the station map through every camera change.
 
 Write the ordered sequence of contrasting bands along a repeated assembly. Count the gaps independently of the boundaries. On Leviathan three bronze housings bound two dark bays, each with a pair of cyan bands. Count each row in isolation to avoid duplicating bands from a neighboring bore.
 
