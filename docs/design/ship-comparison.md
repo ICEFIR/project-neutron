@@ -432,6 +432,28 @@ Mean sRGB values below use rectangular samples on the 1344 × 756 grid after res
 | Middle plate | 335,224 · 58 × 16 | 153 / 105 / 80 | 90 / 77 / 64 | 157 / 115 / 82 |
 | Ridge | 230,676 · 155 × 58 | 91 / 77 / 71 | 97 / 69 / 51 | 97 / 69 / 51 |
 
+#### Accelerator collars and honey dampers
+
+Start with the [full frames](../assets/concept/leviathan-study.html), then inspect L09–L16. The structural model has two accelerator stages per barrel. Solis has three, so a cyan strip crosses an area occupied by brass in the painting. Keep the same frame for that comparison. Center the parts only when judging the surface finish.
+
+**At 3×** the dark jackets separate the paired cyan bands from the amber chambers. The proposed electrical system would pulse successive stages as a shell travels toward the muzzle. The paired strips show charge on one stage. Recessing the short connections keeps them from crossing those strips. At 6× follow the terminals across the flats and the smaller contacts around each shoulder. At 10× check the angles. Two coplanar facets used to give one straight cut across the corner. The windings now turn twice between square flats. The rings are still smoother and more evenly lit than painted.
+
+**Mounting.** Each brass casting has four recessed clamp seats. An earlier width check measured the shells alone and missed protruding clamps and rails. The new check measures the outer limits of the accelerator fittings and cylinder rails against the three-block envelope. It also checks all four clamp centers at each collar and three side terminals on each side of each jacket. This does not measure the width of the entire breech, the heads of the barrel pins or mechanical travel.
+
+**At 10× on the amber section** a bright long edge continues over short, irregular pools. The model separates seven glass shells, seven honey cores and six gold joints per barrel. The changing highlights come from a transparent outer layer, a lighter edge around each pool and finer mottling in ship coordinates. The lower faces receive less light. In the proposed recoil cycle a piston would force honey through a restricted return and the crew would inspect the fill through the panes before resetting the gun. No fluid flow or piston movement was simulated here.
+
+Mean sRGB on the 1344 × 756 grid shows a closer cyan pair and far chamber. The middle row became brighter than painted. The band over the lower collars is still too blue where the extra stage changes the silhouette. The glass has more even seams, and the far row needs more atmospheric separation.
+
+| Region | Origin and size | Concept | Solis before | Solis after |
+|---|---|---|---|---|
+| Near cyan pair | 679,292 · 56 × 31 | 103 / 114 / 108 | 99 / 96 / 84 | 97 / 115 / 110 |
+| Lower collars | 680,340 · 47 × 27 | 133 / 101 / 68 | 83 / 86 / 73 | 94 / 111 / 101 |
+| Near glass | 803,339 · 33 × 14 | 212 / 136 / 49 | 199 / 126 / 59 | 208 / 133 / 57 |
+| Middle glass | 725,366 · 36 × 14 | 204 / 126 / 46 | 203 / 125 / 46 | 219 / 132 / 46 |
+| Far glass | 656,393 · 40 × 12 | 195 / 122 / 57 | 162 / 93 / 14 | 205 / 126 / 48 |
+
+The L11 sample now lies on a broader area of the same collar at (749, 328). L43 moved off the junction with the corner return to (561, 455) on the same rail. The earlier guardrail patch split between the two pieces. The new one hits the rail on 23 of 25 rays in both studies.
+
 #### Aft battery and counter
 
 Start with the [full-frame study](../assets/concept/leviathan-study.html). Switch between the two 120-block ships and keep the same frame alignment while judging the overhang. L61–L63 below describe the earlier 96-block ship.

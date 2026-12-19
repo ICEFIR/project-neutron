@@ -1428,15 +1428,21 @@ def check_outer_width(bore):
     frame = bore.matrix_world.normalized().inverted()
     labels = {"Muzzle frame", "Barrel", "Coil", "Flux ring", "Field retainer",
               "Sight glass pane", "Sight glass joint", "Gland"}
+    fittings = {"Coil clamp", "Stage key", "Stage plaque", "Conduit", "Pulse tap",
+                "Insulator", "Winding contact", "Coil rib", "Jacket", "Cylinder rail"}
     for part in bore.children:
-        if part.name.split(".")[0] not in labels:
+        label = part.name.split(".")[0]
+        if label not in labels and label not in fittings:
             continue
         pose = frame @ part.matrix_world
         points = [pose @ vertex.co for vertex in part.data.vertices]
         for axis in (1, 2):
             low = min(p[axis] for p in points)
             high = max(p[axis] for p in points)
-            if max(abs(low + 1.5), abs(high - 1.5)) > .001:
+            if label in fittings:
+                if max(-low, high) > 1.501:
+                    raise ValueError(f"{part.name} projects beyond the three-block barrel")
+            elif max(abs(low + 1.5), abs(high - 1.5)) > .001:
                 raise ValueError(f"Uneven barrel at {part.name}: {low:.3f} to {high:.3f} blocks")
 
 
@@ -1450,7 +1456,24 @@ def check_accelerators(bore, stages):
     rings = positions("Flux ring")
     if (len(collars), len(jackets), len(rings)) != (stages + 1, stages, 2 * stages):
         raise ValueError(f"Check the accelerator stage count on {bore.name}")
+    # Use bore coordinates. Recessing a clamp must preserve its axial station.
+    clamps = [p for p in bore.children if p.name.split(".")[0] == "Coil clamp"]
+    if len(clamps) != 4 * len(collars):
+        raise ValueError(f"Expected four clamps per collar on {bore.name}")
+    for x in collars:
+        for y, z in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            # The casting is recessed from 1.20 to 1.108 in local coordinates.
+            seat = Vector((x, 1.126*y, 1.126*z))
+            if not any(not p.hide_render and (p.matrix_local.translation - seat).length < .001
+                       for p in clamps):
+                raise ValueError(f"Missing seated clamp on {bore.name} at {seat}")
+    taps = [p for p in bore.children if p.name.split(".")[0] == "Pulse tap" and not p.hide_render]
     for i, x in enumerate(jackets):
+        for side in (-1, 1):
+            row = sorted(p.location.x - x for p in taps
+                         if side*p.location.y > 0 and abs(p.location.x - x) < .4)
+            if len(row) != 3 or any(abs(a - b) > .04 for a, b in zip(row, (-.27, 0, .27))):
+                raise ValueError(f"Check the three side terminals on {bore.name} at {x:.2f}")
         if not (collars[i] < rings[2*i] < x < rings[2*i+1] < collars[i+1]):
             raise ValueError(f"Misplaced field rings on {bore.name}")
         if abs(collars[i+1] - collars[i] - 2.56) > .001:

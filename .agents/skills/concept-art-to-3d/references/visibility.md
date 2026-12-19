@@ -64,7 +64,9 @@ Sample the fan, hull below the bridge, deck and adjacent sky separately. Compare
 
 Count distinct housing silhouettes separately from the possible number of tubes. Trace the sky between neighboring rooflines. Compare one shared housing with two separate carriages from the same camera. Check both ends of paired tubes in their common cradle frame and trace each firing ray in the assembled pose. Record any inferred pairing. Recheck the hood, each strap and a tube on the next station with separate sight lines.
 
-When a dark key looks bright inside a metallic frame, count how many rays land on the key, stud and surrounding rails. Compare their individual colors and the mixed patch with the painting. Test opening width and rim depth before darkening a material shared with the rest of the hull. A small change in one rim can shift the median even when its neighbors keep their original finish.
+When a dark key looks bright, count hits on the key, stud and rails. Compare their colors and the mixed patch against the painting. Test aperture width and rim depth before changing a shared material.
+
+Measure fittings as well as the main shell. Check each clamp against its own seat along the axis. Two coplanar facets still read as one diagonal.
 
 ## Separate a ridge from the trees in front
 
