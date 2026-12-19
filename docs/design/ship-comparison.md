@@ -393,7 +393,7 @@ Read the [bridge and art-direction study](leviathan-art-direction.md) alongside 
 
 Open the [study and interactive cross-sections](../assets/concept/leviathan-study.html) or [editable scene](../../studio/studies/Leviathan-120.blend). The numbered results remain tied to the 96-block baseline. The new study uses a 120 × 17 × 13 structural grid. It scales the machinery and camera distance together to hold the composition. A camera match alone cannot establish in-world size. The keel reaches its full depth under the forward machinery, narrows to five blocks and rises toward the stern. The section viewer measures the hull mesh without the outer ribs and accessories.
 
-**Caliber and recoil.** In the enlarged reference, the muzzle has a thick return around a recessed opening. The honey housing shows an upright wall, a broad diagonal and a narrower underside. A square box lost the diagonal in the test render. Rotating a square 45 degrees lost the wall. The study keeps four flat faces and cuts back each corner. The dry opening is 1.50 blocks square, the iron jacket is 2.275 across, the muzzle lip is 2.45 across and the honey jacket is 2.575 across. These are proposed dimensions. The three bores share one transverse trunnion with centers 6.4375 blocks apart. Each jacket can be placed as a manufactured segment with its own trim.
+**Caliber and recoil.** In the enlarged reference, the muzzle has a thick return around a recessed opening. The honey housing shows an upright wall, a broad diagonal and a narrower underside. A square box lost the diagonal in the test render. Rotating a square 45 degrees lost the wall. The study keeps four flat faces and cuts back each corner. The dry opening is 1.50 blocks square. Both studies keep a 3 × 3 block outer section at the muzzle, jacket, coil collars, field rings and outer sight glass. These are proposed dimensions. The three bores share one transverse trunnion with centers 6.4375 blocks apart. Each jacket can be placed as a manufactured segment with its own trim.
 
 **Reading the firing study.** The full image comes first. Keep both crops at the same frame coordinates to check aim and foreshortening. Switch to centered views to compare the stepped lips, chamber values and bronze edges at 10×. The following coordinates use the 1344 × 756 reference grid. The art points are visual estimates. The render points project each muzzle frame and the fourth glass section in the saved study.
 
@@ -420,7 +420,7 @@ The human study is an art proposal. In the current working design, Karaz-Grom le
 
 | Reference | Implication for the shot |
 |---|---|
-| `vision.md` on caliber, cooling and empire specialties | An 800 mm-plus class has very long barrels, massive recoil and a costly support structure. A three-block mounting envelope must reserve space for fittings. The exposed iron jacket is narrower. |
+| `vision.md` on caliber, cooling and empire specialties | An 800 mm-plus class has very long barrels, massive recoil and a costly support structure. Reserve extra space around the three-block jacket for fittings. |
 | `empires-politics-and-trade.md` on the High Admiralty and Ordo Manufactorum | Repeating pointed hoods, warm vertical watch windows, iron buttresses, spires and copper services distinguish the human superstructure. Keep the projecting bridge yard separate from the lifting gear. |
 | `ships.toml` in the working balance data | The human missile-rail cruiser and the Karaz-Grom Leviathan are separate archetypes. A human Leviathan refit is an extrapolation. |
 
@@ -438,7 +438,9 @@ Open the [full comparison and crop viewer](../assets/concept/leviathan-study.htm
 
 **Barrel section.** Compare the [four isolated Blender tests](../assets/concept/leviathan-study.html#profiles). At the lower near corner, follow the outer wall to the narrow ledge, then the vertical return, then the underside. The two changes of direction make a small inward corner. A convex hexagon or octagon fills that corner in. The earlier interpretation mistook a foreshortened ledge for a bevel.
 
-The proposed four-plate box section has a shallow cruciform exterior. Two upright cheeks project past narrower top and bottom plates. The long jacket measures 2.275 × 2.5875 blocks. Its 1.685-block cap leaves a 0.295-block ledge at each side. The muzzle frame measures 2.45 × 2.7625. Both enclose the proposed 1.5-block square liner. The player fits a jacket module with all four plates, straps and studs. The hidden faces mirror the visible ones. The faceted honey sleeve remains a separate component.
+The proposed four-plate box section has a shallow cruciform exterior. Two upright cheeks project past narrower top and bottom plates. The long jacket and muzzle frame each measure 3 × 3 blocks. A 1.625-block cap leaves a 0.6875-block ledge at each side. Both enclose the proposed 1.5-block square liner. The player fits a jacket module with all four plates, straps and studs. The hidden faces mirror the visible ones. The faceted honey sleeve remains a separate component.
+
+**Width check.** In the [isolated refit](../assets/concept/leviathan-study.html#width), project the vertices perpendicular to the near bore axis on a 1344 × 756 grid. The final iron segment toward the receiver spans 76.6 pixels and the first collar 74.7. At the opposite end of the bank, the last collar spans 64.9 and the first glass 64.2. Previously those last two measured 62.7 and 55.1. The outer faces now share a common transverse limit. The core under each ring sits slightly lower to keep its trim visible. Small keys, rivets and rails project beyond the casing. The receiver keeps its own stepped socket.
 
 **What is solid at 6× and 10×**
 

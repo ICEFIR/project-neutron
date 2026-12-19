@@ -1290,11 +1290,11 @@ def inspect_scene(name, camera):
     print(f"{len(parts)} projected origins in {output}")
 
 
-def check_barrel_profile(part, half_width, half_height, cap):
+def check_barrel_profile(part):
     """Match four rectangular plates, including the returns at all four corners."""
     expected = {
-        (-half_width, -.6, -.6, .6), (.6, half_width, -.6, .6),
-        (-cap, cap, .6, half_height), (-cap, cap, -half_height, -.6),
+        (-1.2, -.6, -.6, .6), (.6, 1.2, -.6, .6),
+        (-.65, .65, .6, 1.2), (-.65, .65, -1.2, -.6),
     }
     # Identify disconnected solids by mesh connectivity, independent of vertex order.
     mesh = part.data
@@ -1376,6 +1376,23 @@ def check_carriage_trim(parts):
         raise ValueError("Each carriage leg needs two attached bronze strips")
 
 
+def check_outer_width(bore):
+    """Measure the four exterior limits normal to each saved barrel axis, in blocks."""
+    frame = bore.matrix_world.normalized().inverted()
+    labels = {"Muzzle frame", "Barrel", "Coil", "Flux ring", "Field retainer",
+              "Sight glass pane", "Sight glass joint", "Gland"}
+    for part in bore.children:
+        if part.name.split(".")[0] not in labels:
+            continue
+        pose = frame @ part.matrix_world
+        points = [pose @ vertex.co for vertex in part.data.vertices]
+        for axis in (1, 2):
+            low = min(p[axis] for p in points)
+            high = max(p[axis] for p in points)
+            if max(abs(low + 1.5), abs(high - 1.5)) > .001:
+                raise ValueError(f"Uneven barrel at {part.name}: {low:.3f} to {high:.3f} blocks")
+
+
 def check_accelerators(bore, stages):
     """Each jacket has one pair of powered strips between neighboring collars."""
     def positions(name):
@@ -1437,14 +1454,15 @@ def inspect_leviathan_study(filename, stages):
                    key=lambda o: o.location.y)
     for label, bore in zip(("Near", "Middle", "Far"), bores, strict=True):
         frames = [o for o in bore.children if o.name.startswith("Muzzle frame")]
-        if len(frames) != 1 or abs(frames[0].dimensions.y-2.45) > .001:
+        if len(frames) != 1:
             raise ValueError(f"Check the jacket at {bore.name}")
-        check_barrel_profile(frames[0], .98, 1.105, .715)
+        check_outer_width(bore)
+        check_barrel_profile(frames[0])
         jackets = [o for o in bore.children if o.name.split(".")[0] == "Barrel"]
         if len(jackets) != 14:
             raise ValueError(f"Expected fourteen jacket sections on {bore.name}")
         for jacket in jackets:
-            check_barrel_profile(jacket, .91, 1.035, .674)
+            check_barrel_profile(jacket)
         check_chamber_joints(bore)
         check_accelerators(bore, stages)
         chambers = sorted((o for o in bore.children if o.name.startswith("Honey hydraulic recoil cylinder")),

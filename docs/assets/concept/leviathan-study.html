@@ -30,7 +30,7 @@ input{width:100%;accent-color:#f7bb73}output{display:block;color:#a8e1eb}canvas{
 <p>Look behind the lifting chains for the pointed gallery, signal spires and warm windows. Below the gun, copper lines lead to two valve wheels on each flank. The steam, pressure fronts and fading fire depict a single firing instant.</p>
 </section>
 <details><summary>Compare the 96-block baseline</summary><img src="render-blender-super-cannon.png" alt="Earlier 96-block Leviathan"></details>
-<nav><a href="#shape">Inspect the keel</a><a href="../../design/ship-comparison.md#120-block-structural-study">Camera measurements</a><a href="#discharge">Read the discharge</a><a href="#profiles">See barrel profiles</a><a href="#parts">Compare details</a><a href="../../../studio/studies/Leviathan-120.blend">Editable Blender scene</a><a href="../../design/ship-operations.md#leviathan">Operating cycle</a></nav>
+<nav><a href="#shape">Inspect the keel</a><a href="../../design/ship-comparison.md#120-block-structural-study">Camera measurements</a><a href="#discharge">Read the discharge</a><a href="#width">Check barrel width</a><a href="#profiles">See barrel profiles</a><a href="#parts">Compare details</a><a href="../../../studio/studies/Leviathan-120.blend">Editable Blender scene</a><a href="../../design/ship-operations.md#leviathan">Operating cycle</a></nav>
 <section id="shape">
 <h2>Read the hull from bow to stern</h2>
 <p>The low camera makes the forward armor loom and compresses the stern. The crane and bridge still have to carry believable loads when viewed from above. This study rebuilds the hull in unit blocks and scales the machinery and camera distance together to preserve the composition. The absolute size remains an interpretation.</p>
@@ -62,7 +62,7 @@ input{width:100%;accent-color:#f7bb73}output{display:block;color:#a8e1eb}canvas{
 </section>
 <section id="profiles">
 <h2>Which barrel section fits the painting?</h2>
-<p>The white flash hides the inside. Follow the outer side down to the underside. We kept the same camera and square passage for four profile tests. Removing fire, smoke and neighboring machinery exposes the edge that casts the shadow. The cross-sections below show the long jacket head-on.</p>
+<p>The white flash hides the inside. Follow the outer side down to the underside. The first three tests use the earlier proportions. The selected profile uses the revised width and the same square passage. Removing fire, smoke and neighboring machinery exposes the edge that casts the shadow. The cross-sections below show the long jacket head-on.</p>
 <div class="profiles">
 
 <figure><figcaption>Square</figcaption>
@@ -84,26 +84,31 @@ input{width:100%;accent-color:#f7bb73}output{display:block;color:#a8e1eb}canvas{
 <a href="leviathan-profile-3.png"><img src="leviathan-profile-3.png" alt="Four rectangular plates around each hollow opening"></a>
 <svg viewBox="-2 -1.28 4 2.56" role="img" aria-label="Four-plate box section with projecting side plates">
 <g stroke="#f7bd76" stroke-width=".025">
-<rect x="-.674" y="-1.035" width="1.348" height=".435" fill="#755340"/>
-<rect x="-.91" y="-.6" width=".31" height="1.2" fill="#ad7551"/>
-<rect x=".6" y="-.6" width=".31" height="1.2" fill="#ad7551"/>
-<rect x="-.674" y=".6" width="1.348" height=".435" fill="#755340"/>
+<rect x="-.65" y="-1.2" width="1.3" height=".6" fill="#755340"/>
+<rect x="-1.2" y="-.6" width=".6" height="1.2" fill="#ad7551"/>
+<rect x=".6" y="-.6" width=".6" height="1.2" fill="#ad7551"/>
+<rect x="-.65" y=".6" width="1.3" height=".6" fill="#755340"/>
 </g></svg>The side plates project beyond the caps. The small ledges and square returns give the silhouette a shallow cross shape.</figure>
 </div>
-<p>The selected iron jacket is 2.275 blocks wide and about 2.59 tall. The ledge is about 0.30 blocks deep on each side. The player places a complete module. The amber chamber behind the blue coils has a separate faceted profile.</p>
+<p>The four plates form a three-block-wide and three-block-high jacket. The top and bottom plates leave a 0.6875-block ledge on either side. The player places a complete module. The amber chamber behind the blue coils has a separate faceted profile.</p>
+</section>
+<section id="width">
+<h2>Follow the outer edges</h2>
+<figure><figcaption>Three-stage battery · isolated at the firing angle</figcaption><a href="leviathan-width.png"><img src="leviathan-width.png" alt="Three stepped iron barrels meet the coil collars and amber sleeves on the same centerlines"></a></figure>
+<p>The muzzle frame, jacket, coil collars and outer glass all measure 3 × 3 blocks. Follow the long edges toward the ship. They converge gradually in perspective. At the last collar the nearest gun spans about 65 pixels. At the adjacent glass it spans 64. The previous glass narrowed abruptly to 55 pixels.</p>
 </section>
 <section id="damper">
 <h2>What is behind the gold bands?</h2>
 <div class="pair">
 <figure><figcaption>Honey and glass · proposed section</figcaption>
 <svg viewBox="-1.4 -1.3 2.8 2.6" role="img" aria-label="A pale glass wall outside a faceted amber core, a square passage and four retaining rails">
-<path d="M-.5356 -1.03 H.5356 L1.03 -.5356 V.5356 L.5356 1.03 H-.5356 L-1.03 .5356 V-.5356 Z" fill="#b4edf2"/>
-<path d="M-.51324 -.987 H.51324 L.987 -.51324 V.51324 L.51324 .987 H-.51324 L-.987 .51324 V-.51324 Z" fill="#482a20"/>
-<path d="M-.50882 -.9785 H.50882 L.9785 -.50882 V.50882 L.50882 .9785 H-.50882 L-.9785 .50882 V-.50882 Z M-.6 -.6 H.6 V.6 H-.6 Z" fill-rule="evenodd" fill="#d88428"/>
+<path d="M-.624 -1.2 H.624 L1.2 -.624 V.624 L.624 1.2 H-.624 L-1.2 .624 V-.624 Z" fill="#b4edf2"/>
+<path d="M-.598 -1.1499 H.598 L1.1499 -.598 V.598 L.598 1.1499 H-.598 L-1.1499 .598 V-.598 Z" fill="#482a20"/>
+<path d="M-.5928 -1.14 H.5928 L1.14 -.5928 V.5928 L.5928 1.14 H-.5928 L-1.14 .5928 V-.5928 Z M-.6 -.6 H.6 V.6 H-.6 Z" fill-rule="evenodd" fill="#d88428"/>
 <rect x="-.6" y="-.6" width="1.2" height="1.2" fill="#101922" stroke="#704636" stroke-width=".022"/>
 <g fill="#ffd064">
-<rect x="-1.078" y="-.583" width=".105" height=".105"/><rect x=".973" y="-.583" width=".105" height=".105"/>
-<rect x="-1.078" y=".478" width=".105" height=".105"/><rect x=".973" y=".478" width=".105" height=".105"/>
+<rect x="-1.2395" y="-.6665" width=".105" height=".105"/><rect x="1.1345" y="-.6665" width=".105" height=".105"/>
+<rect x="-1.2395" y=".5615" width=".105" height=".105"/><rect x="1.1345" y=".5615" width=".105" height=".105"/>
 </g>
 </svg></figure>
 <div>
@@ -171,7 +176,7 @@ const regions=[
  ["Pilot gallery", 1060, 412, 1060, 412, "Look below the hoist for the three pointed arches on the human bridge. The mast and yard belong to the lookout."],
  ["Signal yard", 1020, 330, 1015, 333, "Follow the thin lattice behind the chains. The yard belongs to the bridge. The hanging load stays on the crane."],
  ["Bridge decks", 1057, 399, 1079, 404, "Compare the projecting steel lip, dark watch windows, recessed central bay and red signal hood beneath them."],
- ["Near muzzle", 325, 154, 326, 158, "The rim is 2.45 blocks wide with four projecting plates. The proposed square opening measures 1.50 blocks across. Compare the broad lower return and narrow vertical shoulder."],
+ ["Near muzzle", 325, 154, 326, 158, "The rim is three blocks wide with four projecting plates. The proposed square opening measures 1.50 blocks across. Compare the broad lower return and narrow vertical shoulder."],
  ["Middle muzzle", 267, 224, 264, 216, "Check how much of the second stepped lip shows through the fire."],
  ["Far muzzle", 210, 276, 217, 261, "Compare the faint third ring and the flare where the far barrel leaves the smoke."],
  ["Jacket courses", 386, 181, 386, 181, "Look for the thin top strap, broad main plate and narrower second course. The painted underside stays in deep shade. Compare the vertical seams above and below the ledge."],
@@ -181,7 +186,7 @@ const regions=[
  ["Cyan wakes", 102, 126, 102, 126, "Zoom out to 3× to follow three cold tracks into the much warmer muzzle flare. These are separate from the pale curved fronts."],
  ["Pressure waves", 371, 143, 383, 153, "Follow the pale arcs across the barrel and into the sky. The nearer arc should still reveal armor underneath."],
  ["Barrel sparks", 487, 205, 494, 214, "Look for scattered flecks of burning powder along the jacket. The rivets stay on the plates."],
- ["Near honey damper", 814, 342, 828, 361, "A 2.575-block housing has an upright face, a broad corner bevel and a flat underside. A true diamond loses the upright face. The four rails sit on the long edges."],
+ ["Near honey damper", 814, 342, 828, 361, "A three-block housing has an upright face, a broad corner bevel and a flat underside. A true diamond loses the upright face. The four rails sit on the long edges."],
  ["Middle honey damper", 750, 373, 742, 382, "Trace the lower rail along the cut corners. Six narrow bands hold seven glass segments."],
  ["Far honey damper", 663, 392, 671, 399, "Check how the far sleeve falls into shadow under the other two."],
  ["Crane and trolley", 1024, 263, 1022, 255, "Look for a separate trolley, paired chain falls, sling and transit locks. The structure carries the load in the saved pose."],
