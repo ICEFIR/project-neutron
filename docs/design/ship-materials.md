@@ -37,7 +37,7 @@ Two tentative brass targets remain open. The small S14 rim uses darker cast bron
 | S06 | Neutron brass facing over timber | Tentative | Yellow edge and dark lid seam interrupt the brown boxes. The model uses gold trim around a dark inset with a separate bright knob. |
 | S07 | Cut copper case | Tentative | Red return and orange top could also be painted wood. Look for edge bands. |
 | S08 | Pale iron service doors on andesite | Likely | Grey slabs and dark panel joints enclose brass fittings. Compare with the warmer deck. |
-| S09 | Sooted iron with andesite caps | Tentative | Squared mouths and cool dark bands survive the exhaust. Look for a hollow throat. |
+| S09 | Sooted iron lips over stove plates | Tentative | Squared mouths and cool dark bands survive the exhaust. Look for a hollow throat. |
 | S10 | Steam mixed with soot | Effect | Pale broken edges reveal sky through two plumes. Check against opaque white cubes. |
 | S11 | Dark oak fascia | Likely | Thin brown parallel courses above larger armor squares. Preserve separate board ends. |
 | S12 | Neutron andesite and dark iron plates | Likely | Square panels have charcoal centers and narrow lit seams. Keep rivets subordinate. |
@@ -97,7 +97,7 @@ Two tentative brass targets remain open. The small S14 rim uses darker cast bron
 | S56 | Amber flare and cyan field response | Effect | Separate a hot center and sparks from the two cooler rings. |
 | S57 | Decaying cyan ripple | Effect | Fainter rings have no hot core. Compare their brightness with S56. |
 | S58 | Iron rim, smoked glass, pale metal and copper fins | Tentative | A dark center sits inside a lighter rim. Separate the pale side from the pink wake. Red fins could also be painted iron. The rim and the ivory tile use a slight emissive lift for readability in shadow. |
-| S59 | Pink and amber exhaust with cooling ash | Effect | The pale low round sits above the pink strike. Its amber motor grades into a separate grey trail. Keep particle spacing irregular. |
+| S59 | Pink and amber exhaust with cooling ash | Effect | The pale low round sits above the pink strike. Its amber motor grades into a separate grey trail. Check both motor directions under the target and separate the five flanking tips from incoming smoke. |
 | S60 | Cyan discharge against dark armor | Effect | Fragments cross the cool rim. Dark returns and warm panels below the bridge suggest solid iron or Neutron andesite with bronze caps. The warm patches are darker than clear sky. Compare the brass belt, copper pods and amber windows against shaded iron with strike light off. |
 
 ## Leviathan barrels and cradle
@@ -118,7 +118,7 @@ Two tentative brass targets remain open. The small S14 rim uses darker cast bron
 | L12 | Crystal inserts and brass | Likely | Cyan edges repeat under the farther jackets. Check the gap through steam. |
 | L13 | Gold rails around honey behind sight glass | Likely | Yellow edges enclose mottled amber. Avoid white glints large enough to divide the fluid into bars. |
 | L14 | Honey and gold trim | Likely | The shaded run still has lighter pools and a fine continuous yellow edge. |
-| L15 | Honey behind smoked glass | Tentative | Haze lowers contrast across the far run. Test the same fluid before darkening the tile. |
+| L15 | Honey behind smoked glass | Tentative | The shadowed run is darker. Keep the same honey tile and vary its glow across the cradle. |
 | L16 | Gold retaining strip | Likely | Narrow yellow line across orange pools follows the long edge without changing thickness. |
 | L17 | Brass gland and iron seat | Likely | Several brown steps ring the bright chamber where it meets the dark housing. |
 | L18 | Andesite casing and iron straps | Likely | Large charcoal faces and a grey raised cap carry the load above the bearing. |
@@ -147,7 +147,7 @@ Two tentative brass targets remain open. The small S14 rim uses darker cast bron
 | L36 | Iron trolley and access plate | Likely | A dark box with a warm stepped border hangs directly from the lower chord. |
 | L37 | Iron chain falls | Likely | Two separate linked lines stay dark over the sky. Keep them clear of the boom. |
 | L38 | Brass shell with iron sling bands | Tentative | Warm long body broken by two dark transverse bands and a brighter end. |
-| L39 | Brass cartridge cases with gold tips | Tentative | Three upright ochre bodies have dark bands below brighter tapered noses. |
+| L39 | Brass cartridge cases with gold tips | Tentative | Three upright brass bodies have dark bands. Only the two smallest steps on each nose use yellow gold. |
 | L40 | Reinforced andesite shoe | Tentative | The leg changes from open lattice to dense grey blocks at deck height. |
 | L41 | Tensioned steel cable | Tentative | Fine straight diagonals lack the repeating loops of the lifting chains. |
 
@@ -165,7 +165,7 @@ Two tentative brass targets remain open. The small S14 rim uses darker cast bron
 | L49 | Iron knees over andesite tiles | Likely | Narrow raised grey uprights interrupt the horizontal seams and cast thin shadows. |
 | L50 | Spruce drawers with brass catches | Tentative | Stacked dark rectangular faces carry tiny warm latch marks. Check the depth of the recess. |
 | L51 | Copper pipe with brass valve | Likely | Red line turns upward at a square yellow-rimmed junction. Keep its shadow against the hull. |
-| L52 | Furnace flame | Effect | Small gold points rise over the deck and warm the vapor around them. |
+| L52 | Furnace flame | Effect | Two short hot plumes rise from open slotted grates at the rail break. |
 | L53 | Caged redstone lamp | Likely | Hot orange center behind dark diagonals lights the neighboring block edges. |
 | L54 | Copper return | Likely | Broken red-brown line follows the narrowing stern beneath the dark belt. |
 | L55 | Neutron andesite hull | Likely | Staggered cool grey squares remain individually visible in deep shadow. |
@@ -176,5 +176,5 @@ Two tentative brass targets remain open. The small S14 rim uses darker cast bron
 | L60 | Iron lattice boom | Likely | Narrow grey truss projects behind the brass crane. Background shows through the web. |
 | L61 | Iron secondary battery | Likely | A dark straight tube projects from stepped grey plates through haze. |
 | L62 | Iron ledge and bronze hatch | Tentative | Thin projection above a warm inset interrupts the stern edge. |
-| L63 | Andesite outer tiles | Likely | Shrinking grey steps turn toward the keel. Keep the joints visible through atmospheric falloff. |
+| L63 | Andesite outer tiles | Likely | Grey diagonal knees join the projecting stern to its shrinking tiled courses. |
 | L64 | Coal smoke | Effect | Irregular dark clusters trail above the bridge. Retain warm transparent edges against the sky. |

@@ -14,3 +14,15 @@ If a part moved, check the old point first. Find the same physical feature, upda
 ### Inspect both ends of repeated structures
 
 For a girder, railing or stepped tower, mark the first and last support, one middle opening and the surface behind it. Measure each end independently in the same camera. If the near end fits and the far end drifts, test span or setback before moving the camera. Compare the width of the daylight between braces with the width of the braces. A filled underside can look like an open truss head-on. Check a second view. With hanging loads, inspect the gap below each load and follow both attachment paths to the supports.
+
+### Reconstruct the action from the target back
+
+At 10× walk around the target in quadrants, including the space behind it. On each streak mark the opaque tip, motor, hot exhaust, cold wake and any crossing. Follow the tangent from the motor through the tip. Two neighboring trails can carry opposite traffic. Count visible bodies separately from plumes and debris. Record inferred launches and hidden turns as hypotheses. Check the actual silhouette, direction and contrast at delivery size after bloom. A correct rig count can still leave the audience unable to tell who is firing.
+
+### Check apparent mass between landmarks
+
+At the same longitudinal stations measure from deck edge to belt, belt to lower armor, and lower armor to the drive. Compare the exposed background through those gaps. Check both the hull alone and the assembled ship. A matching extremity can hide an early cutback behind machinery. Trace pipes through the fittings, count the courses above and below, and inspect moving clearances after changing the section.
+
+### Verify texture orientation and depth in the final shot
+
+Trace a highlight from one corner to another across three neighboring visible tiles. Check slope after UV mapping on each flank, stripe width, seam contrast, edge polarity and the size of texture clusters. Compare painted iron, brass and gold in both light and shade. Do the same for repeated glowing surfaces. Record near, middle and far brightness separately and distinguish a hot opening from the origin of the surrounding mesh. Check where shade comes from before adjusting the shared material. Check rails around moved vents, rigged loads and ammunition, then trace each puff back to its own source.

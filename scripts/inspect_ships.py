@@ -62,6 +62,29 @@ def check_breech_steps(obj):
         raise ValueError(f"Restore five steps per shoulder on {obj.name}")
 
 
+def check_discharge(scene, parts, mouths, direction):
+    """Check hot gas in world space and unrotated deck fittings in ship space."""
+    cores = [obj.matrix_world.translation for obj in scene.objects
+             if obj.name.split(".")[0] == "Ignition core" and not obj.hide_render]
+    if len(cores) != 3 or any(min((pos-mouth-direction*.41).length for pos in cores) > .001
+                              for mouth in mouths):
+        raise ValueError("Expect one ignition core just ahead of each muzzle")
+    hardware = defaultdict(list)
+    for obj in parts:
+        if not obj.hide_render:
+            hardware[obj.name.split(".")[0]].append(obj)
+    rounds = hardware["Round"]
+    for side in (-1, 1):
+        if sum(obj.location.y*side > 0 for obj in rounds) != 3:
+            raise ValueError("Expect three visible rounds on each tray")
+    rails = hardware["Rail"] + hardware["Bulwark"] + hardware["Gate jamb"] + hardware["Rack rail"]
+    for part in rounds + hardware["Case rim"] + hardware["Deck furnace"]:
+        for rail in rails:
+            if all(abs(a-b)*2 < w+h-.001 for a, b, w, h in
+                   zip(part.location, rail.location, part.dimensions, rail.dimensions)):
+                raise ValueError(f"{rail.name} crosses {part.name}")
+
+
 def check_siege_scale(parts):
     hull, = [p for p in parts if p.name == "Citadel"]
     decks = [p for p in parts if p.name.split(".")[0] == "Bridge deck"]
@@ -408,12 +431,29 @@ def check_sky_shadows(scene, parts):
         if obj.type == "MESH" and not obj.visible_shadow:
             raise ValueError(f"Missing shadow caster {obj.name}")
     hull = scene.objects["Citadel"]
+    # The visible flank reflects local texture X. Compare interior stripes,
+    # excluding the beveled color border and without relying on the sun angle.
+    plate = next(obj for obj in parts if obj.name.startswith("Quarter plate")
+                 and obj.active_material.name == "Belt brass")
+    shader = next(node for node in plate.active_material.node_tree.nodes if node.type == "BSDF_PRINCIPLED")
+    image = shader.inputs["Base Color"].links[0].from_node.image
+    if tuple(image.size) != (16, 16):
+        raise ValueError("Expected a full 16px belt tile")
+    red = image.pixels[:][::4]
+    bright = median(red[16*y+(16-y)] for y in range(2, 15))
+    shadow = median(red[16*y+(22-y)] for y in range(8, 15))
+    if bright < 1.15*shadow:
+        raise ValueError("Check the rising diagonal across the belt")
     # Sample the flat flank at the belt, wooden course and lower iron plate.
-    for x in (-15.5, -12.5, -7.5, 10.5):
-        for z, expected in ((.5, -4), (-.5, -3), (-1.5, -2)):
+    for x in (-15.5, -12.5, -7.5, -3.5, 3.5, 10.5):
+        lower = -3 if -9 <= x < 7 else -2
+        for z, expected in ((.5, -4), (-.5, -3), (-1.5, lower)):
             hit, point, _, _ = hull.ray_cast(Vector((x, -10, z)), Vector((0, 1, 0)))
             if not hit or abs(point.y-expected) > .01:
                 raise ValueError(f"Check the hull setback at X={x}, Z={z}")
+    armor = [p for p in parts if p.name.split(".")[0] == "Lower armor" and not p.hide_render]
+    if len(armor) != 64:
+        raise ValueError("Check two lower armor courses on both flanks for sixteen stations")
     covers = [p for p in parts if p.name.split(".")[0] == "Closure plate"]
     if len(covers) != 3:
         raise ValueError("Expected three dark closure plates behind the rear collar")
@@ -496,7 +536,7 @@ def surface_table(scene, parts, prefix):
                  (430, 460, "Plinth cap"), (425, 465, "Plinth step"), (732, 384, "Stem course"),
                  (80, 514, "Stern post"), (64, 491, "Cleat"), (158, 523, "Terrace return"), (175, 523, "Stern terrace"),
                  (159, 493, "Cargo"), (223, 480, "Locker stud"), (231, 504, "Red case"),
-                 (304, 437, "Stack"), (252, 433, "Stack"))
+                 (304, 437, "Stack"), (252, 432, "Stack"), (418, 588, "Lower armor"))
         for x, y, name in stern:
             obj, _ = sample(x, y)
             if obj.split(".")[0] != name:
@@ -546,7 +586,9 @@ def surface_table(scene, parts, prefix):
         print("S45 four iron clamps and three sight insets visible")
 
     else:
-        for x, y, label in ((1072, 353, "Chart glazing"), (1054, 397, "Pilot brow"),
+        for x, y, label in ((1072, 353, "Chart glazing"), (1052, 394, "Pilot brow"),
+                            (1054, 401, "Bridge corbel"), (1053, 379, "Watch slit"),
+                            (1074, 420, "Signal hood"),
                             (929, 277, "Inspection hatch"), (1022, 252, "Inspection hatch")):
             obj, _ = sample(x, y)
             if obj.split(".")[0] != label:
@@ -571,7 +613,10 @@ def surface_table(scene, parts, prefix):
                 "S48": "Winding copper", "S49": "Cyan conductor",
                 "L13": "Amber sight glass", "L14": "Amber sight glass",
                 "L15": "Amber sight glass", "L16": "Recoil gold"}
-    faces = {"S05": ("Cargo", "Oak rail cap"), "S06": ("Locker clasp", "Cradle iron"),
+    faces = {"S08": ("Boiler panel", "Stove plates"), "S09": ("Stack", "Flue iron"),
+             "S12": ("Quarter plate", "Blackened hull iron"), "S13": ("Quarter plate", "Belt brass"),
+             "S15": ("Valve collar", "Bearing steel"), "S16": ("Port return", "Annealed copper"),
+             "S05": ("Cargo", "Oak rail cap"), "S06": ("Locker clasp", "Cradle iron"),
              "S21": ("Catwalk", "Shaded oak"), "S27": ("Chase gun", "Stove plates"),
              "S28": ("Stem rail", "m_spruce"),
              "S31": ("Outrigger rib", "Bearing steel"), "S39": ("Bed corner", "Darkened copper"),
@@ -581,8 +626,10 @@ def surface_table(scene, parts, prefix):
              "L33": ("Upper link", "Citadel iron"), "L34": ("Hoist cover", "Cast bronze"),
              "L35": ("Load", "Gantry brass"), "L36": ("Hoist cover", "Cast bronze"),
              "L37": ("Chain link", "Citadel iron"), "L38": ("Load", "Gantry brass"),
+             "L39": ("Round", "Gantry brass"), "L63": ("Counter brace", "Bilge andesite"),
              "L40": ("Post shoe", "Bilge andesite"), "L57": ("Bridge deck", "Citadel iron"),
-             "L58": ("Pilot window", "Bridge glass")}
+             "L58": ("Pilot window", "Bridge glass"), "L60": ("Boom web", "Citadel iron")}
+    glass = {}
     for key, (name, _, marker, verdict, *_) in report.items():
         x, y = point(marker)
         obj, material = sample(x, y)
@@ -604,6 +651,8 @@ def surface_table(scene, parts, prefix):
                 counts[label] += 1
                 if label != "No ship face":
                     colors[label].append(rgb(u, v))
+        if key in {"L13", "L14", "L15"}:
+            glass[key] = median(pixel[0] for pixel in colors["Amber sight glass"])
         summary = ", ".join(f"{label} ({count})" for label, count in counts.most_common())
         medians = []
         for label, _ in counts.most_common():
@@ -612,6 +661,9 @@ def surface_table(scene, parts, prefix):
                 medians.append(f"{label} {value}")
         fields = (f"{key} · {name}", " · ".join(targets[key]), marker, obj, material, summary, ", ".join(medians))
         yield "<tr>" + "".join(f"<td>{escape(field)}</td>" for field in fields) + "</tr>"
+    # The painting loses 33 red levels from near to far. Allow variation in haze.
+    if prefix == "L" and min(glass["L13"], glass["L14"]) - glass["L15"] < 12:
+        raise ValueError("Recheck recoil lighting. The far glass lost its shaded value")
     yield "</tbody></table>"
 
 
@@ -865,9 +917,9 @@ def check_salvo(scene, center, radius):
     missiles = [obj for obj in scene.objects if obj.name.split(".")[0] == "Missile" and not obj.hide_render]
     contacts = [obj for obj in scene.objects if obj.name.split(".")[0] == "Hot contact" and not obj.hide_render]
     distant = {(981, 250), (948, 277), (936, 301)}
-    outbound = {(1040, 230), (1019, 251)}
+    outbound = {(1040, 230), (1019, 251), (1125, 222), (1139, 215), (1162, 214), (1172, 208), (1151, 246)}
     if len(missiles) != 17 + len(distant) + len(outbound) or len(contacts) != 4:
-        raise ValueError("Expected seventeen main rounds, three distant rounds, two outbound and four hot contacts")
+        raise ValueError("Expected seventeen main rounds, three distant rounds, seven outbound and four hot contacts")
     rigs = {obj.parent for obj in missiles}
     if None in rigs or len(rigs) != len(missiles):
         raise ValueError("Each missile needs a separate rig")
@@ -904,7 +956,14 @@ def check_salvo(scene, center, radius):
                 target = scene.objects["Strike plate"].matrix_world.translation
                 motors = [p for p in obj.parent.children if p.name.startswith("Motor jet") and not p.hide_render]
                 if point is None or depth <= 0 or (tip-target).normalized().dot(axis) < .99 or len(motors) != 1:
-                    raise ValueError("Aim both outbound rounds at the battleship with visible motors")
+                    raise ValueError("Aim all outbound rounds at the battleship with visible motors")
+                motor = motors[0]
+                end = motor.matrix_world @ Vector((0, 0, max(p.co.z for p in motor.data.vertices)))
+                a, b, _ = world_to_camera_view(scene, scene.camera, end)
+                # Direct jets trail down-left. The flanking jets trail down-right.
+                sign = -1 if point[0] < 1090 else 1
+                if sign*(a-u)*1344 < 2 or (v-b)*756 < 1:
+                    raise ValueError(f"Check visible motor direction at {point}")
                 outbound.remove(point)
                 continue
             match = next((point for point in distant if abs(1344*u-point[0]) <= 3
@@ -942,7 +1001,7 @@ def check_salvo(scene, center, radius):
     if len(low_pass) != 1:
         raise ValueError("Expected one low incoming round in front of the field")
     check_ripples(scene, center, contacts)
-    print(f"Seventeen main, three distant and two outbound round centers outside the shield, four paired strikes, low pass by {low_pass[0]}")
+    print(f"Seventeen main, three distant and seven outbound round centers outside the shield, four paired strikes, low pass by {low_pass[0]}")
 
 
 def check_sky_landscape(scene):
@@ -1112,6 +1171,7 @@ def inspect_scene(name, camera):
         ship.check_hoists()
         battery = bpy.data.objects["Siege battery"]
         mouths, direction = battery_axes(battery)
+        check_discharge(scene, parts, mouths, direction)
         bores = sorted((part for part in battery.children if part.name.startswith("Bore")),
                        key=lambda obj: obj.location.y)
         for bore, mouth in zip(bores, mouths, strict=True):
