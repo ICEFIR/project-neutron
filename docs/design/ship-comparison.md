@@ -399,7 +399,7 @@ For each hardware marker the inspector traces the first ship polygon through a p
 
 | Mark | Finding from both studies | Next visual test |
 |---|---|---|
-| Group L06–L12 | The paired iron pins now sit closer in value to the plates. Some airborne flecks still overlap the seams. At L10 the sampled cyan edge lands 22 pixels right on the two-stage ship and six left on Solis. | Keep the matched envelope. Track the flecks across frames and judge the two stage counts separately. |
+| Group L06–L12 | Both shots have two longer stages on each bore. L09 lands one pixel left of the painted point. At L10 the camera first meets the clear sleeve over the ring, seven pixels left. L11 lands on the marked collar. | Follow the highlights around the translucent cover. The spark pattern should be less regular and the top plates still catch too much light. |
 | Group L17–L28 | At L26 the collar sample moved from 11 pixels left and 23 up to one right and one up. L24 and L27 hit a spoke and a leg at the painted points. The platform sample at L28 remains 16 right and 18 down. | Compare the entire outline. The plate under the axle still extends too low even with the shaft near its mark. |
 | Group L29–L40 | The elevated chain and inner skirt hit the painted points. The sampled load lands one pixel right. | Verify sway and travel. The smaller block still has a different end profile. |
 | Group L41 and L60 | Two slender braces converge at the boom tip. The second brace is visible at 1181,379 against 1181,381. | Check how much separation survives behind the bridge haze. |
@@ -413,9 +413,9 @@ Use this list at the start of each pass. Compare the whole painting with each va
 | Order | Area | What to test before closing |
 |---|---|---|
 | 1 | Sight glass and honey, L13–16 | Find a narrow glossy exterior highlight distinct from the amber under it. Check all three rows for opaque orange, blown disks, dark bands and apparent changes in barrel width. |
-| 1b | Electrical accelerator, L09–12 | Use **two longer sections per barrel** including Solis. Keep the straight steel jacket uniform and allow the collar to stand proud as in item 1d. Match the paired cyan bands, depth of winding and broad collars. Test a translucent outer sleeve, fine localized particles and light bleeding onto fittings. Verify the stage count in both packed files and update the inspector and variant descriptions together. |
+| 1b | Electrical accelerator, L09–12 | Both scenes now have **two longer sections per barrel**. Keep the straight steel jacket uniform and allow the collar to stand proud as in item 1d. Match the paired cyan bands, depth of winding and broad collars. At 10× check the fine flecks beneath the new clear sleeves. Reduce the cyan clumps and test their decay in motion. |
 | 1c | Barrel steel, L04–08 | Compare the supplied plate crop at 10× with all three jacket faces. Match the dark warm steel, subtle mottling, narrow recessed seams, restrained corner fasteners and fine edge light. Test under neutral light and muzzle flash before accepting the texture. |
-| 1d | Perspective and section thickness, L04–16 | Fit receding jacket edges and transverse stations before comparing thickness. Measure the steel wall, lower plate step and honey cross section in perspective. The leading gold collar projects outward beyond thinner neighboring parts. Test a proud stepped rim and a narrower glass sleeve with distinct side and underside facets. Keep a straight common bore and even jacket run. Revisit the current uniform exterior check explicitly before changing individual fitting widths. |
+| 1d | Perspective and section thickness, L04–16 | Fit receding jacket edges and transverse stations before comparing thickness. Measure the steel wall, lower plate step and honey cross section in perspective. The leading gold collar projects outward beyond thinner neighboring parts. Test a proud stepped rim and a narrower glass sleeve with distinct side and underside facets. Keep a straight common bore and even jacket run. Individual width checks now cover each profile. Recheck the collar shoulder against the distal gun and compare the deeper side face of the painted amber section. |
 | 2 | Discharge, L01–08 | Compare residual flame curling along plates, irregular gas, streaks, fading wakes and background bending across a translucent pressure front. Keep the recessed muzzle edges. Check the timing in motion before trailer use. |
 | 3 | Light and atmosphere | Compare cloud luminance above the crane, warm reflected light under the turret, bridge haze, steel belt and shadowed keel separately. Check direct, indirect and glossy contributions before any global grade. |
 | 4 | Turret and receiver, L17–28 | The exposed thin diagonal under the glass has been removed. Recheck the new bed in profile. Study the **entire turret** again. Build the deep framed sockets, recessed machinery, massive inclined bed plates directly beneath each housing, gear, axle, foot and steam as one assembly. Preserve the straight barrel envelope and test clearances through elevation. |
@@ -423,6 +423,26 @@ Use this list at the start of each pass. Compare the whole painting with each va
 | 6 | Bridge and stern, L57–64 | Establish a larger stepped Minecraft silhouette behind the two falls. Read stacked lookout decks, window bands, projecting bridge yard and mast before layering industrial steam pipes, bronze ribs and Gothic arches. Recheck the taper, aft battery and far skyline at the new hull scale. |
 | 7 | Crane and ready rack, L29–41 | Trace both chains and trolley housings through the air gaps. Review the twin boom braces, truss underside and shoe ribbing. Check travel against the rebuilt turret, bridge, landing cradle and ammunition rack. |
 | 8 | Whole frame | Revisit bow rails, hull lamps, pipe runs, clouds, distant craft, water, terrain and foliage. Compare the full two-stage ship and Solis separately against the painting after each change. |
+
+#### Two-stage barrel study
+
+[Compare the whole frames](../assets/concept/leviathan-study.html) before the [neutral-light battery](../assets/concept/leviathan-study.html#width). The neutral view uses the Solis geometry and shot camera with the environment, flash and smoke removed. Neutral panels light the steel. The emissive fittings remain powered. Earlier measurements below refer to their named passes.
+
+**Interpretation.** At full frame the long steel run dominates. In the enlarged painting the end collar rises above the steel, the cyan tracks sit in two darker recesses and the amber begins at a smaller section. At 10× the stepped lower plate and the narrow side seam are separate. The art leaves the precise wall thickness uncertain. Compare the four plates and projected stations in the width check below.
+
+**Operation.** One placed jacket module carries its four plates and corner fasteners. The bronze collars seat the sealed winding covers. Two successive coils add energy to the passing physical round. Each cyan pair belongs to one coil. Small luminous flecks beneath the protective cover indicate the active state. They are static accents in this shot. A later animation should tie their brightness to the pulse, then fade them before the housing opens. The honey damper has its own glass and piston seals behind the last collar.
+
+**Material test.** The first neutral test buried the steel in shadow. A brighter inspection setup shows the separate ledges, narrow seams and pin heads. Blued steel combines a pixel-snapped mottled finish with the packed iron texture. The midrange plate color came closer to the painting under fire, but the small upper patch is now too bright. The outer glass shows a highlight independent of the glowing liquid. The middle row still has a deep shadow below the winding and the near sleeve is too regular at 10×.
+
+| Mean sRGB on the 1344 × 756 grid | Art | Solis at d6abbee | Structural | Solis |
+|---|---|---|---|---|
+| Steel 125 × 60 at 386,168 | 78/59/53 | 69/54/42 | 81/60/46 | 80/59/46 |
+| Upper patch 51 × 14 at 439,193 | 61/46/44 | 73/59/54 | 90/68/60 | 90/68/60 |
+| Middle steel 58 × 16 at 335,224 | 153/105/80 | 157/115/81 | 172/115/80 | 172/115/79 |
+| Near cyan 56 × 31 at 679,292 | 103/114/108 | 99/116/111 | 104/122/122 | 104/122/121 |
+| Near amber 33 × 14 at 803,339 | 212/136/49 | 181/116/55 | 207/131/64 | 207/130/63 |
+| Middle amber 36 × 14 at 725,366 | 204/126/46 | 191/119/50 | 194/119/48 | 195/119/48 |
+| Far amber 40 × 12 at 656,393 | 195/122/57 | 182/113/49 | 188/114/47 | 189/115/47 |
 
 #### Glass, pressure and lifting gear
 
@@ -483,15 +503,15 @@ Mean sRGB values below use rectangular samples on the 1344 × 756 grid after res
 
 #### Accelerator collars and honey dampers
 
-Start with the [full frames](../assets/concept/leviathan-study.html), then inspect L09–L16. The structural model has two accelerator stages per barrel. Solis has three, so a cyan strip crosses an area occupied by brass in the painting. Keep the same frame for that comparison. Center the parts only when judging the surface finish.
+Start with the [full frames](../assets/concept/leviathan-study.html), then inspect L09–L16. Each barrel has two powered sections between three raised collars. Both variants now share the same mechanical dimensions. Keep the same frame for that comparison. Center the parts only when judging the surface finish.
 
 **At 3×** the dark jackets separate the paired cyan bands from the amber chambers. The proposed electrical system would pulse successive stages as a shell travels toward the muzzle. The paired strips show charge on one stage. Recessing the short connections keeps them from crossing those strips. At 6× follow the terminals across the flats and the smaller contacts around each shoulder. At 10× check the angles. Two coplanar facets used to give one straight cut across the corner. The windings now turn twice between square flats. The rings are still smoother and more evenly lit than painted.
 
-**Mounting.** Each brass casting has four recessed clamp seats. An earlier width check measured the shells alone and missed protruding clamps and rails. The new check measures the outer limits of the accelerator fittings and cylinder rails against the three-block envelope. It also checks all four clamp centers at each collar and three side terminals on each side of each jacket. This does not measure the width of the entire breech, the heads of the barrel pins or mechanical travel.
+**Mounting.** Each brass casting has four recessed clamp seats. An earlier width check measured the shells alone and missed protruding clamps and rails. The inspector measures separate limits for the jacket, coil hardware, clear cover and damper rails. It also checks all four clamp centers at each collar and three side terminals on each side of each jacket. This does not measure the width of the entire breech, the heads of the barrel pins or mechanical travel.
 
 **At 10× on the amber section** a bright long edge continues over short, irregular pools. The model separates seven glass shells, seven honey cores and six gold joints per barrel. The changing highlights come from a transparent outer layer, a lighter edge around each pool and finer mottling in ship coordinates. The lower faces receive less light. In the proposed recoil cycle a piston would force honey through a restricted return and the crew would inspect the fill through the panes before resetting the gun. No fluid flow or piston movement was simulated here.
 
-Mean sRGB on the 1344 × 756 grid shows a closer cyan pair and far chamber. The middle row became brighter than painted. The band over the lower collars is still too blue where the extra stage changes the silhouette. The glass has more even seams, and the far row needs more atmospheric separation.
+**Earlier three-stage Solis trial.** Mean sRGB on the 1344 × 756 grid shows a closer cyan pair and far chamber. The middle row became brighter than painted. The band over the lower collars is still too blue where the extra stage changes the silhouette. The glass has more even seams, and the far row needs more atmospheric separation.
 
 | Region | Origin and size | Concept | Solis before | Solis after |
 |---|---|---|---|---|
@@ -501,7 +521,7 @@ Mean sRGB on the 1344 × 756 grid shows a closer cyan pair and far chamber. The 
 | Middle glass | 725,366 · 36 × 14 | 204 / 126 / 46 | 203 / 125 / 46 | 219 / 132 / 46 |
 | Far glass | 656,393 · 40 × 12 | 195 / 122 / 57 | 162 / 93 / 14 | 205 / 126 / 48 |
 
-The L11 sample now lies on a broader area of the same collar at (749, 328). L43 moved off the junction with the corner return to (561, 455) on the same rail. The earlier guardrail patch split between the two pieces. The new one hits the rail on 23 of 25 rays in both studies.
+In that trial the L11 sample lay on a broader area of the same collar at (749, 328). L43 moved off the junction with the corner return to (561, 455) on the same rail. The earlier guardrail patch split between the two pieces. The new one hits the rail on 23 of 25 rays in both studies.
 
 #### Aft battery and counter
 
@@ -554,7 +574,7 @@ At full size the reference reads as one heavy machine from the amber sleeves dow
 
 Open the [study and interactive cross-sections](../assets/concept/leviathan-study.html) or [editable scene](../../studio/studies/Leviathan-120.blend). The numbered results remain tied to the 96-block baseline. The new study uses a 120 × 17 × 13 structural grid. It scales the machinery and camera distance together to hold the composition. A camera match alone cannot establish in-world size. The keel reaches its full depth under the forward machinery, narrows to five blocks and rises toward the stern. The section viewer measures the hull mesh without the outer ribs and accessories.
 
-**Caliber and recoil.** In the enlarged reference, the muzzle has a thick return around a recessed opening. The honey housing shows an upright wall, a broad diagonal and a narrower underside. A square box lost the diagonal in the test render. Rotating a square 45 degrees lost the wall. The study keeps four flat faces and cuts back each corner. The dry opening is 1.50 blocks square. Both studies keep a 3 × 3 block outer section at the muzzle, jacket, coil collars, field rings and outer sight glass. These are proposed dimensions. The three bores share one transverse trunnion with centers 6.4375 blocks apart. Each jacket can be placed as a manufactured segment with its own trim.
+**Caliber and recoil.** In the enlarged reference, the muzzle has a thick return around a recessed opening. The honey housing shows an upright wall, a broad diagonal and a narrower underside. A square box lost the diagonal in the test render. Rotating a square 45 degrees lost the wall. The study keeps four flat faces and cuts back each corner. The dry opening is 1.50 blocks square. Both studies keep the steel jacket 2.775 blocks across. The collar spans 3.35, the energized ring 2.70, the induction cover 2.89 and the sight glass 2.60. These are proposed dimensions. The three bores share one transverse trunnion with centers 6.4375 blocks apart. Each jacket can be placed as a manufactured segment with its own trim.
 
 **Reading the firing study.** The full image comes first. Keep both crops at the same frame coordinates to check aim and foreshortening. Switch to centered views to compare the stepped lips, chamber values and bronze edges at 10×. The following coordinates use the 1344 × 756 reference grid. The art points are visual estimates. The render points project each muzzle frame and the fourth glass section in the saved study.
 
@@ -581,11 +601,11 @@ The human study is an art proposal. In the current working design, Karaz-Grom le
 
 | Reference | Implication for the shot |
 |---|---|
-| `vision.md` on caliber, cooling and empire specialties | An 800 mm-plus class has very long barrels, massive recoil and a costly support structure. Reserve extra space around the three-block jacket for fittings. |
+| `vision.md` on caliber, cooling and empire specialties | An 800 mm-plus class has very long barrels, massive recoil and a costly support structure. Reserve space around the 3.35-block collars for access. |
 | `empires-politics-and-trade.md` on the High Admiralty and Ordo Manufactorum | Repeating pointed hoods, warm vertical watch windows, iron buttresses, spires and copper services distinguish the human superstructure. Keep the projecting bridge yard separate from the lifting gear. |
 | `ships.toml` in the working balance data | The human missile-rail cruiser and the Karaz-Grom Leviathan are separate archetypes. A human Leviathan refit is an extrapolation. |
 
-**Accelerator.** The blue bands encircle a straight passage. The painting alone cannot tell us whether they cool, charge or accelerate. This version interprets each pair as a powered coil stage. It adds a third stage per bore between the amber damper and the plain jacket. Center-to-center span across the end collars increases from 6.4 to 9.6 blocks. The plain segments occupy less length so the three muzzles, support, receiver and shell path stay put. The stages accelerate a physical round. The faint trail is a visual cue for the departing projectile. No continuous beam connects gun and target.
+**Accelerator.** The blue bands encircle a straight passage. The painting alone cannot tell us whether they cool, charge or accelerate. This version interprets each pair as a powered coil stage. Both ships space their three collars 4.3125 blocks apart. The two stages span 8.625 blocks from the first collar center to the last. The earlier pitch was 3.2 blocks. Fourteen plain segments fill the remaining distance so the three muzzles, support, receiver and shell path stay put. The stages accelerate a physical round. The faint trail is a visual cue for the departing projectile. No continuous beam connects gun and target.
 
 **Mount and bridge.** A heavy casting and dark wheel carry the gun visually. Copper pipe runs turn up at the service valves below the mount. Narrow bronze straps follow the sloping bearing braces. The pilot house repeats the shape on a taller scale with buttressed walls, tiny warm lights and stepped signal spires. Keep the contrast between large slabs and small fittings. At full frame the gun should command attention before the spires.
 
@@ -599,9 +619,9 @@ Open the [full comparison and crop viewer](../assets/concept/leviathan-study.htm
 
 **Barrel section.** Compare the [four isolated Blender tests](../assets/concept/leviathan-study.html#profiles). At the lower near corner, follow the outer wall to the narrow ledge, then the vertical return, then the underside. The two changes of direction make a small inward corner. A convex hexagon or octagon fills that corner in. The earlier interpretation mistook a foreshortened ledge for a bevel.
 
-The proposed four-plate box section has a shallow cruciform exterior. Two upright cheeks project past narrower top and bottom plates. The long jacket and muzzle frame each measure 3 × 3 blocks. A 1.625-block cap leaves a 0.6875-block ledge at each side. Both enclose the proposed 1.5-block square liner. The player fits a jacket module with all four plates, straps and studs. The hidden faces mirror the visible ones. The faceted honey sleeve remains a separate component.
+The proposed four-plate box section has a shallow cruciform exterior. Two upright cheeks project past narrower top and bottom plates. The long jacket and muzzle frame each measure 2.775 × 2.775 blocks. A 1.625-block cap leaves a 0.575-block ledge at each side. Each plate is 0.6375 blocks thick. Both enclose the proposed 1.5-block square liner. The player fits a jacket module with all four plates, straps and studs. The hidden faces mirror the visible ones. The faceted honey sleeve remains a separate component.
 
-**Width check.** In the [isolated refit](../assets/concept/leviathan-study.html#width), project the vertices perpendicular to the near bore axis on a 1344 × 756 grid. The final iron segment toward the receiver spans 76.6 pixels and the first collar 74.7. At the opposite end of the bank, the last collar spans 64.9 and the first glass 64.2. Previously those last two measured 62.7 and 55.1. The outer faces now share a common transverse limit. The core under each ring sits slightly lower to keep its trim visible. Small keys, rivets and rails project beyond the casing. The receiver keeps its own stepped socket.
+**Width check.** In the [isolated refit](../assets/concept/leviathan-study.html#width), measure the vertex span perpendicular to the projected near bore axis on a 1344 × 756 grid. The last steel module spans 71.1 pixels. The first collar jumps to 82.1, then the clear cover narrows to 69.8. The next collar spans 77.0, the next cover 65.5, the last collar 72.4 and the first damper pane 55.6. The three collars share a physical diameter across the flats. Their projected widths diminish with distance. The local increases at the collars need a change in profile. The dimensions are a reconstruction from a single painting. Hidden surfaces and the inside of the muzzle are inferred.
 
 **What is solid at 6× and 10×**
 

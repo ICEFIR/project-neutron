@@ -640,6 +640,12 @@ def check_study_markers(scene, parts, page, variant):
         x, y, face, mat, count = hit
         if not (2 <= x < 1342 and 2 <= y < 754 and face != "Outside ship" and sample(x, y) == (face, mat)):
             raise ValueError(f"Check the first ship face for {key} on {variant}")
+        if key == "L10":
+            # The outer dielectric is the first hit. Trace through it to the winding too.
+            behind = ship_face_sampler(scene, [o for o in parts if not o.name.startswith("Induction glass")])
+            ring, finish = behind(x, y)
+            if not face.startswith("Induction glass") or not ring.startswith("Flux ring") or finish != "vfx_plasma":
+                raise ValueError(f"Check the powered strip under the glass on {variant}")
         coverage = sum(sample(x+i, y+j)[0] == face for i in range(-2, 3) for j in range(-2, 3))
         if count != coverage:
             raise ValueError(f"Refresh {key} coverage on {variant}")
@@ -1340,8 +1346,8 @@ def inspect_scene(name, camera):
 def check_barrel_profile(part):
     """Match four rectangular plates, including the returns at all four corners."""
     expected = {
-        (-1.2, -.6, -.6, .6), (.6, 1.2, -.6, .6),
-        (-.65, .65, .6, 1.2), (-.65, .65, -1.2, -.6),
+        (-1.11, -.6, -.6, .6), (.6, 1.11, -.6, .6),
+        (-.65, .65, .6, 1.11), (-.65, .65, -1.11, -.6),
     }
     # Identify disconnected solids by mesh connectivity, independent of vertex order.
     mesh = part.data
@@ -1426,44 +1432,65 @@ def check_carriage_trim(parts):
 def check_outer_width(bore):
     """Measure the four exterior limits normal to each saved barrel axis, in blocks."""
     frame = bore.matrix_world.normalized().inverted()
-    labels = {"Muzzle frame", "Barrel", "Coil", "Flux ring", "Field retainer",
-              "Sight glass pane", "Sight glass joint", "Gland"}
-    fittings = {"Coil clamp", "Stage key", "Stage plaque", "Conduit", "Pulse tap",
-                "Insulator", "Winding contact", "Coil rib", "Jacket", "Cylinder rail"}
+    # World half-spans, measured normal to the bore. The collar stands proud
+    # of the straight four-plate jacket, clear coil cover and amber damper.
+    radii = {"Muzzle frame": 1.3875, "Barrel": 1.3875, "Coil": 1.675,
+             "Flux ring": 1.35, "Field retainer": 1.35, "Induction glass": 1.445,
+             "Sight glass pane": 1.3, "Sight glass joint": 1.3, "Gland": 1.3}
+    limits = {name: 1.675 for name in ("Coil clamp", "Stage key", "Stage plaque")}
+    limits.update({name: 1.366 for name in ("Conduit", "Pulse tap", "Insulator",
+                   "Winding contact", "Coil rib", "Jacket", "Corona speck")})
+    limits.update({"Cylinder rail": 1.3, "Winding seat": 1.492})
     for part in bore.children:
         label = part.name.split(".")[0]
-        if label not in labels and label not in fittings:
+        if label not in radii and label not in limits:
             continue
         pose = frame @ part.matrix_world
         points = [pose @ vertex.co for vertex in part.data.vertices]
         for axis in (1, 2):
             low = min(p[axis] for p in points)
             high = max(p[axis] for p in points)
-            if label in fittings:
-                if max(-low, high) > 1.501:
-                    raise ValueError(f"{part.name} projects beyond the three-block barrel")
-            elif max(abs(low + 1.5), abs(high - 1.5)) > .001:
-                raise ValueError(f"Uneven barrel at {part.name}: {low:.3f} to {high:.3f} blocks")
+            if label in limits:
+                if max(-low, high) > limits[label] + .001:
+                    raise ValueError(f"{part.name} projects beyond its housing")
+            elif max(abs(low + radii[label]), abs(high - radii[label])) > .001:
+                raise ValueError(f"Uneven section at {part.name}: {low:.3f} to {high:.3f} blocks")
 
 
-def check_accelerators(bore, stages):
-    """Each jacket has one pair of powered strips between neighboring collars."""
+def check_accelerators(bore):
+    """Two glass-covered windings each carry a pair of cyan rings."""
     def positions(name):
-        return sorted(o.location.x for o in bore.children if o.name.split(".")[0] == name)
+        return sorted(o.location.x for o in bore.children
+                      if o.name.split(".")[0] == name and not o.hide_render)
 
     collars = positions("Coil")
     jackets = positions("Jacket")
     rings = positions("Flux ring")
-    if (len(collars), len(jackets), len(rings)) != (stages + 1, stages, 2 * stages):
+    if (len(collars), len(jackets), len(rings)) != (3, 2, 4):
         raise ValueError(f"Check the accelerator stage count on {bore.name}")
+    if positions("Induction glass") != jackets or len(positions("Winding seat")) != 4:
+        raise ValueError(f"Check the two induction covers on {bore.name}")
+    for cover in (o for o in bore.children if o.name.startswith("Induction glass")):
+        if (not cover.active_material or cover.active_material.name != "Fused coil cover"
+                or len(cover.data.vertices) != 48 or len(cover.data.polygons) != 48):
+            raise ValueError(f"Missing clear dielectric on {cover.name}")
+        # Two turns around each corner, unlike the flat chamfer on a honey pane.
+        for x in (-1.336, 1.336):
+            for y, z in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
+                for radius in (1.094, 1.156):
+                    for u, v in ((.52, 1), (.799, .799), (1, .52)):
+                        target = Vector((cover.location.x + x, y*u*radius, z*v*radius))
+                        if not any((cover.matrix_local @ p.co - target).length < .001
+                                   for p in cover.data.vertices):
+                            raise ValueError(f"Check the glass clearance on {cover.name}")
     # Use bore coordinates. Recessing a clamp must preserve its axial station.
     clamps = [p for p in bore.children if p.name.split(".")[0] == "Coil clamp"]
     if len(clamps) != 4 * len(collars):
         raise ValueError(f"Expected four clamps per collar on {bore.name}")
     for x in collars:
         for y, z in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            # The casting is recessed from 1.20 to 1.108 in local coordinates.
-            seat = Vector((x, 1.126*y, 1.126*z))
+            # The clamp follows the recessed seat on the enlarged casting.
+            seat = Vector((x, 1.126*y*1.34/1.2, 1.126*z*1.34/1.2))
             if not any(not p.hide_render and (p.matrix_local.translation - seat).length < .001
                        for p in clamps):
                 raise ValueError(f"Missing seated clamp on {bore.name} at {seat}")
@@ -1476,7 +1503,9 @@ def check_accelerators(bore, stages):
                 raise ValueError(f"Check the three side terminals on {bore.name} at {x:.2f}")
         if not (collars[i] < rings[2*i] < x < rings[2*i+1] < collars[i+1]):
             raise ValueError(f"Misplaced field rings on {bore.name}")
-        if abs(collars[i+1] - collars[i] - 2.56) > .001:
+        if (abs(collars[i+1] - collars[i] - 3.45) > .001
+                or abs(x - (collars[i]+collars[i+1])/2) > .001
+                or abs(rings[2*i] - (x-.696)) > .001 or abs(rings[2*i+1] - (x+.696)) > .001):
             raise ValueError(f"Check the accelerator pitch on {bore.name}")
 
 
@@ -1620,7 +1649,7 @@ def check_study_stern(scene, parts):
     print(f"Clear stern tips {sorted(near)} and visible service light")
 
 
-def inspect_leviathan_study(filename, stages):
+def inspect_leviathan_study(filename, variant):
     """Measure the 120-block studies independently of the numbered baseline."""
     import json
 
@@ -1636,7 +1665,7 @@ def inspect_leviathan_study(filename, stages):
     check_study_optics(scene)
     check_framing(scene, parts, False)
     check_gold(parts, False, joints_per_bore=6)
-    if stages == 3:
+    if variant == "solis":
         check_carriage_trim(parts)
     if any(im.source == "FILE" and not im.packed_file for im in bpy.data.images):
         raise ValueError("Pack all study images")
@@ -1657,7 +1686,7 @@ def inspect_leviathan_study(filename, stages):
         row[k] = max(row.get(k, 0), round(2*abs(pos.y-mid)))
     widths = [[row[k] for k in range(len(row))] for row in sections]
     page = (ROOT / "docs/assets/concept/leviathan-study.html").read_text()
-    check_study_markers(scene, parts, page, "solis" if stages == 3 else "base")
+    check_study_markers(scene, parts, page, variant)
     if widths != json.loads(page.split("const rows=", 1)[1].splitlines()[0]):
         raise ValueError("Refresh the station widths from the packed hull")
 
@@ -1679,7 +1708,7 @@ def inspect_leviathan_study(filename, stages):
         for jacket in jackets:
             check_barrel_profile(jacket)
         check_chamber_joints(bore)
-        check_accelerators(bore, stages)
+        check_accelerators(bore)
         chambers = sorted((o for o in bore.children if o.name.startswith("Honey hydraulic recoil cylinder")),
                           key=lambda o: o.location.x)
         for title, obj in ((label + " muzzle", frames[0]), (label + " honey damper", chambers[3])):
@@ -1692,7 +1721,7 @@ def inspect_leviathan_study(filename, stages):
                 b = bore.matrix_world @ Vector((-2.77, y, z))
                 check_path(bore.children, bore, a, (b-a).normalized(), (b-a).length)
     print(f"{filename} matches 120 hull sections, 21 chambers, 18 gold joints, "
-          f"{3 * stages} accelerator stages and 27 dry bore rays")
+          "6 accelerator stages and 27 dry bore rays")
 
 
 if __name__ == "__main__":
@@ -1715,5 +1744,5 @@ if __name__ == "__main__":
             check_salvo(scene, shell.matrix_world.translation, radius)
             check_chase_battery(scene, scene.objects["skybattle"].children_recursive)
     else:
-        inspect_leviathan_study("Leviathan-120.blend", 2)
-        inspect_leviathan_study("Leviathan-Solis.blend", 3)
+        inspect_leviathan_study("Leviathan-120.blend", "base")
+        inspect_leviathan_study("Leviathan-Solis.blend", "solis")
