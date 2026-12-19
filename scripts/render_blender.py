@@ -15,10 +15,13 @@ Scene 2 (`battle`):
     mathematically exact turret aim vectors (`normalize(target - muzzle)`) verified clear of
     own-ship hull voxels.
 
+Scenes 3 and 4 (`skybattle`, `super-cannon`) are built in cinematic_ships.py.
+Use --save-blend to pack the editable sets in studio/ alongside the PNG render workflow.
+
 Usage:
-    blender --background --python scripts/render_blender.py -- --scene all
-    blender --background --python scripts/render_blender.py -- --scene showcase --samples 64
-    blender --background --python scripts/render_blender.py -- --scene battle --samples 96
+    just render-blender --scene all
+    just render-blender --scene skybattle --samples 112 --save-blend
+    just render-blender --scene super-cannon --samples 112 --save-blend
 """
 from __future__ import annotations
 
@@ -45,10 +48,13 @@ def parse_args() -> argparse.Namespace:
     else:
         argv = []
     parser = argparse.ArgumentParser(description="Project Neutron headless Blender Cycles renderer")
-    parser.add_argument("--scene", choices=("all", "showcase", "battle"), default="all")
+    parser.add_argument("--scene", choices=("all", "showcase", "battle", "skybattle", "super-cannon"), default="all")
     parser.add_argument("--samples", type=int, default=96)
     parser.add_argument("--width", type=int, default=1920)
     parser.add_argument("--height", type=int, default=1080)
+    output = parser.add_mutually_exclusive_group()
+    output.add_argument("--preview", action="store_true", help="Write stills under .agent-tmp/blender-preview/")
+    output.add_argument("--save-blend", action="store_true", help="Pack the selected cinematic sets for trailer work")
     return parser.parse_args(argv)
 
 
@@ -142,8 +148,13 @@ def add_bloom_compositor(threshold: float = 1.15, strength: float = 0.45, size: 
     glare = tree.nodes.new("CompositorNodeGlare")
     glare.glare_type = "FOG_GLOW"
     glare.quality = "HIGH"
-    glare.threshold = threshold
-    glare.size = 7
+    if "Threshold" in glare.inputs:
+        glare.inputs["Threshold"].default_value = threshold
+        glare.inputs["Size"].default_value = size
+        glare.inputs["Strength"].default_value = strength
+    else:
+        glare.threshold = threshold
+        glare.size = 7
     comp = tree.nodes.new("CompositorNodeComposite")
     tree.links.new(rl.outputs["Image"], glare.inputs["Image"])
     tree.links.new(glare.outputs["Image"], comp.inputs["Image"])
@@ -401,7 +412,7 @@ def make_volumetric_fireball_material(
 
     out = nt.nodes.new("ShaderNodeOutputMaterial")
     vol = nt.nodes.new("ShaderNodeVolumePrincipled")
-    vol.inputs["Color"].default_value = (0.14, 0.10, 0.09, 1.0)
+    vol.inputs["Color"].default_value = (0.03, 0.014, 0.006, 1.0)
     vol.inputs["Anisotropy"].default_value = 0.30
 
     tex_coord = nt.nodes.new("ShaderNodeTexCoord")
@@ -423,16 +434,16 @@ def make_volumetric_fireball_material(
     falloff.inputs["To Max"].default_value = 0.0
     nt.links.new(vec_len.outputs["Value"], falloff.inputs["Value"])
 
-    noise_bias = nt.nodes.new("ShaderNodeMath")
-    noise_bias.operation = "MULTIPLY"
-    noise_bias.inputs[1].default_value = 0.68
-    nt.links.new(noise.outputs["Fac"], noise_bias.inputs[0])
+    turbulence = nt.nodes.new("ShaderNodeMapRange")
+    turbulence.inputs["From Min"].default_value = 0.27
+    turbulence.inputs["From Max"].default_value = 0.87
+    nt.links.new(noise.outputs["Fac"], turbulence.inputs["Value"])
 
     sub_den = nt.nodes.new("ShaderNodeMath")
     sub_den.operation = "SUBTRACT"
     sub_den.use_clamp = True
     nt.links.new(falloff.outputs["Result"], sub_den.inputs[0])
-    nt.links.new(noise_bias.outputs["Value"], sub_den.inputs[1])
+    nt.links.new(turbulence.outputs["Result"], sub_den.inputs[1])
 
     mul_den = nt.nodes.new("ShaderNodeMath")
     mul_den.operation = "MULTIPLY"
@@ -442,8 +453,8 @@ def make_volumetric_fireball_material(
 
     fire_mask = nt.nodes.new("ShaderNodeMapRange")
     fire_mask.clamp = True
-    fire_mask.inputs["From Min"].default_value = 0.14
-    fire_mask.inputs["From Max"].default_value = 0.72
+    fire_mask.inputs["From Min"].default_value = 0.12
+    fire_mask.inputs["From Max"].default_value = 0.58
     fire_mask.inputs["To Min"].default_value = 0.0
     fire_mask.inputs["To Max"].default_value = 1.0
     nt.links.new(sub_den.outputs["Value"], fire_mask.inputs["Value"])
@@ -466,9 +477,9 @@ def make_volumetric_fireball_material(
     elems[1].position = 0.38
     elems[1].color = (1.0, 0.24, 0.01, 1.0)
     e2 = ramp.color_ramp.elements.new(0.72)
-    e2.color = (1.0, 0.62, 0.08, 1.0)
+    e2.color = (1.0, 0.10, 0.001, 1.0)
     e3 = ramp.color_ramp.elements.new(0.94)
-    e3.color = (1.0, 0.94, 0.58, 1.0)
+    e3.color = (1.0, 0.42, 0.015, 1.0)
     nt.links.new(fire_mask.outputs["Result"], ramp.inputs["Fac"])
     nt.links.new(ramp.outputs["Color"], vol.inputs["Emission Color"])
 
@@ -588,9 +599,6 @@ class VoxelGrid:
     def set(self, x: int, y: int, z: int, mat: str) -> None:
         self.cells[(x, y, z)] = mat
 
-    def clear(self, x: int, y: int, z: int) -> None:
-        self.cells.pop((x, y, z), None)
-
     def fill(self, x0: int, x1: int, y0: int, y1: int, z0: int, z1: int, mat: str) -> None:
         for x in range(x0, x1 + 1):
             for y in range(y0, y1 + 1):
@@ -609,8 +617,10 @@ class VoxelGrid:
         materials: dict[str, bpy.types.Material],
         world_matrix: Matrix | None = None,
         voxel_size: float = 1.0,
+        side_materials: dict[str, str] | None = None,
     ) -> bpy.types.Object:
-        mat_keys = sorted(set(self.cells.values()))
+        sides = side_materials or {}
+        mat_keys = sorted(set(self.cells.values()).union(sides.values()))
         mat_idx = {k: i for i, k in enumerate(mat_keys)}
 
         bm = bmesh.new()
@@ -620,12 +630,13 @@ class VoxelGrid:
 
         for (x, y, z), mkey in cells.items():
             mi = mat_idx[mkey]
+            side = mat_idx[sides.get(mkey, mkey)]
             for (dx, dy, dz), corners in self._FACES:
                 if (x + dx, y + dy, z + dz) in cells:
                     continue
                 verts = [bm.verts.new(((x + cx) * s, (y + cy) * s, (z + cz) * s)) for cx, cy, cz in corners]
                 face = bm.faces.new(verts)
-                face.material_index = mi
+                face.material_index = side if dz == 0 else mi
                 for loop, uv in zip(face.loops, self._UVS):
                     loop[uv_layer].uv = uv
 
@@ -651,20 +662,26 @@ def add_box(
     rotation: Matrix | Euler | None = None,
     parent: bpy.types.Object | None = None,
 ) -> bpy.types.Object:
-    bpy.ops.mesh.primitive_cube_add(size=1.0, location=center)
-    obj = bpy.context.active_object
-    obj.name = name
+    # Share a unit cube per finish so deck fittings remain cheap to instance.
+    mesh_name = f"Block.{mat.name}"
+    mesh = bpy.data.meshes.get(mesh_name)
+    if mesh is None:
+        mesh = bpy.data.meshes.new(mesh_name)
+        bm = bmesh.new()
+        bmesh.ops.create_cube(bm, size=1.0)
+        bm.to_mesh(mesh)
+        bm.free()
+        uv = mesh.uv_layers.new().data
+        for poly in mesh.polygons:
+            for index, coord in zip(poly.loop_indices, VoxelGrid._UVS):
+                uv[index].uv = coord
+        mesh.materials.append(mat)
+    obj = bpy.data.objects.new(name, mesh)
+    bpy.context.collection.objects.link(obj)
+    obj.location = center
     obj.scale = size
     if rotation is not None:
         obj.rotation_euler = rotation.to_euler() if isinstance(rotation, Matrix) else rotation
-    mesh = obj.data
-    if mesh.uv_layers.active is not None:
-        uv = mesh.uv_layers.active.data
-        face_uvs = ((0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0))
-        for poly in mesh.polygons:
-            for i, loop_idx in enumerate(poly.loop_indices):
-                uv[loop_idx].uv = face_uvs[i % 4]
-    mesh.materials.append(mat)
     if parent is not None:
         obj.parent = parent
     return obj
@@ -701,6 +718,11 @@ def add_cogwheel(
     hub.data.materials.append(hub_mat)
     hub.parent = root
 
+    for i in range(6):
+        angle = math.tau * i / 6
+        xy = Vector((math.cos(angle), math.sin(angle), 0)) * radius * .54
+        add_box(f"{name}_spoke", xy + Vector((0, 0, thickness * .53)),
+                Vector((radius * .42, .1, .14)), hub_mat, Euler((0, 0, angle)), root)
     for ti in range(teeth):
         ang = (2.0 * math.pi * ti) / teeth
         tx = math.cos(ang) * radius * 0.88
@@ -820,7 +842,7 @@ def make_camera(name: str, loc: Vector, target: Vector, lens: float = 25.0) -> b
     return cam_obj
 
 
-def add_point_light(name: str, loc: Vector, energy: float, color: tuple[float, float, float], radius: float = 1.0) -> None:
+def add_point_light(name: str, loc: Vector, energy: float, color: tuple[float, float, float], radius: float = 1.0) -> bpy.types.Object:
     ld = bpy.data.lights.new(name, type="POINT")
     ld.energy = energy
     ld.color = color
@@ -828,6 +850,7 @@ def add_point_light(name: str, loc: Vector, energy: float, color: tuple[float, f
     lo = bpy.data.objects.new(name, ld)
     bpy.context.collection.objects.link(lo)
     lo.location = loc
+    return lo
 
 
 def add_beam_cylinder(
@@ -842,18 +865,15 @@ def add_beam_cylinder(
     delta = end - start
     length = delta.length
     mid = (start + end) * 0.5
-    if taper_end is None:
-        bpy.ops.mesh.primitive_cylinder_add(vertices=vertices, radius=radius, depth=length, location=mid)
-    else:
-        bpy.ops.mesh.primitive_cone_add(
-            vertices=vertices,
-            radius1=radius,
-            radius2=taper_end,
-            depth=length,
-            location=mid,
-        )
-    obj = bpy.context.active_object
-    obj.name = name
+    mesh = bpy.data.meshes.new(name)
+    bm = bmesh.new()
+    bmesh.ops.create_cone(bm, cap_ends=True, segments=vertices, radius1=radius,
+                          radius2=radius if taper_end is None else taper_end, depth=length)
+    bm.to_mesh(mesh)
+    bm.free()
+    obj = bpy.data.objects.new(name, mesh)
+    bpy.context.collection.objects.link(obj)
+    obj.location = mid
     obj.rotation_euler = delta.normalized().to_track_quat("Z", "Y").to_euler()
     obj.data.materials.append(mat)
     return obj
@@ -887,26 +907,27 @@ def add_starburst_muzzle_flash(
         f"{name}_jet_outer",
         muzzle - aim_dir * (0.15 * scale),
         muzzle + aim_dir * (4.4 * scale),
-        0.62 * scale,
+        0.41 * scale,
         flame_mat,
         vertices=10,
         taper_end=0.04,
     )
 
-    for si in range(7):
-        ang = si * (2.0 * math.pi / 7.0) + 0.25
-        rad_dir = (right * math.cos(ang) + real_up * math.sin(ang) + aim_dir * 0.45).normalized()
+    sparks = random.Random(434)
+    for si in range(38):
+        ang = sparks.uniform(0, math.tau)
+        rad_dir = (right * math.cos(ang) + real_up * math.sin(ang) + aim_dir * sparks.uniform(.25, 2.5)).normalized()
         add_beam_cylinder(
             f"{name}_spike_{si}",
             muzzle + aim_dir * (0.15 * scale),
-            muzzle + aim_dir * (0.15 * scale) + rad_dir * (1.45 * scale),
-            0.24 * scale,
+            muzzle + aim_dir * (0.15 * scale) + rad_dir * (sparks.uniform(.6, 2.8) * scale),
+            sparks.uniform(.014, .085) * scale,
             flame_mat,
             vertices=6,
             taper_end=0.01,
         )
 
-    add_point_light(f"{name}_light", muzzle + aim_dir * (0.7 * scale), 4500.0 * scale, (1.0, 0.56, 0.14), radius=0.9)
+    add_point_light(f"{name}_light", muzzle + aim_dir * (0.7 * scale), 1550.0 * scale, (1.0, 0.56, 0.14), radius=0.9)
 
 
 def add_jagged_lightning_arc(
@@ -953,7 +974,7 @@ def add_mach_shock_ring(
         major_segments=40,
         minor_segments=12,
         major_radius=outer_r,
-        minor_radius=max(0.06, (outer_r - inner_r) * 0.16),
+        minor_radius=max(0.025, (outer_r - inner_r) * 0.055),
         location=center,
     )
     obj = bpy.context.active_object
@@ -963,7 +984,7 @@ def add_mach_shock_ring(
     return obj
 
 
-def build_showcase_scene(samples: int, width: int, height: int) -> Path:
+def build_showcase_scene(samples: int, width: int, height: int, output_dir: Path) -> Path:
     """Scene 1: Real Cycles OptiX studio render of all 6 actual Minecraft JSON block models."""
     reset_scene()
     _MAT_CACHE.clear()
@@ -1028,13 +1049,13 @@ def build_showcase_scene(samples: int, width: int, height: int) -> Path:
 
     make_camera("ShowcaseCam", Vector((0.0, -9.8, 5.8)), Vector((0.0, 0.2, 0.75)), lens=40.0)
 
-    out_path = OUT_DIR / "render-blender-showcase.png"
+    out_path = output_dir / "render-blender-showcase.png"
     bpy.context.scene.render.filepath = str(out_path)
     bpy.ops.render.render(write_still=True)
     return out_path
 
 
-def build_dramatic_storm_sunset_world() -> None:
+def build_dramatic_storm_sunset_world(sun_direction=(0.66, 0.75, 0.098), sunset=False) -> None:
     """Build a high-contrast stormy-indigo upper-left sky sweeping into a blazing golden-amber sunset on the right."""
     world = bpy.data.worlds.new("SkyBattleStormSunset")
     bpy.context.scene.world = world
@@ -1052,7 +1073,7 @@ def build_dramatic_storm_sunset_world() -> None:
     # Horizontal blue-storm (left, -X) to warm-gold (right, +X) gradient!
     x_map = nt.nodes.new("ShaderNodeMapRange")
     x_map.clamp = True
-    x_map.inputs["From Min"].default_value = -0.55
+    x_map.inputs["From Min"].default_value = -0.05
     x_map.inputs["From Max"].default_value = 0.65
     x_map.inputs["To Min"].default_value = 0.0
     x_map.inputs["To Max"].default_value = 1.0
@@ -1099,7 +1120,7 @@ def build_dramatic_storm_sunset_world() -> None:
     # Dramatic sweeping painted thunderhead clouds across the sky
     vec_scale = nt.nodes.new("ShaderNodeVectorMath")
     vec_scale.operation = "MULTIPLY"
-    vec_scale.inputs[1].default_value = (1.5, 1.5, 5.2)
+    vec_scale.inputs[1].default_value = (2.5, 2.5, 8.6)
     nt.links.new(tc.outputs["Generated"], vec_scale.inputs[0])
 
     cloud_noise = nt.nodes.new("ShaderNodeTexNoise")
@@ -1110,20 +1131,29 @@ def build_dramatic_storm_sunset_world() -> None:
 
     cloud_ramp = nt.nodes.new("ShaderNodeValToRGB")
     ce = cloud_ramp.color_ramp.elements
-    ce[0].position = 0.36
-    ce[0].color = (0.05, 0.08, 0.14, 1.0)
-    ce[1].position = 0.72
-    ce[1].color = (0.88, 0.66, 0.45, 1.0)
+    ce[0].position = 0.46
+    ce[0].color = (0.004, 0.009, 0.025, 1.0)
+    ce[1].position = 0.64
+    ce[1].color = (0.09, 0.20, 0.42, 1.0)
+    if sunset:
+        vec_scale.inputs[1].default_value = (1.45, 1.45, 2.9)
+        cloud_noise.inputs["Distortion"].default_value = .44
+        ce[0].position = .38
+        ce[0].color = (.019, .026, .063, 1)
+        ce[1].position = .68
+        ce[1].color = (1.45, .61, .23, 1)
+        cloud_ramp.color_ramp.elements.new(.51).color = (.105, .092, .16, 1)
+        cloud_ramp.color_ramp.elements.new(.59).color = (.48, .23, .175, 1)
     nt.links.new(cloud_noise.outputs["Fac"], cloud_ramp.inputs["Fac"])
 
     mix_clouds = nt.nodes.new("ShaderNodeMix")
     mix_clouds.data_type = "RGBA"
-    mix_clouds.inputs["Factor"].default_value = 0.36
+    mix_clouds.inputs["Factor"].default_value = .86 if sunset else .64
     nt.links.new(mix_lr.outputs["Result"], mix_clouds.inputs["A"])
     nt.links.new(cloud_ramp.outputs["Color"], mix_clouds.inputs["B"])
 
     # Blazing golden solar god-ray bloom on right-far horizon!
-    sun_dir = Vector((0.72, 0.68, 0.07)).normalized()
+    sun_dir = Vector(sun_direction).normalized()
     dot = nt.nodes.new("ShaderNodeVectorMath")
     dot.operation = "DOT_PRODUCT"
     dot.inputs[1].default_value = (sun_dir.x, sun_dir.y, sun_dir.z)
@@ -1131,21 +1161,21 @@ def build_dramatic_storm_sunset_world() -> None:
 
     sun_glow = nt.nodes.new("ShaderNodeMapRange")
     sun_glow.clamp = True
-    sun_glow.inputs["From Min"].default_value = 0.52
-    sun_glow.inputs["From Max"].default_value = 0.995
+    sun_glow.inputs["From Min"].default_value = 0.94
+    sun_glow.inputs["From Max"].default_value = 0.9998
     sun_glow.inputs["To Min"].default_value = 0.0
     sun_glow.inputs["To Max"].default_value = 1.0
     nt.links.new(dot.outputs["Value"], sun_glow.inputs["Value"])
 
     sun_pow = nt.nodes.new("ShaderNodeMath")
     sun_pow.operation = "POWER"
-    sun_pow.inputs[1].default_value = 2.8
+    sun_pow.inputs[1].default_value = 5.4
     nt.links.new(sun_glow.outputs["Result"], sun_pow.inputs[0])
 
     add_sun = nt.nodes.new("ShaderNodeMix")
     add_sun.data_type = "RGBA"
     add_sun.blend_type = "ADD"
-    add_sun.inputs["B"].default_value = (2.8, 1.45, 0.38, 1.0)
+    add_sun.inputs["B"].default_value = (13.0, 6.5, 1.1, 1.0)
     nt.links.new(sun_pow.outputs["Value"], add_sun.inputs["Factor"])
     nt.links.new(mix_clouds.outputs["Result"], add_sun.inputs["A"])
 
@@ -1154,7 +1184,7 @@ def build_dramatic_storm_sunset_world() -> None:
 
     # Golden low-angle sunset directional SUN casting long dramatic warm rim highlights!
     sun_data = bpy.data.lights.new("SunsetKeySun", type="SUN")
-    sun_data.energy = 8.0
+    sun_data.energy = 12.0
     sun_data.color = (1.0, 0.68, 0.32)
     sun_data.angle = math.radians(2.0)
     sun_obj = bpy.data.objects.new("SunsetKeySun", sun_data)
@@ -1212,7 +1242,7 @@ def build_friendly_dreadnought(
                         else:
                             vg.set(x, y, z, "andesite")
                     else:
-                        vg.set(x, y, z, "stone_brick")
+                        vg.set(x, y, z, "andesite")
                 else:
                     vg.set(x, y, z, "andesite")
 
@@ -1220,7 +1250,7 @@ def build_friendly_dreadnought(
                 vg.set(x, y, 3, "spruce")
             else:
                 vg.set(x, y, 3, "stone_brick")
-                if (x + y) % 2 == 0 and (abs(y) == half_w or x >= 12 or x <= -14):
+                if abs(y) == half_w and x in (-14, -11, -7, 12):
                     vg.set(x, y, 4, "stone_brick")
 
     # Heavy Brass Prow Ram & Reinforced Bow Ribs
@@ -1289,6 +1319,52 @@ def build_friendly_dreadnought(
     bpy.context.collection.objects.link(details_root)
     details_root.matrix_world = ship_matrix
 
+    def fitting(name, pos, size, finish):
+        add_box(name, Vector(pos), Vector(size), mats[finish], parent=details_root)
+
+    # Armored belt, overlapping strakes and inspection hatches.
+    for x in range(-14, 15):
+        y = min(cell[1] for cell in vg.cells if cell[0] == x and cell[2] == 1)
+        fitting("Cap rail", (x + .5, y + .12, 3.98), (.96, .28, .14), "brass")
+        fitting("Belt", (x + .5, y - .05, 2.93), (.98, .14, .16), "iron")
+        fitting("Keel trim", (x + .5, y - .05, .22), (.96, .15, .15), "copper")
+        if x % 3 == 0 or x >= 9:
+            fitting("Frame", (x + .16, y - .11, 1.67), (.27, .24, 3.26), "iron")
+            for z in (.35, 1.55, 2.93):
+                fitting("Fishplate", (x + .16, y - .26, z), (.36, .12, .36), "brass")
+                fitting("Bolt", (x + .16, y - .34, z), (.15, .1, .15), "iron")
+        if x in (-12, -8, 1, 7, 10, 13):
+            fitting("Gunport", (x + .58, y - .1, 2.23), (.78, .26, .72), "brass")
+            fitting("Porthole", (x + .58, y - .25, 2.23), (.55, .12, .49), "lantern")
+            fitting("Grille", (x + .58, y - .33, 2.23), (.09, .08, .58), "iron")
+    for x in (-10, -4, 3, 7):
+        y = -4.8 if x != 7 else -3.8
+        for dx in (0, 1, 2):
+            fitting("Stanchion", (x + dx, y, 4.34), (.11, .11, .72), "iron")
+        for z in (4.3, 4.68):
+            fitting("Handrail", (x + 1, y, z), (2.09, .09, .08), "brass")
+    for x in (-11.5, -10.5, -9.5, -8.5, -7.5):
+        fitting("Bridge light", (x, -2.05, 7.35), (.8, .16, .41), "lantern")
+        fitting("Mullion", (x, -2.15, 7.35), (.08, .12, .45), "iron")
+    fitting("Bridge visor", (-9.5, -2.18, 7.8), (5.4, .65, .19), "copper")
+    for z in (8.28, 10.56, 10.95):
+        for side in (-1, 1):
+            fitting("Stack rim", (-9.5, .5 + side * 1.5, z), (3.32, .32, .18), "brass")
+            fitting("Stack rim", (-9.5 + side * 1.5, .5, z), (.32, 2.68, .18), "brass")
+    for i in range(8):
+        fitting("Stack flue", (-10.78 + i * .365, -1.04, 9.45), (.19, .16, 1.74), "copper")
+    for x, y in ((-6.5, -3.6), (-5.4, -3.6), (-6, -3.65), (3.75, -2.4), (4.8, -2.4), (11, -2.48)):
+        z = 5.5 if x == -6 else 4.5
+        fitting("Munition chest", (x, y, z), (1, 1, 1), "crate")
+        for dx in (-.32, .32):
+            fitting("Chest band", (x + dx, y, z), (.09, 1.04, 1.04), "iron")
+    for y in (-1.5, 1.5):
+        fitting("Feed track", (9, y, 4.06), (6.2, .46, .15), "iron")
+        for i in range(18):
+            x = 6.3 + i * .31
+            fitting("Shell", (x, y, 4.26), (.2, .62, .2), "brass")
+            fitting("Shell tip", (x, y + .36, 4.26), (.15, .14, .15), "copper")
+
     # Iconic Create Brass Cogwheels meshed prominently along the visible starboard (-Y) hull flank!
     add_cogwheel("Cog_Starboard_1", Vector((-3.2, -5.25, 1.3)), Vector((0, -1, 0)), 1.45, 0.42, 10, mats["brass"], mats["iron"], parent=details_root)
     add_cogwheel("Cog_Starboard_2", Vector((-0.6, -5.25, 1.3)), Vector((0, -1, 0)), 1.15, 0.42, 8, mats["brass"], mats["iron"], parent=details_root)
@@ -1307,6 +1383,14 @@ def build_friendly_dreadnought(
     add_box("CranePost", Vector((6.2, -2.5, 4.4)), Vector((0.45, 0.45, 2.2)), mats["brass"], parent=details_root)
     add_box("CraneBoom", Vector((7.4, -1.7, 5.4)), Vector((2.6, 0.32, 0.32)), mats["brass"], rotation=Euler((0.0, -0.35, 0.55)), parent=details_root)
 
+    for i in range(7):
+        fitting("Hoist chain", (8.43, -1.06, 5.8 - i * .18), (.095, .11, .19), "iron")
+    fitting("Hoist hook", (8.43, -1.06, 4.65), (.4, .15, .13), "brass")
+    for i in range(10):
+        fitting("Ladder", (-7.35, -3.12, 4.18 + .34 * i), (.7, .14, .09), "brass")
+    for x in (-7.72, -7):
+        fitting("Ladder rail", (x, -3.12, 5.73), (.1, .14, 3.52), "iron")
+
     # Aft Lattice Signal Mast & Crossbars
     add_box("MastPole", Vector((-12.2, 0.0, 10.8)), Vector((0.38, 0.38, 6.6)), mats["iron"], parent=details_root)
     add_box("MastYard1", Vector((-12.2, 0.0, 12.6)), Vector((0.22, 4.0, 0.22)), mats["brass"], parent=details_root)
@@ -1317,8 +1401,8 @@ def build_friendly_dreadnought(
     add_propeller_nacelle("PropNacelle_PortAft", Vector((-9.2, 6.4, 0.8)), Vector((1.0, 0.0, 0.0)), mats["andesite"], mats["brass"], mats["spruce"], parent=details_root)
 
     # Import real generated Minecraft 1.21.1 JSON block models onto the flagship deck!
-    import_mc_block_model("shield_projector", Vector((-10.0, 0.0, 8.0)), scale=1.25, parent=details_root)
-    import_mc_block_model("kinetic_flux_generator", Vector((-7.5, -2.2, 6.0)), scale=1.05, parent=details_root)
+    import_mc_block_model("shield_projector", Vector((-11.6, -1.45, 8.0)), scale=1.25, parent=details_root)
+    import_mc_block_model("kinetic_flux_generator", Vector((-7.5, -2.55, 6.0)), scale=1.05, parent=details_root)
 
     return vg, hull_obj
 
@@ -1352,7 +1436,13 @@ def build_enemy_warship(
                 vg.set(x, y, 3, "stone_brick")
 
     vg.fill(-4, 4, -2, 2, 3, 5, "andesite")
-    vg.fill(-2, 2, -1, 1, 6, 9, "stone_brick")
+    height = {"EnemyFlagship": 11, "EnemyCruiser": 8, "EnemyEscort": 7}[name]
+    vg.fill(-2, 2, -1, 1, 6, height, "iron")
+    vg.fill(-3, 3, -2, 2, height - 1, height - 1, "brass")
+    for x in range(-L + 5, L - 4, 2):
+        vg.set(x, -W, 1, "lantern")
+    for x in range(-2, 3):
+        vg.set(x, -2, height - 2, "lantern")
     vg.set(1, -1, 7, "lantern")
     vg.set(1, 1, 7, "lantern")
     vg.fill(-6, -4, -1, 1, 4, 8, "iron")
@@ -1364,11 +1454,75 @@ def build_enemy_warship(
     mast_root = bpy.data.objects.new(f"{name}_rigging", None)
     bpy.context.collection.objects.link(mast_root)
     mast_root.matrix_world = world_matrix
-    add_box(f"{name}_mast_main", Vector((0.5, 0.0, 12.8)), Vector((0.38, 0.38, 7.6)), mats["iron"], parent=mast_root)
-    add_box(f"{name}_yard_main", Vector((0.5, 0.0, 14.2)), Vector((0.22, 5.2, 0.22)), mats["iron"], parent=mast_root)
-    add_box(f"{name}_mast_aft", Vector((-5.5, 0.0, 10.6)), Vector((0.30, 0.30, 5.6)), mats["iron"], parent=mast_root)
-    add_box(f"{name}_fore_gun", Vector((11.0, 0.0, 3.8)), Vector((4.8, 0.5, 0.5)), mats["iron"], parent=mast_root)
-    add_box(f"{name}_aft_gun", Vector((-12.0, 0.0, 3.8)), Vector((4.8, 0.5, 0.5)), mats["iron"], parent=mast_root)
+    ship_obj.parent = mast_root
+    ship_obj.matrix_basis = Matrix.Identity(4)
+
+    def part(label, pos, size, finish, pitch=0):
+        add_box(f"{name}_{label}", Vector(pos), Vector(size), mats[finish],
+                rotation=Euler((0, pitch, 0)), parent=mast_root)
+
+    part("mast", (.5, 0, height + 3), (.34, .34, 7), "iron")
+    for z, width in ((height + 2, 6), (height + 4, 4)):
+        part("yard", (.5, 0, z), (.28, width, .24), "brass")
+    for side in (-1, 1):
+        part("waterline", (0, side * W + .5, .1), (2 * L - 8, 1.28, .24), "copper")
+        for x in range(-L + 5, L - 3, 3):
+            part("rib", (x, side * (W + .6) + .5, 1.38), (.38, .36, 3.1), "iron")
+        part("engine", (-L + 4, side * W + .5, -1), (6, 2, 2), "iron")
+        for dx in (1, 3, 6):
+            part("collar", (-L + dx, side * W + .5, -1), (.42, 2.25, 2.25), "brass")
+        part("exhaust", (-L + .93, side * W + .5, -1), (.52, 1.4, 1.4), "hot_barrel")
+
+    for side in (-1, 1):
+        y = .5 + side * (W + .58)
+        part("rail", (.5, y, 3.98), (2 * L - 8, .16, .14), "brass")
+        part("conduit", (.5, y + side * .21, .62), (2 * L - 9, .21, .21), "copper")
+        for x in range(-L + 5, L - 3, 2):
+            part("stanchion", (x, y, 3.48), (.14, .12, 1.08), "iron")
+            part("ferrule", (x, y + side * .21, .62), (.23, .38, .38), "brass")
+        for x in (-3, 3):
+            add_cogwheel(f"{name}_drive", Vector((x, y + side * .32, 1.94)), Vector((0, side, 0)),
+                         1.03, .34, 9, mats["brass"], mats["iron"], mast_root)
+        part("bridge wing", (.5, .5 + side * 2.4, height - 2.55), (6.5, 1.36, .27), "copper")
+        part("bridge rail", (.5, .5 + side * 3, height - 1.96), (6.5, .13, .12), "brass")
+        for x in range(-2, 4):
+            part("wing post", (x, .5 + side * 3, height - 2.28), (.12, .12, .66), "iron")
+        for x in (-8, 8):
+            part("roof", (x, .5, 7.06), (3.16, 3.4, .31), "iron")
+            part("trunnion", (x, .5 + side * 1.96, 6), (1.54, .38, 1.54), "brass")
+            part("hub", (x, .5 + side * 2.22, 6), (.98, .28, .98), "iron")
+            part("pin", (x, .5 + side * 2.41, 6), (.36, .12, .36), "copper")
+    add_point_light(f"{name}_key", world_matrix @ Vector((-6, -12, 12)), 8200, (.66, .8, 1), 6)
+    key = bpy.data.objects[f"{name}_key"]
+    key.parent = mast_root
+    key.matrix_parent_inverse = world_matrix.inverted()
+
+    # Twin escort turrets, the flagship's triple battery and a siege coil on the cruiser.
+    for side in (-1, 1):
+        x = 8 * side
+        part("barbette", (x, .5, 5), (4.3, 4.3, .6), "iron")
+        part("turret", (x, .5, 6), (3.6, 3.8, 1.85), "andesite")
+        part("mantlet", (x + side * 1.7, .5, 6), (.54, 4.1, 1.6), "brass")
+        if name == "EnemyCruiser" and side < 0:
+            part("accelerator", (-12, .5, 6), (6, 1.5, 1.5), "iron")
+            for i in range(5):
+                part("coil", (-10 - i, .5, 6), (.58, 2, 2), "brass")
+                part("flux", (-10.36 - i, .5, 6), (.12, 1.9, 1.9), "plasma")
+        else:
+            barrels = 3 if name == "EnemyFlagship" else 2
+            for i in range(barrels):
+                y = .5 + i - (barrels - 1) / 2
+                part("sleeve", (x + side * 2.5, y, 6.16), (1.8, .84, .84), "copper", -.2 * side)
+                part("barrel", (x + side * 5, y, 6.66), (5, .53, .53), "iron", -.2 * side)
+                part("brake", (x + side * 7.3, y, 7.13), (.7, .68, .68), "brass", -.2 * side)
+    if name == "EnemyFlagship":
+        for x in (-5, 5):
+            part("funnel", (x, .5, 7), (2.3, 3, 7), "iron")
+            part("lip", (x, .5, 10.5), (2.7, 3.4, .5), "copper")
+        for x in range(-9, 10, 3):
+            for side in (-1, 1):
+                part("casemate", (x, side * W + .5, 3.8), (2.2, 1.9, 1.6), "iron")
+                part("broadside", (x, side * (W + 1) + .5, 3.9), (.54, 3.6, .54), "brass")
     return ship_obj
 
 
@@ -1385,18 +1539,26 @@ def build_hero_railgun_turret(
     rot_mat = rot_quat.to_matrix().to_4x4()
 
     add_box(f"{name}_slew_ring", mount_world + Vector((0.0, 0.0, 0.35)), Vector((4.0, 4.0, 0.7)), mats["brass"])
-    add_box(f"{name}_trunnion_l", mount_world + Vector((-1.4, 0.0, 1.45)), Vector((0.85, 2.2, 1.9)), mats["brass"])
-    add_box(f"{name}_trunnion_r", mount_world + Vector((1.4, 0.0, 1.45)), Vector((0.85, 2.2, 1.9)), mats["brass"])
+    azimuth = Matrix.Rotation(math.atan2(-aim_dir.x, aim_dir.y), 3, "Z")
+    for side in (-1, 1):
+        center = mount_world + azimuth @ Vector((side * 1.55, 0, 1.45))
+        add_box(f"{name}_trunnion_{side}", center, Vector((0.85, 2.2, 1.9)), mats["brass"], azimuth)
 
     root = bpy.data.objects.new(name, None)
     bpy.context.collection.objects.link(root)
-    root.location = pivot
+    root.location = pivot - rot_mat @ Vector((0, 0, 0.25))
     root.rotation_euler = rot_quat.to_euler()
 
     add_box(f"{name}_breech", Vector((0.0, -1.6, 0.25)), Vector((2.6, 3.8, 2.1)), mats["iron"], parent=root)
     add_box(f"{name}_breech_brass_l", Vector((-1.42, -1.4, 0.25)), Vector((0.35, 3.2, 1.6)), mats["brass"], parent=root)
     add_box(f"{name}_breech_brass_r", Vector((1.42, -1.4, 0.25)), Vector((0.35, 3.2, 1.6)), mats["brass"], parent=root)
 
+    for z in (-.42, .25, .92):
+        add_box("Breech vent", Vector((0, -3.53, z)), Vector((2.4, .17, .24)), mats["copper"], parent=root)
+    for x in (-1, 1):
+        add_box("Backplate", Vector((x, -3.63, .25)), Vector((.28, .14, 2)), mats["brass"], parent=root)
+        for z in (-.42, .25, .92):
+            add_box("Cap screw", Vector((x, -3.75, z)), Vector((.14, .13, .14)), mats["iron"], parent=root)
     for ci, cy in enumerate((-2.5, -1.5, -0.5)):
         bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=0.42, depth=1.65, location=(0.0, cy, 1.55))
         cap = bpy.context.active_object
@@ -1407,7 +1569,17 @@ def build_hero_railgun_turret(
         for side in (-0.85, 0.85):
             add_box(f"{name}_cap_ring_{ci}_{side}", Vector((side, cy, 1.55)), Vector((0.28, 0.95, 0.95)), mats["brass"], parent=root)
 
-    rail_len = 8.6
+    for side in (-1, 1):
+        for y in (-2.85, -.15):
+            add_box("Breech strap", Vector((side * 1.62, y, .25)), Vector((.18, .34, 1.92)), mats["iron"], parent=root)
+        for z in (-.26, .18, .62):
+            add_box("Cooling fin", Vector((side * 1.63, -1.5, z)), Vector((.16, 2.28, .22)), mats["copper"], parent=root)
+        for i in range(6):
+            y = .84 + 1.55 * i
+            for z in (-.43, .93):
+                add_box("Rail clamp", Vector((side * .9, y, z)), Vector((.37, .23, .72)), mats["iron"], parent=root)
+                add_box("Rail stud", Vector((side * 1.1, y, z)), Vector((.12, .16, .18)), mats["brass"], parent=root)
+    rail_len = 10.6
     for label, z_off in (("lower", -0.68), ("upper", 0.68)):
         add_box(f"{name}_rail_{label}", Vector((0.0, rail_len * 0.5 + 0.2, 0.25 + z_off)), Vector((1.55, rail_len, 0.58)), mats["iron"], parent=root)
         add_box(f"{name}_rail_rib_l_{label}", Vector((-0.88, rail_len * 0.42 + 0.2, 0.25 + z_off)), Vector((0.26, rail_len * 0.72, 0.42)), mats["brass"], parent=root)
@@ -1415,7 +1587,7 @@ def build_hero_railgun_turret(
         add_box(f"{name}_muzzle_cuff_{label}", Vector((0.0, rail_len - 0.35, 0.25 + z_off)), Vector((1.88, 1.35, 0.78)), mats["brass"], parent=root)
 
         tooth_z = 0.25 + (z_off - 0.34 if z_off > 0 else z_off + 0.34)
-        for ti in range(9):
+        for ti in range(11):
             ty = 0.95 + ti * 0.84
             add_box(f"{name}_tooth_{label}_{ti}", Vector((0.0, ty, tooth_z)), Vector((0.95, 0.34, 0.22)), mats["coil"], parent=root)
 
@@ -1423,8 +1595,8 @@ def build_hero_railgun_turret(
     add_box(f"{name}_plasma_halo", Vector((0.0, rail_len * 0.52 + 0.3, 0.25)), Vector((0.72, rail_len * 0.98, 0.62)), mats["shock"], parent=root)
 
     muzzle_local = Vector((0.0, rail_len + 0.45, 0.25))
-    muzzle_world = pivot + (rot_mat @ muzzle_local)
-    add_point_light(f"{name}_cyan_glow", muzzle_world - aim_dir * 2.5, 11000.0, (0.18, 0.88, 1.0), radius=1.6)
+    muzzle_world = root.location + (rot_mat @ muzzle_local)
+    add_point_light(f"{name}_cyan_glow", muzzle_world - aim_dir * 2.5, 1200.0, (0.18, 0.88, 1.0), radius=1.6)
     return muzzle_world, aim_dir
 
 
@@ -1445,23 +1617,32 @@ def build_hero_gatling_turret(
 
     root = bpy.data.objects.new(name, None)
     bpy.context.collection.objects.link(root)
-    root.location = pivot
+    root.location = pivot - rot_mat @ Vector((0, 0, 0.2))
     root.rotation_euler = rot_quat.to_euler()
 
     add_box(f"{name}_house", Vector((0.0, -0.45, 0.2)), Vector((1.75, 2.0, 1.3)), mats["iron"], parent=root)
     add_box(f"{name}_mantlet", Vector((0.0, 0.62, 0.2)), Vector((1.45, 0.45, 1.05)), mats["brass"], parent=root)
     add_box(f"{name}_ammo_drum", Vector((-1.15, -0.3, 0.1)), Vector((0.75, 1.15, 0.95)), mats["brass"], parent=root)
 
-    barrel_len = 3.6
+    for i in range(4):
+        add_box("Vent", Vector((.9, -.55, -.2 + i * .26)), Vector((.13, 1.1, .12)), mats["copper"], parent=root)
+    for y in (-1.29, .18):
+        add_box("Breech band", Vector((0, y, .2)), Vector((1.88, .19, 1.43)), mats["brass"], parent=root)
+    for i in range(10):
+        t = i / 9
+        pos = Vector((.28, -1.55 - .58 * math.sin(t * math.pi), .36 - 1.39 * t))
+        add_box("Linked cartridge", pos, Vector((.78, .21, .134)), mats["brass"], parent=root)
+        add_box("Fuze", pos + Vector((.46, 0, 0)), Vector((.16, .16, .11)), mats["copper"], parent=root)
+    barrel_len = 5.0
     ring_r = 0.34
     for bi in range(6):
         ang = (2.0 * math.pi * bi) / 6.0
         bx = math.cos(ang) * ring_r
         bz = 0.2 + math.sin(ang) * ring_r
-        add_box(f"{name}_bar_rear_{bi}", Vector((bx, 1.45, bz)), Vector((0.18, 1.5, 0.18)), mats["iron"], parent=root)
-        add_box(f"{name}_bar_hot_{bi}", Vector((bx, 3.15, bz)), Vector((0.18, 2.0, 0.18)), mats["hot_barrel"], parent=root)
+        add_box(f"{name}_bar_rear_{bi}", Vector((bx, 1.9, bz)), Vector((0.18, 2.4, 0.18)), mats["iron"], parent=root)
+        add_box(f"{name}_bar_hot_{bi}", Vector((bx, 4.34, bz)), Vector((0.18, 2.5, 0.18)), mats["hot_barrel"], parent=root)
 
-    for cy in (1.75, 3.65):
+    for cy in (1.15, 2.8, 5.28):
         bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=ring_r + 0.16, depth=0.22, location=(0.0, cy, 0.2))
         cl = bpy.context.active_object
         cl.name = f"{name}_clamp_{cy}"
@@ -1470,60 +1651,88 @@ def build_hero_gatling_turret(
         cl.parent = root
 
     muzzle_local = Vector((0.0, barrel_len + 0.72, 0.2))
-    muzzle_world = pivot + (rot_mat @ muzzle_local)
+    muzzle_world = root.location + (rot_mat @ muzzle_local)
     return muzzle_world, aim_dir
 
 
 def verify_ray_clears_ship(
     turret_name: str,
-    muzzle_world: Vector,
-    aim_dir: Vector,
+    muzzle: Vector,
+    direction: Vector,
+    target: Vector,
     ship_grid: VoxelGrid,
     ship_matrix: Matrix,
 ) -> None:
-    """Assert mathematically that the firing ray never clips own-ship hull voxels."""
+    """Traverse every hull cell along the bore and check the other deck meshes."""
+    if (direction - (target - muzzle).normalized()).length > 1e-5:
+        raise AssertionError(f"{turret_name} bore is off target")
+    root = bpy.data.objects[turret_name]
+    pivot = root.matrix_world.translation
+    start = muzzle - direction * (muzzle - pivot).dot(direction)
+    distance = (target - start).length
     inv = ship_matrix.inverted()
-    for step in range(1, 36):
-        p_world = muzzle_world + aim_dir * (step * 0.5)
-        p_local = inv @ p_world
-        cell = (math.floor(p_local.x), math.floor(p_local.y), math.floor(p_local.z))
-        if cell in ship_grid.cells:
-            raise AssertionError(
-                f"Turret {turret_name} firing ray clips own-ship voxel {cell} at dist {step * 0.5:.1f}m!"
-            )
+    origin = inv @ start
+    ray = inv.to_3x3() @ direction
+    cell = [math.floor(v) for v in origin]
+    step = [1 if v > 0 else -1 for v in ray]
+    stride = [abs(1 / v) if v else math.inf for v in ray]
+    crossing = [(cell[i] + (step[i] > 0) - origin[i]) / v if v else math.inf
+                for i, v in enumerate(ray)]
+    while True:
+        if tuple(cell) in ship_grid.cells:
+            raise AssertionError(f"{turret_name} hits hull at {cell}")
+        axis = min(range(3), key=crossing.__getitem__)
+        if crossing[axis] > distance:
+            break
+        cell[axis] += step[axis]
+        crossing[axis] += stride[axis]
+
+    for obj in bpy.context.scene.objects:
+        if obj.type != "MESH" or obj.parent == root or obj.name.startswith(turret_name):
+            continue
+        if obj.name.startswith("Enemy") or obj.name == "FriendlyDreadnoughtVoxels":
+            continue
+        local = obj.matrix_world.inverted()
+        delta = (local @ target) - (local @ start)
+        if obj.ray_cast(local @ start, delta.normalized(), distance=delta.length)[0]:
+            raise AssertionError(f"{turret_name} hits {obj.name}")
 
 
 def build_voxel_mountain_valley(mats: dict[str, bpy.types.Material]) -> None:
     """Build a deep emerald-pine & stone Minecraft voxel alpine valley with sharp snow-capped peaks far below."""
     vg = VoxelGrid()
-    for gx in range(-22, 42):
-        for gy in range(-8, 48):
-            wx = gx * 4.0
-            wy = gy * 4.0
+    forest = random.Random(751)
+    for gx in range(-90, 110):
+        for gy in range(-8, 140):
+            wx = gx * 2.0
+            wy = gy * 2.0
             river_x = 12.0 + 16.0 * math.sin(wy * 0.028)
             valley = abs(wx - river_x)
-            peak_left = 10.2 * math.exp(-((wx + 24.0) ** 2 + (wy - 18.0) ** 2) / 480.0)
-            peak_right = 11.5 * math.exp(-((wx - 78.0) ** 2 + (wy - 90.0) ** 2) / 680.0)
+            peak_left = 15.5 * math.exp(-((wx + 32.0) ** 2 + (wy - 68.0) ** 2) / 480.0)
+            peak_right = 14.5 * math.exp(-((wx - 48.0) ** 2 + (wy - 72.0) ** 2) / 680.0)
             peak_mid = 8.5 * math.exp(-((wx - 28.0) ** 2 + (wy - 132.0) ** 2) / 620.0)
-            undul = 1.2 * math.sin(wx * 0.07) * math.cos(wy * 0.07)
+            undul = math.sin(wx * 13 + wy * 7.8) + 1.2 * math.sin(wx * 0.07) * math.cos(wy * 0.07)
             if valley < 9.5:
                 vg.set(gx, gy, 0, "river")
                 continue
-            h = int(round(max(1.0, min(11.0, (valley * 0.035) + peak_left + peak_right + peak_mid + undul))))
-            for gz in range(max(0, h - 2), h + 1):
-                if gz >= 9:
+            h = int(round(max(1.0, min(32.0, valley * 0.07 + 2 * (peak_left + peak_right + peak_mid) + undul))))
+            for gz in range(max(0, h - 5), h + 1):
+                if gz >= 24:
                     mat = "snow"
-                elif gz >= 5:
+                elif gz >= 11:
                     mat = "mtn_stone"
                 else:
                     mat = "pine"
                 vg.set(gx, gy, gz, mat)
 
+            if h < 11 and forest.random() < .23:
+                vg.fill(gx, gx, gy, gy, h + 1, h + forest.randint(1, 3), "pine")
+
     vg.build_object(
         "VoxelMountainValley",
         mats,
-        world_matrix=Matrix.Translation(Vector((0.0, 0.0, -90.0))),
-        voxel_size=4.0,
+        world_matrix=Matrix.Translation(Vector((0.0, 0.0, -114.0))),
+        voxel_size=2.0,
     )
 
 
@@ -1541,15 +1750,37 @@ def add_stepped_minecraft_cloud(
     vg.build_object(name, {"cloud": mat}, world_matrix=Matrix.Translation(origin), voxel_size=voxel_size)
 
 
-def build_exact_battle_scene(samples: int, width: int, height: int) -> Path:
-    """Scene 2: Grand multi-voxel Cycles OptiX sky-dreadnought battle with real volumetrics & exact aim."""
+def build_hex_mesh(sh_wire, radius, thickness):
+    # Dual of an icosphere gives hexagonal cells with twelve pentagonal caps.
+    source = sh_wire.data
+    bm = bmesh.new()
+    bm.from_mesh(source)
+    centers = [face.calc_center_median().normalized() * radius for face in bm.faces]
+    cells = []
+    for vertex in bm.verts:
+        axis = vertex.co.normalized()
+        u = axis.orthogonal().normalized()
+        v = axis.cross(u)
+        indices = [face.index for face in vertex.link_faces]
+        indices.sort(key=lambda i: math.atan2(centers[i].dot(v), centers[i].dot(u)))
+        cells.append(indices)
+    bm.free()
+    mesh = bpy.data.meshes.new("Shield lattice")
+    mesh.from_pydata(centers, [], cells)
+    sh_wire.data = mesh
+    bpy.data.meshes.remove(source)
+    wf = sh_wire.modifiers.new("Wireframe", "WIREFRAME")
+    wf.thickness = thickness
+
+
+def prepare_cinematic_scene(samples, width, height, **sky_settings):
     reset_scene()
     _MAT_CACHE.clear()
     _PROC_IMG_CACHE.clear()
-    configure_cycles(samples, width, height, exposure=-0.18)
-    add_bloom_compositor(threshold=1.12, strength=0.48, size=0.72)
+    configure_cycles(samples, width, height, exposure=-0.65)
+    add_bloom_compositor(threshold=1.12, strength=0.69, size=0.8)
 
-    build_dramatic_storm_sunset_world()
+    build_dramatic_storm_sunset_world(**sky_settings)
     proc_imgs = build_procedural_pixel_textures()
 
     mats: dict[str, bpy.types.Material] = {
@@ -1571,79 +1802,101 @@ def build_exact_battle_scene(samples: int, width: int, height: int) -> Path:
         "river": make_voxel_material("m_river", proc_imgs["river"], metallic=0.15, roughness=0.18, bevel_radius=0.0, bump_strength=0.06),
         "plasma_core": solid_material("vfx_plasma_core", (0.76, 0.98, 1.0, 1.0), emission=(0.45, 0.96, 1.0), emission_strength=32.0),
         "plasma": solid_material("vfx_plasma", (0.14, 0.88, 1.0, 1.0), emission=(0.08, 0.84, 1.0), emission_strength=16.0),
-        "shock": make_translucent_energy_material("vfx_shock", (0.35, 0.94, 1.0), emission_strength=7.5, base_alpha=0.05, edge_alpha=0.78),
-        "hot_barrel": solid_material("vfx_hot_barrel", (1.0, 0.24, 0.02, 1.0), metallic=0.45, roughness=0.34, emission=(1.0, 0.20, 0.01), emission_strength=8.5),
-        "tracer": solid_material("vfx_tracer", (1.0, 0.84, 0.30, 1.0), emission=(1.0, 0.70, 0.14), emission_strength=22.0),
+        "shock": make_translucent_energy_material("vfx_shock", (0.35, 0.94, 1.0), emission_strength=4.2, base_alpha=0.02, edge_alpha=0.48),
+        "hot_barrel": solid_material("vfx_hot_barrel", (1.0, 0.24, 0.02, 1.0), metallic=0.45, roughness=0.34, emission=(1.0, 0.055, 0.002), emission_strength=4.0),
+        "tracer": solid_material("vfx_tracer", (1.0, 0.84, 0.30, 1.0), emission=(1.0, 0.42, 0.035), emission_strength=64.0),
         "flash_core": solid_material("vfx_flash_core", (1.0, 0.97, 0.82, 1.0), emission=(1.0, 0.94, 0.65), emission_strength=36.0),
-        "flash_flame": make_translucent_energy_material("vfx_flash_flame", (1.0, 0.48, 0.06), emission_strength=16.0, base_alpha=0.25, edge_alpha=0.92),
+        "flash_flame": make_translucent_energy_material("vfx_flash_flame", (1.0, 0.24, 0.004), emission_strength=33.0, base_alpha=0.25, edge_alpha=0.92),
         "missile_trail": make_translucent_energy_material("vfx_missile_trail", (1.0, 0.86, 0.60), emission_strength=3.2, base_alpha=0.14, edge_alpha=0.58),
         "shield_enemy": make_translucent_energy_material("vfx_shield_enemy", (0.18, 0.88, 1.0), emission_strength=2.8, base_alpha=0.04, edge_alpha=0.52),
         "cloud_top": solid_material("vfx_cloud_top", (0.42, 0.48, 0.56, 1.0), roughness=0.96),
         "cloud_low": solid_material("vfx_cloud_low", (0.95, 0.78, 0.62, 1.0), roughness=0.94, emission=(0.95, 0.68, 0.40), emission_strength=0.16),
     }
 
-    mat_exp_fire = make_volumetric_fireball_material("VolFireHero", fire_intensity=34.0, smoke_density=2.6, noise_scale=4.4)
+    return mats
+
+
+def build_exact_battle_scene(samples: int, width: int, height: int, save_blend: bool, output_dir: Path) -> Path:
+    """Scene 2: Grand multi-voxel Cycles OptiX sky-dreadnought battle with real volumetrics & exact aim."""
+    mats = prepare_cinematic_scene(samples, width, height)
+    mat_exp_fire = make_volumetric_fireball_material("VolFireHero", fire_intensity=45.0, smoke_density=4.0, noise_scale=5.4)
     mat_exp_small = make_volumetric_fireball_material("VolFireSmall", fire_intensity=24.0, smoke_density=2.2, noise_scale=4.8)
-    mat_smoke_dark = make_volumetric_smoke_material("VolSmokeDark", color=(0.22, 0.22, 0.25), density=1.15, noise_scale=3.8)
-    mat_mist_valley = make_volumetric_smoke_material("VolMistValley", color=(0.98, 0.76, 0.52), density=0.040, noise_scale=1.2)
+    mat_smoke_dark = make_volumetric_smoke_material("VolSmokeDark", color=(0.11, 0.096, 0.09), density=3.5, noise_scale=3.8)
+    mat_mist_valley = make_volumetric_smoke_material("VolMistValley", color=(0.98, 0.76, 0.52), density=0.085, noise_scale=1.2)
 
     # --- 1. Hero Friendly Super-Dreadnought angled dramatically across foreground ---
-    ship_yaw = math.radians(-22.0)
+    ship_yaw = math.radians(-27.0)
     ship_matrix = Matrix.Translation(Vector((0.0, 0.0, 0.0))) @ Euler((0.0, 0.0, ship_yaw)).to_matrix().to_4x4()
     ship_grid, _ = build_friendly_dreadnought(mats, ship_matrix)
 
     # --- 2. Vast Enemy Sky-Fleet silhouetted in the golden sunset distance! ---
-    enemy1_pos = Vector((40.0, 56.0, 5.8))
-    enemy1_mat = Matrix.Translation(enemy1_pos) @ Euler((0.0, 0.0, math.radians(-10.0))).to_matrix().to_4x4()
+    enemy1_pos = Vector((69.0, 77.0, -2.0))
+    enemy1_mat = Matrix.Translation(enemy1_pos) @ Euler((0.0, 0.0, math.radians(-24.0))).to_matrix().to_4x4()
     build_enemy_warship("EnemyFlagship", mats, enemy1_mat, length_scale=1.15)
 
-    enemy2_pos = Vector((15.0, 74.0, 12.2))
+    enemy2_pos = Vector((22.0, 145.0, 7.5))
     enemy2_mat = Matrix.Translation(enemy2_pos) @ Euler((0.0, 0.0, math.radians(-14.0))).to_matrix().to_4x4()
     build_enemy_warship("EnemyCruiser", mats, enemy2_mat, length_scale=0.88)
 
-    enemy3_pos = Vector((78.0, 96.0, 14.8))
-    enemy3_mat = Matrix.Translation(enemy3_pos) @ Euler((0.0, 0.0, math.radians(-6.0))).to_matrix().to_4x4()
+    enemy3_pos = Vector((168.0, 196.0, 17.0))
+    enemy3_mat = Matrix.Translation(enemy3_pos) @ Euler((0.0, 0.0, math.radians(-18.0))).to_matrix().to_4x4()
     build_enemy_warship("EnemyEscort", mats, enemy3_mat, length_scale=0.82)
 
-    # Sleek translucent hexagonal Energy Shield dome flaring around EnemyCruiser!
-    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=3, radius=13.2, location=enemy2_pos + Vector((0.0, 0.0, 2.2)))
+    # Allow room for the mast, engine pods and extended siege cannon.
+    shield_center = enemy2_pos + Vector((0, 0, 4))
+    shield_scale = (1.37, .74, .91)
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=3, radius=13.2, location=shield_center)
     sh_dome = bpy.context.active_object
     sh_dome.name = "EnemyCruiserShield"
-    sh_dome.scale = (1.18, 0.58, 0.65)
+    sh_dome.scale = shield_scale
     sh_dome.rotation_euler = Euler((0.0, 0.0, math.radians(-14.0)))
     sh_dome.data.materials.append(mats["shield_enemy"])
-    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=3, radius=13.3, location=enemy2_pos + Vector((0.0, 0.0, 2.2)))
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=3, radius=13.3, location=shield_center)
     sh_wire = bpy.context.active_object
     sh_wire.name = "EnemyCruiserShieldWire"
-    sh_wire.scale = (1.18, 0.58, 0.65)
+    sh_wire.scale = shield_scale
     sh_wire.rotation_euler = Euler((0.0, 0.0, math.radians(-14.0)))
-    wf = sh_wire.modifiers.new("Wireframe", "WIREFRAME")
-    wf.thickness = 0.032
+    build_hex_mesh(sh_wire, 13.3, .048)
     sh_wire.data.materials.append(mats["plasma"])
 
     # --- 3. Mathematically Exact-Aiming Weapons (verified ZERO own-ship clipping!) ---
     impact_main = enemy1_pos + Vector((-2.0, -3.2, 2.0))
 
-    rail_mount = ship_matrix @ Vector((-3.0, 0.0, 6.0))
+    for z, span, finish in ((6.15, 4.6, "iron"), (6.49, 4.25, "copper"), (6.8, 4.05, "andesite")):
+        add_box("Barbette", ship_matrix @ Vector((-3.5, 0, z)), Vector((span, span, .36)),
+                mats[finish], ship_matrix)
+    rail_mount = ship_matrix @ Vector((-3.5, 0.0, 7.0))
     rail_muzzle, rail_dir = build_hero_railgun_turret("HeroRailgun", rail_mount, impact_main, mats)
-    verify_ray_clears_ship("HeroRailgun", rail_muzzle, rail_dir, ship_grid, ship_matrix)
 
-    gat1_mount = ship_matrix @ Vector((6.0, 3.2, 5.4))
+    gat1_mount = ship_matrix @ Vector((6.5, 3.5, 6.0))
     gat1_target = impact_main + Vector((2.6, 0.0, 0.4))
     gat1_muzzle, gat1_dir = build_hero_gatling_turret("HeroGatlingPort", gat1_mount, gat1_target, mats)
-    verify_ray_clears_ship("HeroGatlingPort", gat1_muzzle, gat1_dir, ship_grid, ship_matrix)
 
-    gat2_mount = ship_matrix @ Vector((1.0, -2.0, 6.0))
+    gat2_mount = ship_matrix @ Vector((1.5, -2.5, 6.0))
     gat2_target = impact_main + Vector((-2.4, 0.4, 0.8))
     gat2_muzzle, gat2_dir = build_hero_gatling_turret("HeroGatlingMid", gat2_mount, gat2_target, mats)
-    verify_ray_clears_ship("HeroGatlingMid", gat2_muzzle, gat2_dir, ship_grid, ship_matrix)
+
+    bpy.context.view_layer.update()
+    verify_ray_clears_ship("HeroRailgun", rail_muzzle, rail_dir, impact_main, ship_grid, ship_matrix)
+    verify_ray_clears_ship("HeroGatlingPort", gat1_muzzle, gat1_dir, gat1_target, ship_grid, ship_matrix)
+    verify_ray_clears_ship("HeroGatlingMid", gat2_muzzle, gat2_dir, gat2_target, ship_grid, ship_matrix)
+
+    # Keep hulls and weapon pivots together in the editable trailer set.
+    flagship = bpy.data.objects["FriendlyDreadnoughtDetails"]
+    for obj in list(bpy.context.scene.objects):
+        if obj.parent is None and obj.name.startswith(("Hero", "Barbette", "FriendlyDreadnoughtVoxels")):
+            obj.parent = flagship
+            obj.matrix_parent_inverse = ship_matrix.inverted()
+    for obj in (sh_dome, sh_wire):
+        obj.parent = bpy.data.objects["EnemyCruiser_rigging"]
+        obj.matrix_parent_inverse = enemy2_mat.inverted()
 
     # --- 4. Real Raytraced Plasma Beam, Lightning Arcs, Mach Shock-Cones, Tracers & Brass Casings ---
     add_beam_cylinder("RailPlasmaCore", rail_muzzle, impact_main, 0.19, mats["plasma_core"], vertices=12)
     add_beam_cylinder("RailPlasmaSheath", rail_muzzle, impact_main, 0.48, mats["shock"], vertices=14)
     add_jagged_lightning_arc("RailLightningA", rail_muzzle, impact_main, 26, 1.15, 0.075, mats["plasma_core"], seed=101)
     add_jagged_lightning_arc("RailLightningB", rail_muzzle, impact_main, 22, 0.78, 0.050, mats["plasma"], seed=202)
-    for dist_s, r_in, r_out in ((2.2, 1.5, 2.55), (5.8, 1.85, 3.15), (10.2, 1.25, 2.15)):
+    for dist_s, r_in, r_out in ((2.2, 1.5, 1.85), (5.8, 1.85, 2.4), (10.2, 1.25, 1.65)):
         add_mach_shock_ring(f"MachShock_{dist_s}", rail_muzzle + rail_dir * dist_s, rail_dir, r_in, r_out, mats["shock"])
 
     rng = random.Random(9001)
@@ -1659,10 +1912,10 @@ def build_exact_battle_scene(samples: int, width: int, height: int) -> Path:
             frac = 0.04 + ti * 0.074 + rng.uniform(-0.012, 0.012)
             spread = side_v * rng.uniform(-0.4, 0.4) + up_v * rng.uniform(-0.28, 0.28)
             p0 = gmuz + gdir * (dist * frac) + spread * frac * 3.5
-            p1 = gmuz + gdir * (dist * min(0.99, frac + 0.048)) + spread * (frac + 0.048) * 3.5
-            add_beam_cylinder(f"{gname}_Tracer_{ti}", p0, p1, 0.075, mats["tracer"], vertices=6, taper_end=0.02)
+            p1 = gmuz + gdir * (dist * min(0.99, frac + 0.069)) + spread * (frac + 0.069) * 3.5
+            add_beam_cylinder(f"{gname}_Tracer_{ti}", p0, p1, 0.105, mats["tracer"], vertices=6, taper_end=0.02)
 
-        ejection_origin = gmuz - gdir * 3.6 + side_v * 0.9
+        ejection_origin = gmuz - gdir * 5.2 + side_v * 0.9
         for ci in range(14):
             off = Vector((rng.uniform(-1.8, 1.4), rng.uniform(-1.5, 1.5), rng.uniform(-1.2, 2.0)))
             add_box(
@@ -1677,17 +1930,23 @@ def build_exact_battle_scene(samples: int, width: int, height: int) -> Path:
     vls_origin = ship_matrix @ Vector((-8.0, 3.0, 8.2))
     for mi in range(5):
         p0 = vls_origin + Vector((rng.uniform(-0.8, 0.8), rng.uniform(-0.6, 0.6), 0.0))
-        p1 = p0 + Vector((-1.5 + mi * 1.6, 10.0, 13.5 + mi * 1.4))
+        p1 = p0 + Vector((-1.5 + mi * 1.6, 10.0, 10.2 + mi * 1.2))
         p2 = enemy2_pos + Vector((-8.0 + mi * 3.2, -20.0, 14.0 - mi * 1.1))
         p3 = enemy2_pos + Vector((-4.5 + mi * 2.1, -6.5, 2.2 + (mi % 2) * 1.6))
+        # Project the contact onto the rotated outer shield in unit-sphere space.
+        rotation = sh_wire.rotation_euler.to_matrix()
+        radii = sh_wire.scale * 13.3
+        local = rotation.transposed() @ (p3 - sh_wire.location)
+        local /= Vector((local.x / radii.x, local.y / radii.y, local.z / radii.z)).length
+        p3 = sh_wire.location + rotation @ local
         prev = p0
-        steps = 16
+        steps = 32
         for si in range(1, steps + 1):
             t = si / steps
             mt = 1.0 - t
             pt = (mt**3) * p0 + 3 * (mt**2) * t * p1 + 3 * mt * (t**2) * p2 + (t**3) * p3
-            if si <= steps - 2:
-                add_beam_cylinder(f"AC6Trail_{mi}_{si}", prev, pt, 0.055 + 0.055 * (1.0 - t), mats["missile_trail"], vertices=6)
+            if si < steps:
+                add_beam_cylinder(f"AC6Trail_{mi}_{si}", prev, pt, 0.028 + 0.036 * (1.0 - t), mats["missile_trail"], vertices=6)
             else:
                 add_beam_cylinder(f"AC6Warhead_{mi}_{si}", prev, pt, 0.18, mats["flash_core"], vertices=8)
             prev = pt
@@ -1700,6 +1959,7 @@ def build_exact_battle_scene(samples: int, width: int, height: int) -> Path:
         obj.scale = scale
         obj.data.materials.append(vmat)
 
+    add_vol_sphere("Impact flash", impact_main + Vector((-3, -7, 0)), (3.2, 2.5, 3.2), mat_exp_small)
     # Incandescent fiery blast erupting OUTWARD from EnemyFlagship with crisp flame detail & billowing smoke!
     add_vol_sphere("MainBlast_FireCore", impact_main + Vector((0.0, -1.2, 0.8)), (6.6, 5.6, 6.6), mat_exp_fire)
     add_vol_sphere("MainBlast_FireFlare1", impact_main + Vector((3.6, -0.6, 2.8)), (4.4, 4.0, 4.4), mat_exp_fire)
@@ -1707,17 +1967,30 @@ def build_exact_battle_scene(samples: int, width: int, height: int) -> Path:
     add_vol_sphere("MainBlast_FireFlare3", impact_main + Vector((1.2, -1.4, -2.6)), (3.2, 3.0, 3.2), mat_exp_fire)
     add_vol_sphere("MainBlast_SmokeBack1", impact_main + Vector((-2.6, 3.8, 7.4)), (6.8, 5.8, 7.6), mat_smoke_dark)
     add_vol_sphere("MainBlast_SmokeBack2", impact_main + Vector((4.8, 4.2, 6.0)), (5.6, 4.8, 6.0), mat_smoke_dark)
-    add_point_light("MainBlastLight", impact_main + Vector((-1.5, -4.0, 1.5)), 150000.0, (1.0, 0.44, 0.06), radius=3.8)
+    add_point_light("MainBlastLight", impact_main + Vector((-1.5, -4.0, 1.5)), 900.0, (1.0, 0.16, 0.012), radius=3.8)
 
-    # Secondary blazing hit on EnemyCruiser!
-    c2_hit = enemy2_pos + Vector((2.5, -3.0, 2.0))
+    add_point_light("Impact core", impact_main + Vector((0, -7, 0)), 3000, (1, .18, .006), 1.2)
+    for i in range(26):
+        angle = i * 2.4
+        offset = Vector((math.cos(angle) * 5, -4 + rng.uniform(-2, 2), math.sin(angle) * 5))
+        radius = rng.uniform(2, 4.5)
+        add_vol_sphere(f"BlastRoll_{i}", impact_main + offset, (radius,) * 3,
+                       mat_smoke_dark if i % 4 else mat_exp_fire)
+    for i in range(120):
+        direction = Vector((rng.gauss(0, 1), rng.gauss(0, 0.4), rng.gauss(0, 0.6))).normalized()
+        start = impact_main + direction * rng.uniform(3, 12)
+        add_beam_cylinder(f"Shrapnel_{i}", start, start + direction * rng.uniform(0.4, 4),
+                          rng.uniform(0.018, 0.06), mats["tracer"], vertices=4, taper_end=0.005)
+
+    # Surface flash at the last missile contact.
+    c2_hit = p3
     add_vol_sphere("CruiserBlast", c2_hit, (4.4, 3.8, 4.6), mat_exp_small)
-    add_point_light("CruiserBlastLight", c2_hit + Vector((0.0, -2.0, 0.5)), 42000.0, (1.0, 0.48, 0.12), radius=2.2)
+    add_point_light("CruiserBlastLight", c2_hit + Vector((0.0, -2.0, 0.5)), 6500.0, (1.0, 0.48, 0.12), radius=2.2)
 
     # Flickering stern deck blaze & continuous wispy wind-swept smokestack plume on our flagship!
     stern_fire_pos = ship_matrix @ Vector((-12.0, -1.5, 6.6))
     add_vol_sphere("AftStackFire", stern_fire_pos, (1.6, 1.5, 2.1), mat_exp_small)
-    add_point_light("AftFireLight", stern_fire_pos + Vector((0.0, -0.8, 0.6)), 7500.0, (1.0, 0.40, 0.06), radius=1.0)
+    add_point_light("AftFireLight", stern_fire_pos + Vector((0.0, -0.8, 0.6)), 1600.0, (1.0, 0.40, 0.06), radius=1.0)
     stack_top = ship_matrix @ Vector((-10.0, 0.0, 11.2))
     for si in range(7):
         t = si / 6.0
@@ -1725,6 +1998,11 @@ def build_exact_battle_scene(samples: int, width: int, height: int) -> Path:
         sc = 1.45 + t * 2.55
         add_vol_sphere(f"StackSmoke_{si}", pos_s, (sc * 1.25, sc * 0.9, sc * 0.95), mat_smoke_dark)
 
+    for i in range(18):
+        direction = Vector((rng.uniform(-1, 1), -1, rng.uniform(-1, 1))).normalized()
+        start = impact_main + direction * rng.uniform(3, 6)
+        add_beam_cylinder("Blast jet", start, start + direction * rng.uniform(2, 6),
+                          .32, mats["flash_flame"], vertices=6, taper_end=.012)
     # 54 Blazing Ember Sparks & Tumbling Voxel Hull Shards flying outward from EnemyFlagship!
     for di in range(54):
         dir_v = Vector((rng.uniform(-1.0, 1.0), rng.uniform(-1.0, 1.0), rng.uniform(-0.6, 1.0))).normalized()
@@ -1749,23 +2027,23 @@ def build_exact_battle_scene(samples: int, width: int, height: int) -> Path:
     # Overhead dramatic stepped Minecraft voxel clouds framing the upper sky (visible right in frame!)
     add_stepped_minecraft_cloud(
         "CloudUpper_Left",
-        Vector((-28.0, 30.0, 21.5)),
+        Vector((-32.0, 38.0, 18.8)),
         [(-3, 2, -1, 1), (-1, 4, 0, 2), (-4, 0, 1, 2)],
-        3.5,
+        2.2,
         mats["cloud_top"],
     )
     add_stepped_minecraft_cloud(
         "CloudUpper_MidLeft",
-        Vector((-8.0, 48.0, 27.5)),
+        Vector((-11.0, 54.0, 21.0)),
         [(-2, 3, -1, 1), (0, 5, 0, 1), (-3, 1, 1, 2)],
-        3.5,
+        2.2,
         mats["cloud_top"],
     )
     add_stepped_minecraft_cloud(
         "CloudUpper_Right",
-        Vector((44.0, 72.0, 30.5)),
+        Vector((40.0, 72.0, 23.8)),
         [(-4, 3, -1, 1), (-2, 5, 0, 2), (1, 6, -2, 0)],
-        4.0,
+        2.3,
         mats["cloud_low"],
     )
     add_stepped_minecraft_cloud(
@@ -1776,37 +2054,77 @@ def build_exact_battle_scene(samples: int, width: int, height: int) -> Path:
         mats["cloud_low"],
     )
 
-    # Lower sunlit stepped Minecraft voxel clouds framing the alpine river valley far below!
-    add_stepped_minecraft_cloud(
-        "CloudLower_Left",
-        Vector((-36.0, 14.0, -24.0)),
-        [(-3, 2, -2, 2), (-1, 4, -1, 3), (-4, 1, 1, 3)],
-        4.5,
-        mats["cloud_low"],
-    )
-    add_stepped_minecraft_cloud(
-        "CloudLower_Right",
-        Vector((46.0, 18.0, -26.0)),
-        [(-2, 3, -2, 2), (0, 5, -1, 3), (-3, 1, 0, 2)],
-        4.8,
-        mats["cloud_low"],
-    )
-    add_stepped_minecraft_cloud(
-        "CloudLower_Far",
-        Vector((54.0, 76.0, -22.0)),
-        [(-4, 4, -2, 2), (-2, 6, 0, 3)],
-        5.5,
-        mats["cloud_low"],
-    )
+    for i, (x, y, z) in enumerate(((-56, 96, 21), (-33, 104, 24), (39, 155, 31), (91, 144, 30))):
+        add_stepped_minecraft_cloud(f"Cirrus_{i}", Vector((x, y, z)),
+                                    [(-3, 2, 0, 1), (1, 5, 1, 2)], 2, mats["cloud_top"])
+
+    # Break up the distant cloud deck with gaps down to the river.
+    cloud_rng = random.Random(813)
+    for i in range(55):
+        origin = Vector((cloud_rng.uniform(-95, 120), cloud_rng.uniform(42, 170), cloud_rng.uniform(-40, -19)))
+        add_stepped_minecraft_cloud(
+            f"CloudBank_{i}", origin, [(-3, 1, 0, 1), (0, 4, 1, 2), (-1, 1, 2, 3)],
+            cloud_rng.uniform(1.1, 2.4), mats["cloud_low"],
+        )
 
     # Low valley-hugging golden mist pancakes strictly below Z = -38 (adds rich atmospheric aerial depth!)
     add_vol_sphere("GoldenValleyMist_1", Vector((12.0, 36.0, -52.0)), (62.0, 52.0, 12.0), mat_mist_valley)
     add_vol_sphere("GoldenValleyMist_2", Vector((52.0, 80.0, -48.0)), (68.0, 56.0, 14.0), mat_mist_valley)
 
-    # --- 8. Grand Wide-Angle 24mm Hero Camera showing ENTIRE Dreadnought + Vast Exploding Sky Fleet! ---
-    make_camera("BattleCam", Vector((4.5, -35.5, 17.8)), Vector((11.0, 16.0, 3.2)), lens=24.0)
+    haze = bpy.data.materials.new("Sun shafts")
+    nodes = ensure_nodes(haze)
+    nodes.nodes.clear()
+    scatter = nodes.nodes.new("ShaderNodeVolumeScatter")
+    scatter.inputs["Density"].default_value = 0.00145
+    scatter.inputs["Anisotropy"].default_value = 0.35
+    output = nodes.nodes.new("ShaderNodeOutputMaterial")
+    nodes.links.new(scatter.outputs[0], output.inputs["Volume"])
+    add_box("Valley air", Vector((0, 100, -40)), Vector((320, 180, 120)), haze)
+    add_point_light("Deck key", Vector((8, -9, 13)), 9500, (1, 0.72, 0.49), 6)
+    add_point_light("Port rim", Vector((-10, -10, 9)), 5400, (0.46, 0.66, 1), 5)
 
-    out_path = OUT_DIR / "render-blender-kinetic-battle.png"
+    add_point_light("Hull bounce", Vector((2, -13, 2)), 3200, (1, .65, .38), 5)
+    add_point_light("Breech rim", Vector((-5, -4, 13)), 3600, (1, .76, .58), 3)
+    add_point_light("Prop bounce", Vector((-6, -10, 1)), 3600, (.64, .78, 1), 4)
+    add_point_light("Golden edge", Vector((8, 5, 10)), 14000, (1, .49, .14), 3)
+    add_point_light("Steel edge", Vector((-6, 6, 11)), 8500, (.29, .54, 1), 4)
+    # Close angles for the trailer and a wide establishing shot.
+    for name, transform, eye in (
+        ("Broadside", enemy1_mat, (27, 44, 20)),
+        ("Siege", enemy2_mat, (-26, -49, 17)),
+        ("Escort", enemy3_mat, (-18, -36, 12)),
+    ):
+        make_camera(name, transform @ Vector(eye), transform @ Vector((0, 0, 5)), lens=36)
+    make_camera("BattleCam", Vector((1, -24, 12.5)), Vector((3.15, 0, 5.45)), lens=22.0)
+
+    return render_set("kinetic-battle", save_blend, flagship, output_dir)
+
+
+def collect_ship(root: bpy.types.Object) -> None:
+    scene = bpy.context.scene
+    collection = bpy.data.collections.new(root.name)
+    scene.collection.children.link(collection)
+    for obj in [root, *root.children_recursive]:
+        collection.objects.link(obj)
+        scene.collection.objects.unlink(obj)
+
+
+def render_set(name: str, save_blend: bool, flagship: bpy.types.Object, output_dir: Path,
+               fleet=("EnemyFlagship_rigging", "EnemyCruiser_rigging", "EnemyEscort_rigging")) -> Path:
+    if save_blend:
+        collect_ship(flagship)
+        for root in fleet:
+            collect_ship(bpy.data.objects[root])
+        for area in bpy.context.screen.areas:
+            if area.type == "VIEW_3D":
+                area.spaces.active.region_3d.view_perspective = "CAMERA"
+                area.spaces.active.overlay.show_overlays = False
+        studio = ROOT / "studio"
+        studio.mkdir(exist_ok=True)
+        bpy.context.scene.render.filepath = f"//frames/{name}-"
+        bpy.ops.file.pack_all()
+        bpy.ops.wm.save_as_mainfile(filepath=str(studio / f"{name}.blend"), compress=True)
+    out_path = output_dir / f"render-blender-{name}.png"
     bpy.context.scene.render.filepath = str(out_path)
     bpy.ops.render.render(write_still=True)
     return out_path
@@ -1814,13 +2132,20 @@ def build_exact_battle_scene(samples: int, width: int, height: int) -> Path:
 
 def main() -> int:
     args = parse_args()
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    output_dir = ROOT / ".agent-tmp/blender-preview" if args.preview else OUT_DIR
+    output_dir.mkdir(parents=True, exist_ok=True)
     if args.scene in ("all", "showcase"):
-        p = build_showcase_scene(args.samples, args.width, args.height)
+        p = build_showcase_scene(args.samples, args.width, args.height, output_dir)
         print(f"[render_blender] wrote {p}")
     if args.scene in ("all", "battle"):
-        p = build_exact_battle_scene(args.samples, args.width, args.height)
+        p = build_exact_battle_scene(args.samples, args.width, args.height, args.save_blend, output_dir)
         print(f"[render_blender] wrote {p}")
+    if args.scene in ("all", "skybattle", "super-cannon"):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        from cinematic_ships import render_ship
+        for shot in ("skybattle", "super-cannon"):
+            if args.scene in ("all", shot):
+                print(f"[render_blender] wrote {render_ship(shot, args, output_dir)}")
     return 0
 
 

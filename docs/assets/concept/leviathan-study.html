@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leviathan · Hull and battery study</title>
+<style>
+body{margin:2em auto;padding:0 4%;max-width:1344px;background:#101922;color:#eee8df;font:17px/1.55 system-ui}
+h1,h2{line-height:1.13;margin:.6em 0}small,h3,figcaption{color:#efbf7a;font-weight:600;letter-spacing:.04em}
+.profiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:1em}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:1em}
+#features{gap:.35em}button[aria-pressed=true]{color:#142032;background:#a6ffff}
+a{color:#9cdeec}figure{margin:1em 0}img,svg{display:block;width:100%}figcaption{margin-bottom:.4em}
+nav{display:flex;flex-wrap:wrap;gap:1em;align-items:center}section{padding-top:1em}p{max-width:79ch}
+select{max-width:100%}select,button{color:#eee8df;background:#243847;font:inherit;padding:.45em;border:1px solid #648496;cursor:pointer}
+input{width:100%;accent-color:#f7bb73}output{display:block;color:#a8e1eb}canvas{display:block}
+#details{overflow:auto}#details figure{width:max-content;min-width:100%}#details figcaption{position:sticky;left:0;max-width:min(90vw,990px)}.grid{display:grid;grid-template-columns:2fr 1fr;gap:1em;align-items:center}
+@media(max-width:740px){.grid{grid-template-columns:1fr}}
+</style>
+<small>PROJECT NEUTRON &nbsp; / &nbsp; LEVIATHAN</small>
+<h1>The gun, the loading bridge and the keel</h1>
+<figure><figcaption>01 &nbsp; Original concept</figcaption><a href="concept-super-cannon.jpg"><img src="concept-super-cannon.jpg" alt="Siege vessel firing a triple battery above a valley"></a></figure>
+<figure><figcaption>02 &nbsp; Structural study · 120 blocks</figcaption><a href="leviathan-120.png"><img src="leviathan-120.png" alt="Larger hollow gun jackets, chamfered honey chambers and a stepped lower hull"></a></figure>
+<section id="solis">
+<figure><figcaption>03 &nbsp; Solis-Ferrum · human refit</figcaption><a href="leviathan-solis.png"><img id="imperial" src="leviathan-solis.png" alt="Two extended electromagnetic stages per barrel, copper piping and a bridge with pointed arches"></a></figure>
+<nav><a href="../../../studio/studies/Leviathan-Solis.blend">Open the human refit</a>
+<a href="../../design/ship-comparison.md#solis-ferrum-refit">Faction and weapon notes</a>
+<a href="../../design/ship-operations.md#human-accelerator-refit">Operating cycle</a>
+<a href="#parts">Inspect at 10×</a></nav>
+<p>Both ships have two long accelerator sections per barrel. Each carries two cyan bands under a clear sleeve. The three raised brass collars span 8.625 blocks between the first and last centers. A physical shell travels through the square opening.</p>
+<p>Look behind the lifting chains for the pointed gallery, signal spires and warm windows. At 10× follow the stepped bronze frame into the dark breech, then compare the iron shaft end with the two sloping legs below it. Below the gun, copper lines lead to two valve wheels on each flank. The steam, pressure fronts and fading fire depict a single firing instant.</p>
+</section>
+<details><summary>Compare the 96-block baseline</summary><img src="render-blender-super-cannon.png" alt="Earlier 96-block Leviathan"></details>
+<nav><a href="#shape">Inspect the keel</a><a href="../../design/ship-comparison.md#120-block-structural-study">Camera measurements</a><a href="#discharge">Read the discharge</a><a href="#width">Check barrel width</a><a href="#profiles">See barrel profiles</a><a href="#parts">Compare details</a><a href="../../../studio/studies/Leviathan-120.blend">Editable Blender scene</a><a href="../../design/ship-operations.md#leviathan">Operating cycle</a></nav>
+<section id="shape">
+<h2>Read the hull from bow to stern</h2>
+<p>The low camera makes the forward armor loom and compresses the stern. The crane and bridge still have to carry believable loads when viewed from above. This study rebuilds the hull in unit blocks and scales the machinery and camera distance together to preserve the composition. The absolute size remains an interpretation.</p>
+<div class="grid">
+<svg id="profile" viewBox="0 0 1200 180" role="img" aria-label="Hull profile, bow left, stern right"></svg>
+<svg id="cross" viewBox="0 0 360 286" role="img" aria-label="Selected transverse section"></svg>
+</div>
+<label for="station">Move the cross-section along the hull</label>
+<input type="range" id="station" min="1" max="120" value="30">
+<output id="readout"></output>
+<p>Each square represents a structural block. The cut excludes fittings and surface plates. The deep belly under the main mount steps down to a five-block keel. The stern rises below the battery. This is a section of the outer envelope. Interior rooms and buoyancy are unverified.</p>
+</section>
+<section id="discharge">
+<h2>Read the shot from the muzzle outward</h2>
+<p>Select a feature to mark it on the original crop. The second view uses the same frame coordinates. Both show the area from (134, 60) to (477, 391).</p>
+<nav id="features" aria-label="Barrel features"></nav>
+<p id="explanation" aria-live="polite"></p>
+<div class="pair">
+<figure><figcaption>01 &nbsp; Painted discharge</figcaption>
+<svg viewBox="134 60 343 331" role="img" aria-label="Concept muzzle and selected feature">
+<image href="concept-super-cannon.jpg" width="1344" height="756"/>
+<g id="marker" fill="none"><circle r="18" stroke="#142032" stroke-width="2.5"/><circle r="18" stroke="#a6ffff" stroke-width="1.2"/></g>
+</svg></figure>
+<figure><figcaption>02 &nbsp; Cycles discharge</figcaption>
+<svg viewBox="134 60 343 331" role="img" aria-label="Three muzzle flares in the saved pose">
+<image href="leviathan-120.png" width="1344" height="756"/>
+</svg></figure>
+</div>
+</section>
+<section id="profiles">
+<h2>Which barrel section fits the painting?</h2>
+<p>The white flash hides the inside. Follow the outer side down to the underside. The first three tests use the earlier proportions. The drawing uses the revised width and the same square passage. Removing fire, smoke and neighboring machinery exposes the edge that casts the shadow. The cross-sections below show the long jacket head-on.</p>
+<div class="profiles">
+
+<figure><figcaption>Square</figcaption>
+<a href="leviathan-profile-0.png"><img src="leviathan-profile-0.png" alt="Three isolated barrels with square profiles"></a>
+<svg viewBox="-2 -1.28 4 2.56" role="img" aria-label="Square cross-section with square passage">
+<path d="M-.91 -.91 H.91 V.91 H-.91 Z M-.6 -.6 H.6 V.6 H-.6 Z" fill="#755340" fill-rule="evenodd" stroke="#f7bd76" stroke-width=".025"/>
+</svg>A single sharp corner joins a tall side to a broad underside. The intermediate plane disappears.</figure>
+<figure><figcaption>Six sides</figcaption>
+<a href="leviathan-profile-1.png"><img src="leviathan-profile-1.png" alt="Three isolated barrels with hexagonal profiles"></a>
+<svg viewBox="-2 -1.28 4 2.56" role="img" aria-label="Six sides cross-section with square passage">
+<path d="M0 -1.085 L.91 -.515 V.515 L0 1.085 L-.91 .515 V-.515 Z M-.6 -.6 H.6 V.6 H-.6 Z" fill="#755340" fill-rule="evenodd" stroke="#f7bd76" stroke-width=".025"/>
+</svg>The upright face survives. The lower slopes meet along one sharp ridge.</figure>
+<figure><figcaption>Short tip flats</figcaption>
+<a href="leviathan-profile-2.png"><img src="leviathan-profile-2.png" alt="Three isolated barrels with flat tips and sloping shoulders"></a>
+<svg viewBox="-2 -1.28 4 2.56" role="img" aria-label="Short tip flats cross-section with square passage">
+<path d="M-.235 -1.085 H.235 L.91 -.515 V.515 L.235 1.085 H-.235 L-.91 .515 V-.515 Z M-.6 -.6 H.6 V.6 H-.6 Z" fill="#755340" fill-rule="evenodd" stroke="#f7bd76" stroke-width=".025"/>
+</svg>The lower strip returns, but the diagonal shoulder fills in the visible notch.</figure>
+<figure><figcaption>Four plates · earlier trial of selected shape</figcaption>
+<a href="leviathan-profile-3.png"><img src="leviathan-profile-3.png" alt="Four rectangular plates around each hollow opening"></a>
+<svg viewBox="-2 -1.28 4 2.56" role="img" aria-label="Four-plate box section with projecting side plates">
+<g stroke="#f7bd76" stroke-width=".025">
+<rect x="-.65" y="-1.11" width="1.3" height=".51" fill="#755340"/>
+<rect x="-1.11" y="-.6" width=".51" height="1.2" fill="#ad7551"/>
+<rect x=".6" y="-.6" width=".51" height="1.2" fill="#ad7551"/>
+<rect x="-.65" y=".6" width="1.3" height=".51" fill="#755340"/>
+</g></svg>The side plates project beyond the caps. The small ledges and square returns give the silhouette a shallow cross shape.</figure>
+</div>
+<p>The four plates form a jacket 2.775 blocks wide and high. The top and bottom plates leave a 0.575-block ledge on either side. The player places a complete module. The amber chamber behind the blue coils has a separate faceted profile.</p>
+</section>
+<section id="width">
+<h2>Follow the outer edges</h2>
+<figure><figcaption>Two stages per bore · neutral light at the firing angle</figcaption><a href="leviathan-width.png"><img src="leviathan-width.png" alt="Three stepped iron barrels meet the coil collars and amber sleeves on the same centerlines"></a></figure>
+<p>Trace the 2.775-block straight jacket into the 3.35-block raised collar. The induction cover spans 2.89 blocks and the amber casing spans 2.60. On the 1344-pixel grid the three collars project to 82, 77 and 72 pixels across the nearest axis. The first glass pane beyond the last collar spans 56 pixels.</p>
+</section>
+<section id="damper">
+<h2>What is behind the gold bands?</h2>
+<div class="pair">
+<figure><figcaption>Honey and glass · proposed section</figcaption>
+<svg viewBox="-1.4 -1.3 2.8 2.6" role="img" aria-label="A pale glass wall outside a faceted amber core, a square passage and four retaining rails">
+<g transform="scale(.866667)"><path d="M-.624 -1.2 H.624 L1.2 -.624 V.624 L.624 1.2 H-.624 L-1.2 .624 V-.624 Z" fill="#b4edf2"/>
+<path d="M-.598 -1.1499 H.598 L1.1499 -.598 V.598 L.598 1.1499 H-.598 L-1.1499 .598 V-.598 Z" fill="#482a20"/>
+<path d="M-.5928 -1.14 H.5928 L1.14 -.5928 V.5928 L.5928 1.14 H-.5928 L-1.14 .5928 V-.5928 Z " fill="#d88428"/></g>
+<rect x="-.6" y="-.6" width="1.2" height="1.2" fill="#101922" stroke="#704636" stroke-width=".022"/>
+<g fill="#ffd064" transform="scale(.866667)">
+<rect x="-1.2395" y="-.6665" width=".105" height=".105"/><rect x="1.1345" y="-.6665" width=".105" height=".105"/>
+<rect x="-1.2395" y=".5615" width=".105" height=".105"/><rect x="1.1345" y=".5615" width=".105" height=".105"/>
+</g>
+</svg></figure>
+<div>
+<p>The pale outline represents sight glass. The amber layer represents honey around the clear central passage. The four gold squares mark the guide rails. The protected windows and steel piston are a proposed interpretation of the artwork.</p>
+<p>On recoil a piston forces honey through a restriction, slowing the jacket. The metal cradle transfers the reaction to the ship. A return mechanism brings the jacket forward. During a normal cycle the visible fill should move and settle. A lasting drop would indicate a leak.</p>
+<p>The saved pose includes separate glass, amber and gold meshes. The <a href="../../design/ship-operations.md#honey-recoil-damper">proposed operating cycle</a> describes the internal mechanism and failure states.</p>
+</div>
+</div>
+</section>
+<section id="parts">
+<h2>Compare the assemblies</h2>
+<button id="begin" type="button">Start L01–L64 inspection</button>
+<label>Study to compare <select id="variant"><option value="solis">Solis-Ferrum refit</option><option value="base">Two-stage structural study</option></select></label>
+<p>The discharge markers and isolated profiles above use the two-stage study. The viewer below can switch between both shots.</p>
+<p><a href="../../design/ship-comparison.md#reading-the-triple-discharge">Read the barrel and effects breakdown</a>. Follow the long dark edges back to the coils. Then follow the cyan tracks away from the ship. This separates fixed hardware from light and smoke.</p>
+<p>At 10×, look through the chain links to the bridge. The lattice aligns behind the sling, but appears darker and slightly lower than in the painting. Each amber panel now has a bright edge. Compare the dark patches between ribs and the shadow under each rail. The cyan bands are still cleaner than the painted coils. The muzzle centers span about 103 pixels vertically against 122 in the painting.</p>
+<nav><select id="part" aria-label="Assembly"></select><select id="zoom" aria-label="Magnification"><option value="3">3× context</option><option value="6">6× close</option><option value="10">10× detail</option></select>
+<select id="alignment" aria-label="Alignment"><option value="frame">Same frame coordinates</option><option value="part">Center each part</option></select></nav>
+<p>Use the same frame coordinates to judge placement. Center each part to compare its finish. The captions give crop centers on a shared 1344 × 756 grid. Zoom enlarges the visible pixels.</p>
+<p>The numbered list covers the original L01–L64 inventory. Each group shares a visual finding. Roles and operational checks are design proposals. A ship marker identifies one visible surface near the feature. Its count measures how many of the 25 neighboring rays hit that same object, including the center. Smoke, glass transparency and light can change the rendered appearance. Effects use the painted location in both views.</p>
+<nav><button id="prev" type="button">Previous</button><button id="next" type="button">Next</button>
+<label><input id="mark" type="checkbox" style="width:auto"> Show marker</label>
+<a href="../../design/ship-comparison.md#valley-shadows-and-discharge">Review notes</a></nav>
+<p id="note"></p><div id="reading" aria-live="polite"></div><div id="details"></div>
+</section>
+<section>
+<h2>Can the crane load all three barrels?</h2>
+<p>The saved firing pose shows two locked hoists and six upright rounds. The trolley runs across the ship at 23.75 blocks along the local X axis. The closest rack center is at 21.91. A vertical drop alone misses by 1.84 blocks. The suspended load measures 3.925 × 1.425 × 1.425 blocks before the sling. Its shape differs from a racked round. Treat it as a possible carrier until a release mechanism is shown.</p>
+<p>To test a reload, reserve one round, lift it clear of the restraints, shift it to a cradle under the rail, rotate it to the loading angle and transfer it forward to the correct receiver. The sling must release before ramming. The study has no working transfer carriage, opening breech or rammer. Clearance down the dry bore cannot prove any of those steps.</p>
+</section>
+<script>
+const rows=[[3],[3],[5,5],[5,5],[7,7,7],[7,7,7],[9,9,9,9],[9,9,9,9],[11,11,11,11,7],[11,11,11,11,7],[13,13,13,13,9,7],[13,13,13,13,9,9,7],[15,15,15,15,11,9,9],[15,15,15,15,11,11,9,9],[17,17,17,17,13,11,11,9],[17,17,17,17,13,13,11,11,9],[17,17,17,17,15,13,13,11,11],[17,17,17,17,15,15,13,13,11,11],[17,17,17,17,17,15,15,13,13,11],[17,17,17,17,17,17,15,15,13,13,11],[17,17,17,17,17,17,17,15,15,13,11],[17,17,17,17,17,17,17,15,15,13,11,9],[17,17,17,17,17,17,17,15,15,13,11,9],[17,17,17,17,17,17,17,15,15,13,11,9,5],[17,17,17,17,17,17,17,15,15,13,11,9,5],[17,17,17,17,17,17,17,15,15,13,11,9,5],[17,17,17,17,17,17,17,15,15,13,11,9,5],[17,17,17,17,17,17,17,15,15,13,11,9,5],[17,17,17,17,17,17,17,15,15,13,11,9,5],[17,17,17,17,17,17,17,15,15,13,11,9,5],[17,17,17,17,17,17,17,15,15,13,11,9,5],[17,17,17,17,17,17,17,15,15,13,11,9,5],[17,17,17,17,17,17,17,15,15,13,11,9,5],[17,17,17,17,17,17,17,15,15,13,11,9,5],[17,17,17,17,17,17,17,15,15,13,11,9,5],[17,17,17,17,17,17,17,15,15,13,11,9,5],[17,17,17,17,17,17,17,15,15,13,11,9,5],[17,17,17,17,17,17,17,15,15,13,11,9,5],[17,17,17,17,17,17,17,15,15,13,11,9,5],[17,17,17,17,17,17,17,15,15,13,11,9,5],[17,17,17,17,17,17,17,15,15,13,11,9,5],[17,17,17,17,17,17,17,15,15,13,11,9,5],[17,17,17,17,17,17,17,15,15,13,11,9,5],[17,17,17,17,17,17,17,15,15,13,11,9,5],[17,17,17,17,17,17,17,15,15,13,11,9,5],[17,17,17,17,17,17,17,15,15,13,11,9,5],[17,17,17,17,17,17,17,15,15,13,11,9],[17,17,17,17,17,17,17,15,15,13,11,9],[17,17,17,17,17,17,17,15,15,13,11,9],[17,17,17,17,17,17,17,15,15,13,11,9],[17,17,17,17,17,17,17,15,15,13,11,9],[17,17,17,17,17,17,17,15,15,13,11,9],[17,17,17,17,17,17,17,15,15,13,11,9],[17,17,17,17,17,17,17,15,15,13,11,9],[17,17,17,17,17,17,17,15,15,13,11,9],[17,17,17,17,17,17,17,15,15,13,11,9],[17,17,17,17,17,17,17,15,15,13,11,9],[17,17,17,17,17,17,17,15,15,13,11,9],[17,17,17,17,17,17,17,15,15,13,11,9],[17,17,17,17,17,17,17,15,15,13,11,9],[17,17,17,17,17,17,17,15,15,13,11],[17,17,17,17,17,17,17,15,15,13,11],[17,17,17,17,17,17,17,15,15,13,11],[17,17,17,17,17,17,17,15,15,13,11],[17,17,17,17,17,17,17,15,15,13,11],[17,17,17,17,17,17,17,15,15,13,11],[17,17,17,17,17,17,17,15,15,13,11],[17,17,17,17,17,17,17,15,15,13,11],[17,17,17,17,17,17,17,15,15,13,11],[17,17,17,17,17,17,17,15,15,13,11],[17,17,17,17,17,17,17,15,15,13],[17,17,17,17,17,17,17,15,15,13],[17,17,17,17,17,17,17,15,15,13],[17,17,17,17,17,17,17,15,15],[17,17,17,17,17,17,17,15,15],[17,17,17,17,17,17,17,15,15],[17,17,17,17,17,17,17,15],[17,17,17,17,17,17,17,15],[17,17,17,17,17,17,17,15],[17,17,17,17,17,17,17],[17,17,17,17,17,17,17],[17,17,17,17,17,17,17],[17,17,17,17,17,17],[15,15,15,15,15,15],[15,15,15,15,15,15],[15,15,15,15,15],[15,15,15,15,15],[15,15,15,15,15],[15,15,13,13],[15,15,13,13],[15,15,13,13],[15,15,13,13],[13,13,11,11],[13,13,11,11],[13,13,11,11],[13,13,11,11],[13,13,11,11],[13,13,11,11],[13,13,11,11],[13,13,11,11],[13,13,11,11],[13,13,11,11],[13,13,11],[13,13,11],[13,13,11],[13,13,11],[13,13,11],[11,11,9],[11,11,9],[11,11,9],[11,11,9],[11,11,9],[9,9],[9,9],[7,7],[7,7],[5,5],[5,5],[3,3],[3,3]]
+const $=id=>document.getElementById(id)
+const cell=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`
+const colors=['#eabb71','#899baa','#718694','#667785','#526874','#485c6d','#435565','#40566a','#476274','#506375','#756953','#98784c','#ce9454']
+function show(){
+ const i=Number($('station').value)-1, row=rows[i]
+ $('profile').innerHTML=rows.map((layers,x)=>layers.map((w,k)=>cell(x*10,k*10+21,9,9,colors[k])).join('')).join('')+cell(i*10+3,8,4,155,'#a5faff')
+ $('cross').innerHTML=row.map((w,k)=>Array.from({length:w},(_,j)=>cell(180-w*10+j*20,10+k*20,19,19,colors[k])).join('')).join('')
+ $('readout').textContent=`Station ${i+1} of 120 · ${row[0]} blocks across · ${row.length} deep · ${row.at(-1)} across the lowest course`
+}
+$('station').oninput=show
+show()
+const features=[
+ ['Muzzle lip',194,105,'The bright outer edge wraps around a dark recess. The white core hides the opening. The edge steps inward, then turns downward. A side plate overhangs a narrower bottom plate.'],
+ ['Plate courses',253,121,'Trace the horizontal break below the broad riveted plate. A shorter lower course leads into a dark flat underside. This edge stays straight beneath the pale wave.'],
+ ['Flash spill',185,168,'The middle jacket catches light along its side. Its underside stays dark. Test local flash lighting on iron before changing this plate to copper.'],
+ ['Hot core',145,142,'A small white core spreads into soft yellow lobes. Keep the luminous gas anchored to each exit so the three sources survive the bloom.'],
+ ['Wave edge',84,273,'Pale strands overlap and fray. They suggest an expanding pressure front. A smooth solid hoop would hide the plate seams behind it.'],
+ ['Rearward sparks',266,278,'A fine orange spray grazes the far tube and breaks up toward the receiver. Separate this short trail from the much longer outgoing wakes.'],
+ ['Smoke',308,253,'A veil crosses the far barrel and catches the orange light. Preserve the near edge to separate the three depths.'],
+ ['Hide marker',0,0,'Trace the three dark undersides to the left. In the full scene three pale cyan wakes continue beyond the hot flash.']
+]
+for(const [label,x,y,text] of features){
+ const b=document.createElement('button')
+ b.textContent=label
+ b.onclick=()=>{
+  for(const item of $('features').children)item.setAttribute('aria-pressed',String(item===b))
+  $('marker').setAttribute('visibility',x?'visible':'hidden')
+  $('marker').setAttribute('transform','translate('+(134+x)+' '+(60+y)+')')
+  $('explanation').textContent=text
+ }
+ $('features').append(b)
+}
+$('features').firstChild.click()
+const regions=[
+ ["Accelerator bank", 695, 302, 695, 302, "Trace the cyan pairs from the gold damper toward the muzzle. Both ships have two pairs. Find the ceramic terminals under the translucent sleeves."],
+ ["Bearing braces", 952, 432, 952, 432, "Follow the inclined supports from the axle to the projecting platform. The bronze strips follow the iron legs."],
+ ["Steam valves", 817, 538, 817, 538, "Follow the paired pipes along the belt and up to the shutoff wheels on the refit."],
+ ["Pilot gallery", 1060, 412, 1060, 412, "Look below the hoist for the three pointed arches on the human bridge. The mast and yard belong to the lookout."],
+ ["Signal yard", 1020, 330, 1015, 333, "Follow the thin lattice behind the chains. The yard belongs to the bridge. The hanging load stays on the crane."],
+ ["Bridge decks", 1057, 399, 1079, 404, "Compare the projecting steel lip, dark watch windows, recessed central bay and red signal hood beneath them."],
+ ["Near muzzle", 325, 154, 326, 158, "The rim is 2.775 blocks wide with four projecting plates. The proposed square opening measures 1.50 blocks across. Compare the broad lower return and narrow vertical shoulder."],
+ ["Middle muzzle", 267, 224, 264, 216, "Check how much of the second stepped lip shows through the fire."],
+ ["Far muzzle", 210, 276, 217, 261, "Compare the faint third ring and the flare where the far barrel leaves the smoke."],
+ ["Jacket courses", 386, 181, 386, 181, "Look for the thin top strap, broad main plate and narrower second course. The painted underside stays in deep shade. Compare the vertical seams above and below the ledge."],
+ ["Lower wave edge", 216, 327, 216, 327, "Follow the frayed pale edge across the sky. Fine strands and gaps make the arc appear transient. The rendering has a more even contour."],
+ ["Middle flash spill", 327, 233, 327, 233, "The middle cheek catches amber light from the adjacent discharge. Compare the face with its shadowed underside."],
+ ["Far barrel spray", 399, 338, 399, 338, "The warm spray under the far jacket points back toward the ship. Trace it until it breaks into small sparks."],
+ ["Cyan wakes", 102, 126, 102, 126, "Zoom out to 3× to follow three cold tracks into the much warmer muzzle flare. These are separate from the pale curved fronts."],
+ ["Pressure waves", 371, 143, 383, 153, "Follow the pale arcs across the barrel and into the sky. The nearer arc should still reveal armor underneath."],
+ ["Barrel sparks", 487, 205, 494, 214, "Look for scattered flecks of burning powder along the jacket. The rivets stay on the plates."],
+ ["Near honey damper", 814, 342, 828, 361, "A 2.60-block housing has an upright face, a broad corner bevel and a flat underside. A true diamond loses the upright face. The four rails sit on the long edges."],
+ ["Middle honey damper", 750, 373, 742, 382, "Trace the lower rail along the cut corners. Six narrow bands hold seven glass segments."],
+ ["Far honey damper", 663, 392, 671, 399, "Check how the far sleeve falls into shadow under the other two."],
+ ["Crane and trolley", 1024, 263, 1022, 255, "Look for a separate trolley, paired chain falls, sling and transit locks. The structure carries the load in the saved pose."],
+ ["Ready rack", 1079, 489, 1079, 489, "The visible upright rounds need a transverse handoff and a tilt cradle before loading."],
+ ["Keel shoulder", 827, 665, 827, 665, "Look for the change in width under the main gear and the framed service recesses in the lowest course."],
+ ["Upper aft battery", 1175, 425, 1184, 425, "Read the upper pair against the funnels. The two levels are separate installations. Count barrels in the model since perspective conceals their separation."],
+ ["Lower aft battery", 1214, 468, 1214, 468, "Trace the angled shield up to the paired dark tips. The painted shadow does not establish the exact barrel count."],
+ ["Quarter service opening", 1246, 526, 1243, 522, "A dark opening interrupts the vertical armor. The pale mark is interpreted as a recessed inspection light. Follow the sill to the short projecting walk."],
+ ["Bow steps", 478, 515, 478, 515, "Read the long diagonal in the silhouette first. Partial courses under the lip split the largest block drops. The rail follows the wider deck above."],
+ ["Paired bow lights", 660, 610, 670, 612, "Compare the two warm diamonds with the dark return underneath. The upper copper line sits on a separate course."],
+ ["Receiver rim", 868, 367, 873, 377, "Look at the four-sided bronze surround where the glass ends. Shallow side plates leave room for the turning gear beside the receiver."],
+ ["Bearing foot", 958, 467, 963, 475, "The rim of the wheel sits behind the plated support. Follow the central post down through the stepped web into the deck shoes."],
+ ["Lookout rails", 1062, 381, 1078, 391, "Inspect the shadow beneath each overhang. The thin posts belong to the lookout gallery. The taller truss crossing in front is the crane."],
+ ["Stern taper", 1231, 557, 1231, 557, "At 3× follow the full step up beneath the counter. At 10× check the rib ends and the short copper return below the upper belt."],
+ ["Signal hood", 1087, 418, 1082, 414, "Three lamps hang under the red hood outside the lower lookout rail. Check their separation from the watch windows above and the crane at right."],
+ ["Lower hull shadows", 868, 617, 868, 617, "Follow the cool faces under the pipe. Look at the deepest recesses alongside the lit outer corners before judging the iron color."],
+ ["Snow ledges", 176, 644, 172, 640, "Trace the light strips that stop at each break in the rock. The drifts occupy a quarter of the terrain block height."],
+ ["Wooded river bend", 364, 726, 364, 726, "Look under the small low cloud for the gap between the banks. The foreground trees interrupt the waterline."],
+ ["Valley cloud shelf", 440, 695, 440, 695, "Compare the thickness of the shaded edge with the warmer upper surface. The cloud should stay separate from the snowy ridge."]
+]
+const findings=[
+ [3,'The flashes leave less of the dark recessed liner visible. The traced rim can sit behind hot gas.'],
+ [8,'The straight steel ends at a wider collar. Look for dim iron pins at the plate corners and bright flecks between them. The middle plates catch the orange flash, but the gas along the top still breaks into patches.'],
+ [12,'Compare the brass rim around each inset clamp. Follow the cyan pair across both facets of a corner. The first surface at L10 is the glass over the cyan ring. The strips are still cleaner than painted.'],
+ [16,'Follow the gold rails over seven panes. Look for amber pools inside the glass and darker lower faces. The middle row is bright and the rail edges are more regular than painted.'],
+ [22,'The glass ends above a plate under the socket. Look for a short, broad support where the painting shows the angled bed.'],
+ [28,'The outboard shaft sits high in the frame. Bright sky separates it from the bridge. Compare the split post with the broad shaded plate.'],
+ [33,'Inspect the far fork against the steam and the upper chain above the truss. The chain ends partway along the truss. Its smooth sag misses the irregular painted rhythm.'],
+ [38,'The inner block hangs below two short chains. Look for the sky between them. The longer outer falls pass in front of the tower. A clear view in this pose cannot establish loading travel.'],
+ [40,'Three round noses break the skyline of the rack. Steam covers the near shoulder. The crane shoe has less ribbing than painted.'],
+ [41,'Follow the two fine painted diagonals down from the outer end. Two lower braces meet a common landing beam. The upper cable leads back to the mast.'],
+ [45,'Compare the blunt deck lip, fence posts and sparse metal fixings. The repeated bronze faces have stronger diagonal marks.'],
+ [48,'The refit pipe masks part of the second upper diamond. Lower down, the short pipe and lamp pair sit on separate courses.'],
+ [52,'The housing fronts are plainer and the pipe couplings are more regular. The refit adds another pair of service lines.'],
+ [56,'The caged light has a smaller illuminated face. A second lamp interrupts the aft return. The nearest exposed keel vent sits lower and farther right.'],
+ [60,'The human refit adds pointed arches. Compare the red repeater with the windows above it. Follow the yard back behind the lifting chains to the mast.'],
+ [64,'Trace the sloped face under the lower pair, then follow the stern ledge back to the narrow light. The upper tubes still overlap the gallery and the lower steps are larger than painted.']
+]
+const inventory=[
+ {"id": "L01", "name": "Near muzzle", "art": [325, 154], "base": [325, 154, "Muzzle frame", "Blackened gun steel", 25], "solis": [325, 154, "Muzzle frame", "Blackened gun steel", 25], "use": ["Terminate the near bore at a recessed liner so the projectile and flash share a clear exit.", "Sight down the unloaded tube and check the jacket never caps the opening."], "finish": ["Blackened iron muzzle", "Likely", "Follow the charcoal bottom edge through the white flash. Only its front edge catches firelight."]},
+ {"id": "L02", "name": "Middle muzzle", "art": [267, 224], "base": [267, 224, "Muzzle frame.001", "Muzzle frame underside", 25], "solis": [267, 224, "Muzzle frame.001", "Muzzle frame underside", 25], "use": ["Give the middle bore its own discharge origin at the same forward station.", "Fire the middle tube alone. Only its muzzle should flash."], "finish": ["Iron muzzle with inset liner", "Likely", "The second square mouth repeats the dark lower lip under a stronger orange wash."]},
+ {"id": "L03", "name": "Far muzzle", "art": [210, 276], "base": [210, 276, "Muzzle frame.002", "Citadel iron", 25], "solis": [210, 276, "Muzzle frame.002", "Citadel iron", 25], "use": ["Keep the far exit distinct behind the near blast even at full elevation.", "Suppress the two nearer flashes and verify a third unobstructed exit."], "finish": ["Blackened iron", "Tentative", "The far corner is nearly lost in sparks. Use the other two mouths to resolve the silhouette."]},
+ {"id": "L04", "name": "Upper barrel skin", "art": [487, 205], "base": [487, 205, "Barrel.008", "Blued jacket plate", 18], "solis": [487, 205, "Barrel.008", "Blued jacket plate", 18], "use": ["Carry the long barrel as replaceable, repeatable jacket sections over the liner.", "Remove a section and block readiness until the bore is continuous again."], "finish": ["Neutron andesite hull facing over iron", "Likely", "Cool square plates keep dark margins even where the top edge reflects flame."]},
+ {"id": "L05", "name": "Longitudinal seam", "art": [466, 224], "base": [466, 224, "Barrel.009", "Blued jacket plate", 25], "solis": [466, 224, "Barrel.009", "Blued jacket plate", 25], "use": ["Register the jacket edges along a common rail so segments align under recoil.", "Slide the jacket and look for steps that snag the fixed guide."], "finish": ["Recessed iron rail", "Likely", "A long shadow breaks the face above the underside and crosses multiple tile boundaries."]},
+ {"id": "L06", "name": "Plate fasteners", "art": [541, 218], "base": [537, 213, "Top pin.006", "Peened iron", 5], "solis": [537, 213, "Top pin.006", "Peened iron", 5], "use": ["Indicate bolted service plates with sparse rivets tied to each segment.", "Replace the whole plate. Individual rivets need no inventory or damage state."], "finish": ["Flush iron pins", "Tentative", "Small paired dots repeat at the margins. Separate fixed dots from airborne sparks."]},
+ {"id": "L07", "name": "Intermediate tube", "art": [414, 278], "base": [414, 278, "Barrel.022", "Blued jacket plate", 25], "solis": [414, 278, "Barrel.022", "Blued jacket plate", 25], "use": ["Connect the second muzzle to its own receiver with a continuous open liner.", "Project the bore backward to the middle seat and inspect the gap to its neighbors."], "finish": ["Matching iron jacket", "Likely", "The warm strip ends at the smoke and shares the upper barrel pitch. Test with flash off."]},
+ {"id": "L08", "name": "Far barrel", "art": [405, 317], "base": [404, 316, "Barrel.034", "Blued jacket plate", 13], "solis": [404, 316, "Barrel.034", "Blued jacket plate", 13], "use": ["Keep the far barrel independent of the center jacket to allow a separate return stroke.", "Cycle it while the other two remain forward and inspect the intervening gap."], "finish": ["Soot-stained iron", "Tentative", "The darkest tube has a faint straight return below the plume. Avoid a solid black fill."]},
+ {"id": "L09", "name": "First transition", "art": [672, 281], "base": [671, 281, "Coil", "Gantry brass", 15], "solis": [671, 281, "Coil", "Gantry brass", 15], "use": ["Step from the narrow jacket to the first energized unit through a locating seat.", "Verify both diameters center on the same axis before attaching a collar."], "finish": ["Create-style brass stop", "Likely", "A dull ochre band with clipped corners stays darker than the hydraulic run."]},
+ {"id": "L10", "name": "Cyan ring pair", "art": [702, 302], "base": [695, 302, "Induction glass", "Fused coil cover", 25], "solis": [695, 302, "Induction glass", "Fused coil cover", 25], "use": ["Show charge on two recessed cyan bands separated by a dark insulating strip.", "Quench one stage. Both strips on that stage should dim together."], "finish": ["Neutron crystal strips in an accelerator coil", "Likely", "Twin narrow cyan edges separated by a dark channel stay bright beneath the tube."]},
+ {"id": "L11", "name": "Collar housing", "art": [736, 319], "base": [736, 319, "Coil.001", "Gantry brass", 18], "solis": [736, 319, "Coil.001", "Gantry brass", 18], "use": ["Enclose the field winding in a split sleeve so a damaged stage can be exchanged.", "Open a service path beside the sleeve while the adjacent tube remains installed."], "finish": ["Brass casing with iron spacers", "Likely", "A thick umber shoulder interrupts two blue pairs. Retain a dark step on both sides."]},
+ {"id": "L12", "name": "Lower collar row", "art": [660, 354], "base": [659, 354, "Coil.004", "Gantry brass", 15], "solis": [659, 354, "Coil.004", "Gantry brass", 15], "use": ["Repeat the collar train on each lower bore with the same pitch in ship space.", "Measure physical spacing and keep the apparent foreshortening in the shot."], "finish": ["Crystal inserts and brass", "Likely", "Cyan edges repeat under the farther jackets. Check the gap through steam."]},
+ {"id": "L13", "name": "Near gold chamber", "art": [814, 342], "base": [814, 342, "Sight glass pane.005", "Protective sight glass", 25], "solis": [814, 342, "Sight glass pane.005", "Protective sight glass", 25], "use": ["Buffer the near sliding carriage by displacing honey through a restricted return path.", "Check that a depleted damper inhibits full-power fire and that the hull still takes impulse."], "finish": ["Gold rails around honey behind sight glass", "Likely", "Yellow edges enclose mottled amber. Avoid white glints large enough to divide the fluid into bars."]},
+ {"id": "L14", "name": "Middle gold chamber", "art": [750, 373], "base": [750, 373, "Sight glass pane.011", "Protective sight glass", 15], "solis": [750, 373, "Sight glass pane.011", "Protective sight glass", 15], "use": ["Damp the middle carriage separately so its return can lag a neighboring shot.", "Fire a staggered salvo and observe each return position independently."], "finish": ["Honey and gold trim", "Likely", "The shaded run still has lighter pools and a fine continuous yellow edge."]},
+ {"id": "L15", "name": "Far gold chamber", "art": [663, 392], "base": [662, 392, "Sight glass pane.019", "Protective sight glass", 15], "solis": [662, 392, "Sight glass pane.019", "Protective sight glass", 15], "use": ["Take the far carriage load into its own cylinder and fixed receiver seat.", "Check full rearward travel against the truss and the adjacent service manifold."], "finish": ["Honey behind smoked glass", "Tentative", "The shadowed run is darker. Keep the same honey tile and vary its glow across the cradle."]},
+ {"id": "L16", "name": "Chamber edge", "art": [826, 364], "base": [822, 364, "Sight glass joint.011", "Honey edge light", 9], "solis": [822, 364, "Sight glass joint.011", "Honey edge light", 9], "use": ["Retain seals along the chamber edge with a rigid metal rail around the amber volume.", "Inspect the rail at both stroke limits. The moving rod must stay inside its guide."], "finish": ["Gold retaining strip", "Likely", "Narrow yellow line across orange pools follows the long edge without changing thickness."]},
+ {"id": "L17", "name": "Receiver frame", "art": [862, 360], "base": [867, 349, "Receiver rim.003", "Patinated bronze", 10], "solis": [867, 349, "Receiver rim.003", "Gantry brass", 10], "use": ["Constrain the translating jacket with fixed guides that elevate with the gun.", "Test the complete recoil stroke at both elevation limits without clipping the bed."], "finish": ["Brass gland and iron seat", "Likely", "Several brown steps ring the bright chamber where it meets the dark housing."]},
+ {"id": "L18", "name": "Breech housing", "art": [904, 348], "base": [903, 336, "Breech", "Citadel iron", 13], "solis": [903, 336, "Breech", "Citadel iron", 13], "use": ["Seat and lock the near breech before transferring reaction force into the carriage.", "With the closure open or the rammer engaged, inhibit discharge."], "finish": ["Andesite casing and iron straps", "Likely", "Large charcoal faces and a grey raised cap carry the load above the bearing."]},
+ {"id": "L19", "name": "Middle receiver", "art": [791, 399], "base": [803, 399, "Receiver rim.004", "Patinated bronze", 15], "solis": [803, 399, "Receiver rim.004", "Gantry brass", 15], "use": ["Accept a round at the middle receiver and confirm its own lock state.", "Jam this feed and verify neighboring loaded tubes retain their own status."], "finish": ["Brass socket", "Tentative", "A thin warm lip separates the middle fluid from the dark mass below."]},
+ {"id": "L20", "name": "Far receiver", "art": [706, 410], "base": [728, 410, "Receiver rim.008", "Patinated bronze", 15], "solis": [728, 410, "Receiver rim.008", "Gantry brass", 15], "use": ["Align a third loading seat behind the far barrel even where smoke hides it.", "Remove the smoke and trace a continuous path from transfer tray to bore."], "finish": ["Brass socket and iron support", "Tentative", "Smoke hides most edges. Check the repeated shoulder against L17."]},
+ {"id": "L21", "name": "Diagonal bed", "art": [850, 425], "base": [853, 423, "Recoil gusset.001", "Citadel iron", 10], "solis": [853, 423, "Recoil gusset.001", "Citadel iron", 10], "use": ["Route bearing reactions through diagonal members to the deck foundation.", "Follow each end into solid support and inspect the moving carriage above it."], "finish": ["Braced iron plate", "Likely", "Dark slope with a continuous narrow lit edge connects the receiver to the bed."]},
+ {"id": "L22", "name": "Vapor at the base", "art": [789, 450], "base": null, "solis": null, "use": ["Show a short vent plume when a cooling valve opens if steam is the chosen explanation.", "Isolate the vent and check the plume stops. The painting alone cannot identify its fluid."], "finish": ["Escaping steam", "Effect", "Pale diffuse patches overlap both rail and support. The underlying edges remain visible."]},
+ {"id": "L23", "name": "Elevation wheel", "art": [934, 355], "base": [940, 357, "Reduction gear rim.009", "Patinated bronze", 15], "solis": [940, 357, "Reduction gear rim.009", "Patinated bronze", 15], "use": ["Turn the transverse trunnion from an elevation drive through the large toothed wheel.", "Move the drive one increment and compare wheel angle with all supported barrels."], "finish": ["Aged brass cog", "Likely", "Muted brown teeth remain warm on the shadow side. Compare with the brighter gold rail."]},
+ {"id": "L24", "name": "Spokes and web", "art": [958, 368], "base": [958, 368, "Reduction gear spoke.003", "Patinated bronze", 25], "solis": [958, 368, "Reduction gear spoke.003", "Patinated bronze", 25], "use": ["Connect the outer teeth to the hub through open spokes to transmit torque.", "Rotate the wheel through one turn. Fixed braces must stay out of every opening."], "finish": ["Cast brass web", "Likely", "Spokes share the rim hue with deeper brown returns and dark open gaps."]},
+ {"id": "L25", "name": "Bearing cap", "art": [994, 409], "base": [991, 416, "Axle boss", "Bilge andesite", 12], "solis": [991, 416, "Axle boss", "Bilge andesite", 12], "use": ["Hold the shaft on a fixed bearing shell while the trunnion rotates inside it.", "Inspect the bearing center under elevation and check the shell stays on its support."], "finish": ["Iron bearing cap", "Likely", "Grey block overlapping the warm web has its own recessed edging."]},
+ {"id": "L26", "name": "Shaft end", "art": [1014, 416], "base": [1015, 415, "Axle collar", "Citadel iron", 13], "solis": [1015, 415, "Axle collar", "Citadel iron", 13], "use": ["Protect the outboard shaft end with a removable cap until a drive coupling is confirmed.", "Remove the cap for inspection without detaching the bearing shell."], "finish": ["Andesite axle end", "Tentative", "Square cool face projects beyond a darker collar. Check for a cast shadow."]},
+ {"id": "L27", "name": "A-frame", "art": [962, 447], "base": [962, 447, "Carriage", "Citadel iron", 25], "solis": [962, 447, "Carriage", "Citadel iron", 25], "use": ["Spread pivot loads through two angled legs into spaced feet that resist overturning.", "Remove one foot and reject a loaded mount with an unsupported leg."], "finish": ["Iron A-frame", "Likely", "Twin dark diagonal legs have grey edge strips and a gap below the shaft."]},
+ {"id": "L28", "name": "Base race", "art": [930, 474], "base": [946, 492, "Pivot sponson", "Citadel iron", 13], "solis": [946, 492, "Pivot sponson", "Citadel iron", 13], "use": ["Allow limited traverse only within the clear angle between crane and command tower.", "Sweep the complete gun and rear overhang. Stop before either structure is touched."], "finish": ["Iron race with bronze lip", "Tentative", "A thin warm horizontal course beneath the feet fades into the deck vapor."]},
+ {"id": "L29", "name": "Far crane post", "art": [816, 270], "base": [831, 282, "Lattice chord.001", "Cast bronze", 9], "solis": [831, 282, "Lattice chord.001", "Patinated bronze", 9], "use": ["Support the far bridge end clear of receiver travel and service access.", "Move both trolleys to that end and inspect the load path down to the hull."], "finish": ["Weathered brass post", "Tentative", "The fork is muted by steam. Match its outline to the clearer near post."]},
+ {"id": "L30", "name": "Near crane leg", "art": [1105, 332], "base": [1108, 334, "Lattice web.020", "Cast bronze", 12], "solis": [1108, 334, "Lattice web.020", "Patinated bronze", 12], "use": ["Carry the near truss end on an open lattice column outside the ready rack.", "Lift a round vertically and check its sling misses the nearest diagonal."], "finish": ["Brass lattice with iron ties", "Likely", "Ochre uprights stay lighter than the narrow brown crosspieces in shadow."]},
+ {"id": "L31", "name": "Bridge truss", "art": [951, 253], "base": [951, 253, "Truss.036", "Patinated bronze", 13], "solis": [951, 253, "Truss.036", "Patinated bronze", 13], "use": ["Span the loading area with a stiff truss carrying the trolley rails.", "Traverse the hoists through their assigned ranges without crossing a truss member."], "finish": ["Riveted brass truss", "Likely", "Two bright horizontal edges enclose a darker row of triangular openings."]},
+ {"id": "L32", "name": "Overhanging cap", "art": [1127, 208], "base": [1131, 204, "Gantry end", "Cast bronze", 12], "solis": [1131, 204, "Gantry end", "Patinated bronze", 12], "use": ["Stop a trolley before its wheels leave the rail at the overhanging end.", "Command excess travel and verify the carriage halts before the cap."], "finish": ["Bronze stop plate", "Likely", "Solid rectangular return beyond the last opening with a dark underside."]},
+ {"id": "L33", "name": "Upper chain", "art": [907, 237], "base": [907, 237, "Upper chain.007", "Citadel iron", 10], "solis": [907, 237, "Upper chain.007", "Citadel iron", 10], "use": ["Route a flexible service line over the truss with a visible sag between anchors.", "Check the lowest sag clears the trolley and keep its purpose unassigned if unconnected."], "finish": ["Minecraft iron chain", "Likely", "Sagging black line with small repeating sky holes. Check link spacing against the truss."]},
+ {"id": "L34", "name": "Inner trolley", "art": [933, 284], "base": [933, 284, "Hoist skirt.001", "Cast bronze", 14], "solis": [933, 284, "Hoist skirt.001", "Patinated bronze", 14], "use": ["Position the smaller hoist along the inner rail for handling tools or a light load.", "Reserve its rail interval before moving the outer hoist into a shared region."], "finish": ["Iron trolley, brass trim", "Tentative", "Short square housing beneath the rail reads darker than the moving load."]},
+ {"id": "L35", "name": "Small suspended weight", "art": [930, 321], "base": [931, 321, "Load.001", "Gantry brass", 14], "solis": [931, 321, "Load.001", "Gantry brass", 14], "use": ["Suspend a hook block beneath the small trolley to pick up service fixtures.", "Check that an empty hook returns to a safe height before trolley travel."], "finish": ["Brass weight or short shell", "Tentative", "Round yellow silhouette below two dark lines. Its cargo role is uncertain."]},
+ {"id": "L36", "name": "Outer trolley", "art": [1024, 263], "base": [1024, 259, "Hoist skirt", "Cast bronze", 11], "solis": [1024, 259, "Hoist skirt", "Patinated bronze", 11], "use": ["Carry the paired lifting chains along the outer rail to the transfer position.", "Reserve the drop zone and stop short of the inner carriage."], "finish": ["Iron trolley and access plate", "Likely", "A dark box with a warm stepped border hangs directly from the lower chord."]},
+ {"id": "L37", "name": "Twin chains", "art": [1030, 302], "base": [1030, 303, "Chain link.016", "Citadel iron", 5], "solis": [1030, 303, "Chain link.016", "Citadel iron", 5], "use": ["Lift both ends of the sling together to hold a heavy load level.", "Detect uneven payout and halt transfer before the load tips into the rack."], "finish": ["Iron chain falls", "Likely", "Two separate linked lines stay dark over the sky. Keep them clear of the boom."]},
+ {"id": "L38", "name": "Suspended load", "art": [1036, 347], "base": [1036, 346, "Load", "Gantry brass", 20], "solis": [1036, 346, "Load", "Gantry brass", 20], "use": ["Deliver a captive load onto a supported cradle. Its identity is uncertain in the painting.", "Require a matching load type and confirmed support before releasing the sling."], "finish": ["Brass shell with iron sling bands", "Tentative", "Warm long body broken by two dark transverse bands and a brighter end."]},
+ {"id": "L39", "name": "Ready rack", "art": [1079, 489], "base": [1081, 489, "Round.002", "Patinated bronze", 25], "solis": [1081, 489, "Round.002", "Gantry brass", 25], "use": ["Hold rounds upright with individual restraints until a hoist takes their weight.", "Remove one round and show an empty socket. A tilt cradle must align it before ramming."], "finish": ["Brass cartridge cases with gold tips", "Tentative", "Three upright brass bodies have dark bands. Only the two smallest steps on each nose use yellow gold."]},
+ {"id": "L40", "name": "Crane foot", "art": [1134, 510], "base": [1134, 509, "Post shoe", "Bilge andesite", 25], "solis": [1134, 509, "Post shoe", "Bilge andesite", 25], "use": ["Anchor the crane column to deck structure beyond the ammunition footprint.", "Check that the foot stays attached while the nearest round clears its restraint."], "finish": ["Reinforced andesite shoe", "Tentative", "The leg changes from open lattice to dense grey blocks at deck height."]},
+ {"id": "L41", "name": "Aft stays", "art": [1181, 381], "base": [1181, 379, "Boom knee.001", "Citadel iron", 7], "solis": [1181, 379, "Boom knee.001", "Citadel iron", 7], "use": ["Brace the rear rig with tensioned stays outside the main lifting corridor.", "Sweep both crane and secondary gun against the cable envelope."], "finish": ["Tensioned steel cable", "Tentative", "Fine straight diagonals lack the repeating loops of the lifting chains."]},
+ {"id": "L42", "name": "Forecastle lip", "art": [448, 482], "base": [448, 482, "Citadel", "Bilge andesite", 25], "solis": [448, 482, "Citadel", "Bilge andesite", 25], "use": ["Extend the bow work platform beyond the lower courses while tying it back into the hull.", "Inspect its underside for support and check that the muzzle line clears the deck."], "finish": ["Andesite bow armor", "Likely", "Dark grey blocks turn the corner before the yellow course starts. Keep the square shadow below."]},
+ {"id": "L43", "name": "Guardrail", "art": [573, 457], "base": [561, 455, "Rail.013", "m_spruce", 23], "solis": [561, 455, "Rail.013", "m_spruce", 23], "use": ["Protect the bow walkway with spaced upright rails and leave access at working points.", "Check crew passage and the lowest allowed firing angle."], "finish": ["Spruce fence", "Likely", "Warm square posts carry two thinner rails with clear sky between."]},
+ {"id": "L44", "name": "Bronze gunwale", "art": [611, 494], "base": [611, 494, "Citadel", "Cast bronze", 25], "solis": [611, 494, "Citadel", "Cast bronze", 25], "use": ["Cap the armor with broad bronze plates following the deck edge.", "Replace one damaged section and preserve the neighbors and rail anchors."], "finish": ["Riveted bronze facing", "Likely", "Repeated diagonal value changes split muted gold squares. Compare to the brighter chamber edges."]},
+ {"id": "L45", "name": "Corner studs", "art": [694, 492], "base": [681, 484, "Belt stud.013", "Recoil gold", 9], "solis": [681, 484, "Belt stud.013", "Recoil gold", 9], "use": ["Show plate fixing positions with small corner studs and restrained wear.", "Check that repeated studs share the plate material and need no separate placement."], "finish": ["Recessed iron rivets", "Tentative", "Paired dark points repeat near plate corners even on the sunlit faces."]},
+ {"id": "L46", "name": "Embedded lamp", "art": [758, 499], "base": [758, 499, "Lamp frame", "Citadel iron", 25], "solis": [758, 499, "Lamp frame", "Citadel iron", 25], "use": ["Light the bow work area through a crossed metal cage.", "Switch off the lamp and retain the opaque cage silhouette."], "finish": ["Redstone lamp with iron grille", "Likely", "Warm paired diamonds interrupt the bronze course. The frame stays dark against the light."]},
+ {"id": "L47", "name": "Forward pipe", "art": [593, 550], "base": [593, 550, "Forecastle line", "Steam copper", 25], "solis": [593, 550, "Forecastle line", "Steam copper", 25], "use": ["Connect the recessed forward ports through an optional fluid crossover.", "Trace both ends to a declared circuit before allowing flow."], "finish": ["Weathered copper pipe", "Likely", "Short red-brown horizontal stretch below the belt with a lighter coupling."]},
+ {"id": "L48", "name": "Lower lamp pair", "art": [664, 612], "base": [664, 612, "Bilge light", "Amber pane", 25], "solis": [664, 612, "Bilge light", "Amber pane", 25], "use": ["Mark the lower bow edge with paired protected lights visible from beneath.", "Darken one lamp and verify the neighboring enclosure remains readable."], "finish": ["Redstone lamps", "Likely", "Two bright orange diamonds share a dark border set into the stepped bow."]},
+ {"id": "L49", "name": "Vertical ribs", "art": [732, 566], "base": [732, 566, "Knee.002", "Citadel iron", 25], "solis": [732, 566, "Knee.002", "Citadel iron", 25], "use": ["Stiffen the plate courses with vertical ribs aligned to the frame.", "Inspect rib ends from beneath and preserve the route of the service line."], "finish": ["Iron knees over andesite tiles", "Likely", "Narrow raised grey uprights interrupt the horizontal seams and cast thin shadows."]},
+ {"id": "L50", "name": "Service boxes", "art": [851, 513], "base": [850, 513, "Service cupboard", "m_spruce", 20], "solis": [850, 513, "Service cupboard", "m_spruce", 20], "use": ["Give the crew access to fittings through latched boxes above the return line.", "Open a lid and test reach without intersecting a handrail or pipe."], "finish": ["Spruce drawers with brass catches", "Tentative", "Stacked dark rectangular faces carry tiny warm latch marks. Check the depth of the recess."]},
+ {"id": "L51", "name": "Main return line", "art": [852, 556], "base": [852, 556, "Forecastle line.001", "Steam copper", 25], "solis": [852, 556, "Forecastle line.001", "Steam copper", 25], "use": ["Carry spent coolant back from the gun service manifold if this is the selected return circuit.", "Disconnect a union. A visible pipe gap must interrupt that branch."], "finish": ["Copper pipe with brass valve", "Likely", "Red line turns upward at a square yellow-rimmed junction. Keep its shadow against the hull."]},
+ {"id": "L52", "name": "Deck flame", "art": [880, 492], "base": null, "solis": null, "use": ["Use a short flare as a local feedback cue only after choosing a vent or damage event.", "Clear the triggering event and check the flame fades without applying a second damage event."], "finish": ["Furnace flame", "Effect", "Two short hot plumes rise from open slotted grates at the rail break."]},
+ {"id": "L53", "name": "Caged side lamp", "art": [1015, 575], "base": [1017, 575, "Deck lantern", "Amber pane", 25], "solis": [1017, 575, "Deck lantern", "Amber pane", 25], "use": ["Illuminate the crane-side work position behind a protective cage.", "Check the cage casts a shadow while leaving the service face legible."], "finish": ["Caged redstone lamp", "Likely", "Hot orange center behind dark diagonals lights the neighboring block edges."]},
+ {"id": "L54", "name": "Aft line", "art": [1145, 584], "base": [1144, 586, "Return pipe.005", "Steam copper", 5], "solis": [1144, 586, "Return pipe.005", "Steam copper", 5], "use": ["Route the aft return around the crane foot and back through the hull.", "Isolate the branch and confirm the hoist stays mechanically attached."], "finish": ["Copper return", "Likely", "Broken red-brown line follows the narrowing stern beneath the dark belt."]},
+ {"id": "L55", "name": "Bilge steps", "art": [858, 657], "base": [858, 656, "Bilge step.026", "Bilge andesite", 25], "solis": [858, 656, "Bilge step.026", "Bilge andesite", 25], "use": ["Step the lower armor inward to carry the deep hull down to a narrow keel.", "Inspect the section at each station for an unsupported outer course."], "finish": ["Neutron andesite hull", "Likely", "Staggered cool grey squares remain individually visible in deep shadow."]},
+ {"id": "L56", "name": "Keel recess", "art": [818, 692], "base": [845, 707, "Keel vent", "m_spruce", 9], "solis": [845, 707, "Keel vent", "m_spruce", 9], "use": ["Reserve a recessed access aperture beneath the keel for servicing hidden fittings.", "Keep it unpowered until a connected intake or exhaust is established."], "finish": ["Spruce intake with iron louvers", "Tentative", "Brown recessed gaps appear near the lowest tier. Black shadow alone cannot identify vents."]},
+ {"id": "L57", "name": "Bridge decks", "art": [1054, 403], "base": [1054, 404, "Bridge corbel.001", "Bilge andesite", 21], "solis": [1054, 404, "Bridge corbel.001", "Bilge andesite", 21], "use": ["Stack command, observation and signal levels beneath the lookout for sight over the gun deck.", "Check the forward view past the hoist at working and parked heights."], "finish": ["Andesite command tower", "Likely", "Grey overhanging slabs repeat with dark rows between them. Keep a stepped outline against haze."]},
+ {"id": "L58", "name": "Bridge windows", "art": [1083, 422], "base": [1083, 422, "Pilot window.040", "Bridge glass", 3], "solis": [1083, 422, "Pilot window.040", "Bridge glass", 3], "use": ["Give the pilot a broad recessed view beneath a projecting brow and shield the lower signal lamps.", "Trace the pilot sightline and check the brow remains visible above the darker watch level."], "finish": ["Tinted glass with warm interior lamps", "Likely", "Scattered amber points sit in longer strips of dark windows. Avoid lighting every pane."]},
+ {"id": "L59", "name": "Mast and yards", "art": [1056, 292], "base": [1054, 293, "Topmast", "Citadel iron", 15], "solis": [1054, 293, "Topmast", "Citadel iron", 15], "use": ["Raise a lookout and signal yard above bridge smoke for communication and spotting.", "Compare mast visibility with active funnels. Avoid assuming a specific sensor range."], "finish": ["Iron mast with brass yards", "Tentative", "Thin dark vertical line and short warm bars above the pilot house."]},
+ {"id": "L60", "name": "Rear boom", "art": [1180, 344], "base": [1180, 342, "Boom web.022", "Citadel iron", 8], "solis": [1180, 342, "Boom web.022", "Citadel iron", 8], "use": ["Serve the aft deck with a smaller handling boom if its pivot and cable path can be established.", "Check a suspended load against the stays and secondary mounts before enabling travel."], "finish": ["Iron lattice boom", "Likely", "Narrow grey truss projects behind the brass crane. Background shows through the web."]},
+ {"id": "L61", "name": "Secondary gun", "art": [1197, 475], "base": [1197, 475, "Battery face.002", "Citadel iron", 23], "solis": [1197, 475, "Battery face.002", "Citadel iron", 23], "use": ["Cover the stern with independently trained secondary guns below the crane line.", "Reject firing arcs through the boom, rigging and neighboring tubes."], "finish": ["Iron secondary battery", "Likely", "A dark straight tube projects from stepped grey plates through haze."]},
+ {"id": "L62", "name": "Stern projection", "art": [1264, 525], "base": [1277, 524, "Stern ledge", "Citadel iron", 25], "solis": [1277, 524, "Stern ledge", "Citadel iron", 25], "use": ["Support an aft lookout or access walk on a short bracket beyond the last enclosed deck.", "Verify a continuous walking surface and support beneath the projection."], "finish": ["Iron ledge and bronze hatch", "Tentative", "Thin projection above a warm inset interrupts the stern edge."]},
+ {"id": "L63", "name": "Stern taper", "art": [1238, 571], "base": [1238, 571, "Citadel", "Bilge andesite", 25], "solis": [1238, 571, "Citadel", "Bilge andesite", 25], "use": ["Reduce mass toward the transom in stepped courses while keeping the last gun supported.", "Check every gun foot still lands on a complete deck course."], "finish": ["Andesite outer tiles", "Likely", "Grey diagonal knees join the projecting stern to its shrinking tiled courses."]},
+ {"id": "L64", "name": "Dark exhaust", "art": [1212, 185], "base": null, "solis": null, "use": ["Carry exhaust up from the funnel mouths and let the wind shear the plume aft.", "Stop the source and verify old smoke drifts away without spawning new puffs."], "finish": ["Coal smoke", "Effect", "Irregular dark clusters trail above the bridge. Retain warm transparent edges against the sky."]}
+]
+for(const [label,items] of [['Scene studies',regions.map(r=>r[0])],['Component inventory',inventory.map(m=>m.id+' · '+m.name)]]){
+ const group=document.createElement('optgroup')
+ group.label=label
+ for(const name of items)group.append(new Option(name))
+ $('part').append(group)
+}
+function move(n){
+ const select=$('part')
+ select.selectedIndex=(select.selectedIndex+n+select.length)%select.length
+ inspect()
+}
+$('begin').onclick=()=>{
+ $('part').selectedIndex=regions.length
+ $('mark').checked=true
+ inspect()
+ $('part').scrollIntoView({block:'start'})
+}
+$('prev').onclick=()=>move(-1)
+$('next').onclick=()=>move(1)
+$('mark').onchange=inspect
+function inspect(){
+ const index=$('part').selectedIndex, z=Number($('zoom').value)
+ const item=inventory[index-regions.length]
+ const hit=item?.[$('variant').value]
+ const [artX,artY]=item?.art ?? regions[index].slice(1,3)
+ const [renderX,renderY]=hit ?? (item ? item.art : regions[index].slice(3,5))
+ $('alignment').disabled=!!item && !hit
+ $('reading').replaceChildren()
+ if(item){
+  const [finish,confidence,cue]=item.finish
+  const finding=findings.find(([limit])=>index-regions.length<limit)[1]
+  for(const text of [finding,finish+' · '+confidence+'. '+cue,'Proposed role · '+item.use[0],'Operational check · '+item.use[1]]){
+   const line=document.createElement('p')
+   line.textContent=text
+   $('reading').append(line)
+  }
+ }
+ const shift=(d,neg,pos)=>Math.abs(d)+' px '+(d<0?neg:d>0?pos:'')
+ const offset=[renderX-artX,renderY-artY]
+ const direction=[shift(offset[0],'left','right'),shift(offset[1],'up','down')].filter((_,i)=>offset[i]).join(', ')
+ const note=!item ? regions[index][5] : hit ?
+  item.id+' · '+hit[2]+' · '+hit[3]+' · '+hit[4]+'/25 rays at '+renderX+', '+renderY+' · '+(direction || 'same location') :
+  item.id+' · Inspect this effect in the rendered image. No solid surface measurement.'
+ const [w,h]=z===3?[338,216]:z===6?[182,118]:[110,78]
+ $('note').textContent=note
+ $('details').replaceChildren()
+ const images=[...document.querySelectorAll('body > figure img')]
+ if($('variant').value==='solis')images[1]=$('imperial')
+ for(const [i,img] of images.entries()){
+  const [x,y]=i && $('alignment').value==='part' ? [renderX,renderY] : [artX,artY]
+  const left=Math.min(1344-w,Math.max(0,x-w/2)),top=Math.min(756-h,Math.max(0,y-h/2))
+  const scale=img.naturalWidth/1344,c=document.createElement('canvas')
+  c.width=w*z;c.height=h*z
+  const ctx=c.getContext('2d')
+  ctx.imageSmoothingEnabled=false
+  ctx.drawImage(img,left*scale,top*scale,w*scale,h*scale,0,0,c.width,c.height)
+  if($('mark').checked){
+   const mx=((i?renderX:artX)-left+.5)*z,my=((i?renderY:artY)-top+.5)*z
+   for(const [color,width] of [['#101922',5],['#a6ffff',2]]){
+    ctx.strokeStyle=color
+    ctx.lineWidth=width
+    ctx.beginPath()
+    ctx.arc(mx,my,2.5*z,0,2*Math.PI)
+    ctx.stroke()
+   }
+  }
+  const row=document.createElement('figure')
+  row.append(img.closest('figure').querySelector('figcaption').cloneNode(true),c)
+  row.firstChild.append(' · '+(left+w/2)+', '+(top+h/2))
+  if(i && hit && $('alignment').value==='frame' && (renderX<left||renderX>=left+w||renderY<top||renderY>=top+h)){
+   row.firstChild.append(' · Marker outside crop. Select “Center each part”.')
+  }
+  $('details').append(row)
+ }
+ const details=$('details')
+ details.scrollLeft=(details.scrollWidth-details.clientWidth)/2
+}
+$('variant').onchange=$('alignment').onchange=$('part').onchange=$('zoom').onchange=inspect
+window.addEventListener('load',inspect)
+</script></html>

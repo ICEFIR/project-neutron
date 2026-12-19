@@ -58,8 +58,21 @@ audio-check:
 
 # --- Real 3D Rendering (Blender Cycles OptiX & Rust wgpu live battle viewer, D-015) ---
 
+# Check the selected packed studio file and project part origins into the audit grid.
+ship-inspect *args:
+    PATH=/usr/bin:/bin:$PATH blender --background --factory-startup --python-exit-code 1 --python scripts/inspect_ships.py -- {{args}}
+    python3 scripts/hull_profiles.py {{args}}
+
+# Validate one shot and build the offline paired crop viewer.
+ship-audit *args:
+    python3 scripts/ship_audit.py {{args}}
+
+# Pair close-ups of the concept art and Cycles output for visual review (Pillow).
+compare-blender *args:
+    python3 scripts/compare_blender.py {{args}}
+
 render-blender *args:
-    PATH=/usr/bin:/bin:$PATH blender --background --python scripts/render_blender.py -- {{args}}
+    PATH=/usr/bin:/bin:$PATH blender --background --python-exit-code 1 --python scripts/render_blender.py -- {{args}}
 
 # Apply Pass 5 satin-metallic, curved hex-ripple & Battleship citadel upgrades and refresh latest-compare.html
 render-skybattle-pass5 *args:

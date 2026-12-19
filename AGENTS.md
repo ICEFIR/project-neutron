@@ -54,4 +54,5 @@ Decisions: [docs/decisions](docs/decisions/index.md). Doc format: [docs-format](
 | Doc rules, size caps, frontmatter | [docs-format.md](docs/agents/docs-format.md), [enforcement.md](docs/agents/enforcement.md) |
 | Architectural & design decisions | [docs/decisions/index.md](docs/decisions/index.md) |
 | Active milestone plan | [m0-foundation.md](docs/plans/m0-foundation.md) |
+| Concept art to 3D, detailed render comparisons and mechanical plausibility | [concept-art-to-3d](.agents/skills/concept-art-to-3d/SKILL.md) and [component comparison](docs/design/ship-comparison.md) |
 | Domain & loop skills | `.agents/skills/neutron-loop`, `neutron-sim-review`, `neutron-sable-compat`, `neutron-netcode-review` |

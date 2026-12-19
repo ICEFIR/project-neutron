@@ -171,7 +171,7 @@ def build_page(manifest_path: Path, out_html: Path) -> None:
        data-before="{html.escape(before_rel)}"
        data-concept="{html.escape(concept_rel)}"
        data-before-label="{html.escape(scene.get("before_label", "BEFORE"))}"
-       data-concept-label="CONCEPT (banner-skybattle.jpg)">
+       data-concept-label="{html.escape(f'CONCEPT ({Path(scene["concept"]).name})')}">
     <div class="slider-wrap">
       <img class="img-left" src="{html.escape(before_rel)}" alt="{html.escape(sname)} Before" />
       <img class="img-right" src="{html.escape(latest_rel)}" alt="{html.escape(sname)} Latest" />

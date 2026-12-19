@@ -2,7 +2,7 @@
 kind: design
 area: gameplay
 status: draft
-last_verified: 2026-12-17
+last_verified: 2026-12-18
 ---
 
 # Project Neutron — Gameplay Vision & Systems
@@ -49,6 +49,7 @@ Project Neutron is a **Create 6.0+ / Create: Aeronautics** expansion for **Minec
 ### 6. Modular Big Cannons, Customizable Kinetic Weapons, Ammo Logistics, AC6 Missiles & Interception
 - **Modular Big Cannons & Naval Multi-Barrel Turrets (All Calibers, Lengths & Multi-Mounts):**
   - Built block-by-block on both ground fortresses and flying Create: Aeronautics dreadnoughts (heavy naval barbettes driven by Neutron Gears, broadside casemates, or fixed spinal/axial mounts).
+  - **Assembly proposal (M2–M4).** Place a turret bed and breech, then aim a wrench at a barrel socket. A ghost shows the next compatible segment, its material cost, and the clearance needed for elevation and recoil. Drag along the bore to preview a run of identical segments. Confirm once to place the run from inventory. Fit coils, cooling lines, and a muzzle as functional parts. Copy the finished barrel to another compatible socket for the same material cost. Replace a damaged section with a matching spare. [Sub-block detailing](assets-and-models.md#sub-block-detailing) supplies the fittings automatically.
   - **Multi-Barrel Naval Mounts (`1×`, `2×` Twin, `3×` Triple, `4×` Quad, `5×` Quintuple, `6×+` Sextuple+):** Mount parallel big cannon barrels inside armored naval gunhouses with independent barrel elevation, **Synchronized Full-Broadside** alpha-strike mode (massive recoil torque into Sable!) or **Staggered Ripple-Fire** mode to keep sustained pressure and manage heat/ammo-rail throughput.
   - **Caliber Tiers, Physical Bore Thickness & Ultra-Long Leviathan Barrels:** Caliber isn't just a stat—barrels scale physically in voxel cross-section and absurdly long structural length: **Light Naval (`100mm`, `<1×1` slim barrels)** → **Heavy Cruiser (`203mm`, `1×1` full-block barrels)** → **Battleship Main (`380mm`, thick `2×2` multi-block barrels)** → **Super-Dreadnought (`460mm`, `3×3` hollow-bore)** → **Leviathan Super-Cannon (`800mm+`, comically large `3×3`+ ultra-long `24–48+`-block barrels** braced by brass truss girders, giant elevation gears, and bus-sized shell hoists, mountable in single or fearsome multi-barrel `2×–5×` arrays). Removing inter-barrel separator walls lets wide armored gunhouses pack ultra-thick barrels tightly shoulder-to-shoulder. Stacking **Rifled Barrel Segments**, **Electromagnetic Rail Segments**, **Accelerator Coil Rings**, **Beam Amplifier Chambers**, and **Focusing Lenses** physically scales muzzle velocity, armor penetration, particle energy, beam coherence, and range—at the cost of mass/inertia on Sable craft, flux/capacitor draw, recoil, and heat.
   - **Particle Accelerator Cores:** Linear barrels or hull-embedded compact cyclotron/synchrotron rings that spin up charged particles over a charge cycle before firing hyper-velocity piercing particle lances.

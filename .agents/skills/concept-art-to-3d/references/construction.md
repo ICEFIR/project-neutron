@@ -30,4 +30,4 @@ Combine these choices within an assembly. Record the visible cue, proposed const
 - **S18–20.** Mount the rudder on its stock, the angled booster on a saddle and the horizontal drum on hangers. Test the rudder as a moving assembly and the other two as distinct machine modules. Keep their ribs and bands inside those models. Verify that the nozzle clears the fin through any proposed steering range.
 - **S39–49.** Compare a wrench-placed bed, breech and connected barrel sections against individually built ornament. Preserve the bed's planar gussets, stepped rear closure and common firing axis. Let the model supply the little gold steps. The player chooses the length and sections.
 
-These are design hypotheses. For Project Neutron follow the assembly prototype (`docs/plans/cannon-assembly.md`) for placement, server validation, motion and repair tests. Record untested behavior explicitly.
+These are design hypotheses. For Project Neutron follow the [assembly prototype](../../../../docs/plans/cannon-assembly.md) for placement, server validation, motion and repair tests. Record untested behavior explicitly.

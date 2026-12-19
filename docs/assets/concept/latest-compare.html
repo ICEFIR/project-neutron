@@ -52,12 +52,116 @@
 <body>
   <header>
     <h1>Project Neutron — Live Visual Before / After Comparison Hub</h1>
-    <div class="meta">Pass 5 — Smooth Satin-Metallic Blend, Full-Height VLS Covers &amp; Battleship Citadel · Built 2026-12-19 04:18 · git 810ffbb · Refresh with <code>just compare-page</code></div>
-    <p class="spec">Gold/Brass Metallic=0.36 Roughness=0.44 · Copper Metallic=0.34 Roughness=0.48 · Steel/Iron Metallic=0.24 Roughness=0.56 · Oak Metallic=0.00 Roughness=0.84 · 45/55 smooth base + crisp 16x16 bevel/rivet blend · Full-height sealable VLS covers · Tight 3.4m radial curved hex-tile shield ripples</p>
-    <nav><a href="#skybattle-13">Beam Battlecruiser (skybattle-13)</a><a href="#skybattle-15">Beam Battleship (skybattle-15)</a></nav>
+    <div class="meta">Leviathan Pass 43 (Discharge, Atmosphere &amp; Satin-Metallic) + Skybattle Pass 5 · Built 2026-12-19 05:04 · git 0a69f90 · Refresh with <code>just compare-page</code></div>
+    <p class="spec">Satin-Metallic Concept-Art Block Direction · Gold/Brass Met=0.36–0.38 Rgh=0.42–0.44 · Copper Met=0.34 Rgh=0.46–0.48 · Blued Steel/Iron Met=0.22–0.24 Rgh=0.55–0.58 · Oak/Masonry matte · Crisp cool-silver Mach shockwave rings · Soft backlit ember smoke + pinpoint sparks · Calibrated charcoal-umber sunlit coal plumes</p>
+    <nav><a href="#leviathan-solis">Leviathan Super-Cannon — Solis (Pass 43)</a><a href="#leviathan-120">Leviathan Super-Cannon — 120 Station Study (Pass 43)</a><a href="#skybattle-13">Beam Battlecruiser (skybattle-13)</a><a href="#skybattle-15">Beam Battleship (skybattle-15)</a></nav>
   </header>
 
-  <section class="scene" id="skybattle-13">
+  <section class="scene" id="leviathan-solis">
+  <div class="scene-head">
+    <div>
+      <h2>Leviathan Super-Cannon — Solis (Pass 43)</h2>
+      <p class="sub">Primary 1920×1080 hero interpretation of concept-super-cannon.jpg (triple two-stage coil + honey recoil super-cannon)</p>
+    </div>
+    <div class="controls" data-controls="leviathan-solis">
+      <button type="button" class="btn active" data-left-mode="before">Left: Before</button>
+      <button type="button" class="btn" data-left-mode="concept">Left: Concept</button>
+      <button type="button" class="btn" data-layout-mode="side">Side-by-Side</button>
+    </div>
+  </div>
+
+  <div class="viewer wipe" data-viewer="leviathan-solis"
+       data-before="compare/leviathan-solis-before.jpg"
+       data-concept="concept-super-cannon.jpg"
+       data-before-label="BEFORE (Pass 42 d5fff31)"
+       data-concept-label="CONCEPT (concept-super-cannon.jpg)">
+    <div class="slider-wrap">
+      <img class="img-left" src="compare/leviathan-solis-before.jpg" alt="Leviathan Super-Cannon — Solis (Pass 43) Before" />
+      <img class="img-right" src="compare/leviathan-solis-latest.jpg" alt="Leviathan Super-Cannon — Solis (Pass 43) Latest" />
+      <div class="slider-bar"></div>
+      <span class="badge left">BEFORE (Pass 42 d5fff31)</span>
+      <span class="badge right">LATEST (Pass 43 Satin + Discharge)</span>
+      <input class="slider-input" type="range" min="0" max="100" value="50" aria-label="Before and after wipe slider" />
+    </div>
+    <div class="side-wrap">
+      <figure><figcaption class="side-left-cap">BEFORE (Pass 42 d5fff31)</figcaption><img class="side-left" src="compare/leviathan-solis-before.jpg" alt="Left comparison" /></figure>
+      <figure><figcaption>LATEST (Pass 43 Satin + Discharge)</figcaption><img src="compare/leviathan-solis-latest.jpg" alt="Latest render" /></figure>
+    </div>
+  </div>
+
+  <details open class="changes">
+    <summary>What changed in this pass</summary>
+    <ul><li>Item 2 Discharge: Collapsed spiky radial Flare tongue petals into churning forward plasma with 3D turbulent breakup on BOTH Emission and Density across Ignition &amp; Propellant</li>
+<li>Item 2 Discharge: Replaced floating Residual charge seam blobs &amp; jagged vfx_tracer shards with dedicated soft backlit ember smoke + delicate pinpoint spark showers, and added recessed warm firelight between Barrel 1–2 &amp; 2–3</li>
+<li>Item 2 Shockwave Rings: Restored crisp cool-silver translucent Mach pressure arcs (Pressure &amp; Pressure fringe) cutting cleanly across barrels &amp; sky</li>
+<li>Pass 5 Art Direction: Upgraded all flat matte (Metallic=0.0, Roughness=0.86) steel, iron, brass, bronze &amp; copper ship materials to brushed satin metallic PBR with subtle normal bump</li>
+<li>Item 3 Light &amp; Atmosphere: Calibrated stern Coal smoke from pitch-black inkblot to sunlit charcoal-umber plume, softened Soot &amp; Blowback mist so Barrel 3 plates/arcs stay crystal clear, and warmed golden sunset rim light</li></ul>
+  </details>
+
+  <div class="crops">
+    <figure class="crop-card">
+  <figcaption>3× Triple-Muzzle Fireball, Silver Mach Shockwave Rings &amp; Inter-Barrel Glow</figcaption>
+  <img class="" src="compare/leviathan-solis-discharge-3x.jpg" alt="3× Triple-Muzzle Fireball, Silver Mach Shockwave Rings &amp; Inter-Barrel Glow" loading="lazy" />
+</figure><figure class="crop-card">
+  <figcaption>10× Barrel 1 Riveted Satin Steel Plates &amp; Soft Backlit Seam Smoke</figcaption>
+  <img class="pixelated" src="compare/leviathan-solis-top-plates-10x.jpg" alt="10× Barrel 1 Riveted Satin Steel Plates &amp; Soft Backlit Seam Smoke" loading="lazy" />
+</figure><figure class="crop-card">
+  <figcaption>10× Barrel 2–3 Gap, Warm Copper Firelight &amp; Crisp Lower Pressure Arc</figcaption>
+  <img class="pixelated" src="compare/leviathan-solis-gap-arc-10x.jpg" alt="10× Barrel 2–3 Gap, Warm Copper Firelight &amp; Crisp Lower Pressure Arc" loading="lazy" />
+</figure><figure class="crop-card">
+  <figcaption>3× Satin Brass Gantry Crane, Stepped Stern &amp; Charcoal-Umber Sunlit Coal Plume</figcaption>
+  <img class="" src="compare/leviathan-solis-stern-plume-3x.jpg" alt="3× Satin Brass Gantry Crane, Stepped Stern &amp; Charcoal-Umber Sunlit Coal Plume" loading="lazy" />
+</figure>
+  </div>
+</section><section class="scene" id="leviathan-120">
+  <div class="scene-head">
+    <div>
+      <h2>Leviathan Super-Cannon — 120 Station Study (Pass 43)</h2>
+      <p class="sub">Structural 120-station reference companion of concept-super-cannon.jpg matching Solis discharge, satin PBR &amp; atmosphere</p>
+    </div>
+    <div class="controls" data-controls="leviathan-120">
+      <button type="button" class="btn active" data-left-mode="before">Left: Before</button>
+      <button type="button" class="btn" data-left-mode="concept">Left: Concept</button>
+      <button type="button" class="btn" data-layout-mode="side">Side-by-Side</button>
+    </div>
+  </div>
+
+  <div class="viewer wipe" data-viewer="leviathan-120"
+       data-before="compare/leviathan-120-before.jpg"
+       data-concept="concept-super-cannon.jpg"
+       data-before-label="BEFORE (Pass 42 d5fff31)"
+       data-concept-label="CONCEPT (concept-super-cannon.jpg)">
+    <div class="slider-wrap">
+      <img class="img-left" src="compare/leviathan-120-before.jpg" alt="Leviathan Super-Cannon — 120 Station Study (Pass 43) Before" />
+      <img class="img-right" src="compare/leviathan-120-latest.jpg" alt="Leviathan Super-Cannon — 120 Station Study (Pass 43) Latest" />
+      <div class="slider-bar"></div>
+      <span class="badge left">BEFORE (Pass 42 d5fff31)</span>
+      <span class="badge right">LATEST (Pass 43 Satin + Discharge)</span>
+      <input class="slider-input" type="range" min="0" max="100" value="50" aria-label="Before and after wipe slider" />
+    </div>
+    <div class="side-wrap">
+      <figure><figcaption class="side-left-cap">BEFORE (Pass 42 d5fff31)</figcaption><img class="side-left" src="compare/leviathan-120-before.jpg" alt="Left comparison" /></figure>
+      <figure><figcaption>LATEST (Pass 43 Satin + Discharge)</figcaption><img src="compare/leviathan-120-latest.jpg" alt="Latest render" /></figure>
+    </div>
+  </div>
+
+  <details open class="changes">
+    <summary>What changed in this pass</summary>
+    <ul><li>Mirrors every Solis Pass 43 discharge, Mach shockwave ring, backlit seam smoke, and pinpoint spark upgrade</li>
+<li>Applies unified Pass 5 Satin-Metallic PBR across all 120 hull stations, blued gun barrels, brass gantry &amp; bronze fittings</li>
+<li>Calibrates sunlit charcoal-umber funnel plume and warm golden sunset rim light across the structural hull</li></ul>
+  </details>
+
+  <div class="crops">
+    <figure class="crop-card">
+  <figcaption>3× 120-Station Muzzle Discharge, Pressure Rings &amp; Recessed Firelight</figcaption>
+  <img class="" src="compare/leviathan-120-discharge-3x.jpg" alt="3× 120-Station Muzzle Discharge, Pressure Rings &amp; Recessed Firelight" loading="lazy" />
+</figure><figure class="crop-card">
+  <figcaption>3× Satin Brass Crane, Bronze Elevation Gear, Cyan Coils &amp; Honey Recoil</figcaption>
+  <img class="" src="compare/leviathan-120-turret-crane-3x.jpg" alt="3× Satin Brass Crane, Bronze Elevation Gear, Cyan Coils &amp; Honey Recoil" loading="lazy" />
+</figure>
+  </div>
+</section><section class="scene" id="skybattle-13">
   <div class="scene-head">
     <div>
       <h2>Beam Battlecruiser (skybattle-13)</h2>

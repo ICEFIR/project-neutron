@@ -24,9 +24,11 @@ Rules start at [`AGENTS.md`](../AGENTS.md); decisions live in [decisions](decisi
 | [Project Neutron — Empires, Minor Factions, Politics, Wars & Trade](design/empires-politics-and-trade.md) | design | `design/empires-politics-and-trade.md` |
 | [Project Neutron — World Bible, Three-Altitude Geography & Level Design](design/level-design-and-lore.md) | design | `design/level-design-and-lore.md` |
 | [Project Neutron — Create-Style Ship Building, Skybattle Polish & Playtest Labs](design/ship-building-and-kits.md) | design | `design/ship-building-and-kits.md` |
+| [Ship operating cycles and component checks](design/ship-operations.md) | design | `design/ship-operations.md` |
 | [Project Neutron — Sound, Music & Spatial Audio Design](design/sound-and-audio.md) | design | `design/sound-and-audio.md` |
 | [Project Neutron — Gameplay Vision & Systems](design/vision.md) | design | `design/vision.md` |
 | [Project Neutron — Sky-Empires Game Loop, Economy & Fleet Command](design/world-and-gameloop.md) | design | `design/world-and-gameloop.md` |
+| [Cannon assembly prototype](plans/cannon-assembly.md) | plan | `plans/cannon-assembly.md` |
 
 ## Sim
 
@@ -39,3 +41,7 @@ Rules start at [`AGENTS.md`](../AGENTS.md); decisions live in [decisions](decisi
 | Doc | Kind | Path |
 |---|---|---|
 | [Assets, 3D Models & Visual Direction](design/assets-and-models.md) | design | `design/assets-and-models.md` |
+| [Leviathan art direction and bridge study](design/leviathan-art-direction.md) | reference | `design/leviathan-art-direction.md` |
+| [Ship anatomy and operating roles](design/ship-anatomy.md) | design | `design/ship-anatomy.md` |
+| [Ship comparison by component](design/ship-comparison.md) | reference | `design/ship-comparison.md` |
+| [Skybattle and Leviathan material choices](design/ship-materials.md) | reference | `design/ship-materials.md` |
