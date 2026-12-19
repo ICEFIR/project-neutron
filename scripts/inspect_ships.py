@@ -1288,6 +1288,59 @@ def inspect_scene(name, camera):
     print(f"{len(parts)} projected origins in {output}")
 
 
+def inspect_leviathan_study():
+    """Measure the 120-block study independently of the numbered baseline."""
+    import json
+
+    bpy.ops.wm.open_mainfile(filepath=str(ROOT / "studio/studies/Leviathan-120.blend"))
+    scene = bpy.context.scene
+    ship = Ship.from_scene("super-cannon")
+    parts = ship.root.children_recursive
+    ship.check_clearance(False)
+    ship.check_hoists()
+    check_framing(scene, parts, False)
+    check_gold(parts, False)
+    if any(im.source == "FILE" and not im.packed_file for im in bpy.data.images):
+        raise ValueError("Pack all study images")
+    hull = scene.objects["Citadel"]
+    if any(abs(a-b) > .001 for a, b in zip(hull.dimensions, (120, 17, 13))):
+        raise ValueError("Check the Leviathan study hull bounds")
+    points = [hull.matrix_world @ vertex.co for vertex in hull.data.vertices]
+    start = min(p.x for p in points)
+    top = max(p.z for p in points)
+    mid = (max(p.y for p in points)+min(p.y for p in points))/2
+    sections = [{} for _ in range(120)]
+    for face in hull.data.polygons:
+        if abs(face.normal.y) < .9:
+            continue
+        pos = hull.matrix_world @ face.center
+        row = sections[int(pos.x-start)]
+        k = int(top-pos.z)
+        row[k] = max(row.get(k, 0), round(2*abs(pos.y-mid)))
+    widths = [[row[k] for k in range(len(row))] for row in sections]
+    page = (ROOT / "docs/assets/concept/leviathan-study.html").read_text()
+    if widths != json.loads(page.split("const rows=", 1)[1].splitlines()[0]):
+        raise ValueError("Refresh the station widths from the packed hull")
+
+    turret = scene.objects["Siege battery"]
+    battery_axes(turret)
+    for bore in (o for o in turret.children if o.name.split(".")[0] == "Bore"):
+        frames = [o for o in bore.children if o.name.startswith("Muzzle frame")]
+        if len(frames) != 1 or abs(frames[0].dimensions.y-2.45) > .001:
+            raise ValueError(f"Check the jacket at {bore.name}")
+        chambers = [o for o in bore.children if o.name.startswith("Honey hydraulic recoil cylinder")]
+        if len(chambers) != 7:
+            raise ValueError("Expected seven honey sections per bore")
+        for chamber in chambers:
+            check_shoulders(chamber, 48)
+        for y in (-.57, 0, .57):
+            for z in (-.57, 0, .57):
+                a = bore.matrix_world @ Vector((-30.51, y, z))
+                b = bore.matrix_world @ Vector((-2.77, y, z))
+                check_path(bore.children, bore, a, (b-a).normalized(), (b-a).length)
+    print("Leviathan study matches 120 hull sections, 21 cut-corner chambers and 27 dry bore rays")
+
+
 if __name__ == "__main__":
     sets = {"skybattle": "Sky Duel", "super-cannon": "Siege"}
     parser = argparse.ArgumentParser(description=__doc__)
@@ -1307,3 +1360,5 @@ if __name__ == "__main__":
             check_launchers(scene, capacity)
             check_salvo(scene, shell.matrix_world.translation, radius)
             check_chase_battery(scene, scene.objects["skybattle"].children_recursive)
+    else:
+        inspect_leviathan_study()

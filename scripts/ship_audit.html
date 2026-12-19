@@ -22,6 +22,7 @@ aside{border-top:1px solid #3a505d;color:#b7cdd7}aside b{color:#fff}
 </style>
 <header><strong>PROJECT NEUTRON &nbsp; / &nbsp; SHIP STUDIES</strong><span id="counter"></span></header>
 <a id="cycles">Read the proposed operating cycle and failure checks</a>
+<a id="levStudy" hidden href="../../docs/assets/concept/leviathan-study.html">Explore the 120-block Leviathan and its hull sections</a>
 <section aria-label="Full scenes">
 <article><h2>Original painting</h2><img id="conceptFrame" alt="Complete concept painting"></article>
 <article><h2>Cycles render</h2><img id="renderFrame" alt="Complete Blender render"></article>
@@ -56,6 +57,7 @@ aside{border-top:1px solid #3a505d;color:#b7cdd7}aside b{color:#fff}
 <script>
 const data = /*AUDIT*/;
 const el = id => document.getElementById(id);
+el('levStudy').hidden = Boolean(data.variants.length);
 if (data.variants.length) {
   el('cruiser').src = data.variants[0];
   el('heavy').src = data.variants[1];

@@ -188,7 +188,7 @@ The [naval design](vision.md) describes the Leviathan family as 800 mm and above
 | L10 | 702,302 | Cyan ring pair | Effect | Two slim turquoise hoops separated by a darker ribbed strip. | Indicate an energized sleeve. Restrict light to the insets and retain the dark strip. |
 | L11 | 736,319 | Collar housing | Module | Three bronze-edged housings appear to bound two dark gaps, each crossed by two cyan rings. | A removable acceleration or cooling stage. Register the halves along the same axis. |
 | L12 | 660,354 | Lower collar row | Module | Similar blue pairs repeat lower and farther left. | Give every bore its own collar train. Use the same physical spacing despite perspective. |
-| L13 | 814,342 | Near gold chamber | Module | Two broad amber facets, pale edges, irregular yellow patches and no distinct plate bolts. | Candidate honey hydraulic recoil cylinder with a square outer jacket. Give the liquid a luminous depth gradient. |
+| L13 | 814,342 | Near gold chamber | Module | An upright amber wall meets a diagonal facet above a narrow underside. Pale edges separate the faces. | Candidate honey hydraulic recoil cylinder with a hollow square jacket and broad cut corners. Give the liquid a luminous depth gradient. |
 | L14 | 750,373 | Middle gold chamber | Module | Second gold run in partial shade, bounded by thin straight rails. | A separate damper for the middle tube. Its housing can share a service manifold. |
 | L15 | 663,392 | Far gold chamber | Module | Lowest warm run mostly hidden behind the second. | Preserve the third return path and sight line through the gaps. |
 | L16 | 826,364 | Chamber edge | Fine | A fine bright longitudinal strip frames darker amber. | Use a rigid corner rail, seal and narrow highlight. Avoid turning the entire face into brass. |
@@ -251,7 +251,7 @@ The [naval design](vision.md) describes the Leviathan family as 800 mm and above
 | L56 | 818,692 | Keel recess | Module | Brown square frames or vents sit inside a black underside channel. | Possible service or exhaust apertures. The image gives no clear propulsion mechanism. |
 | L57 | 1054,403 | Bridge decks | Block | Thin stacked ledges grow smaller toward the mast. | Command and observation stations. Keep them subordinate to the gun and slightly softened by haze. |
 | L58 | 1083,422 | Bridge windows | Surface | Small horizontal orange rectangles at different intensities. | Occupied interiors and deck spacing. Group the windows into bands with dark gaps. |
-| L59 | 1056,292 | Mast and yards | Fine | Narrow vertical pole, short crosspieces and a tiny upper platform. | Possible spotting or communications equipment. Avoid assigning a specific sensor. |
+| L59 | 1056,292 | Mast and yards | Fine | Narrow vertical pole, short crosspieces and a tiny upper platform. | Tie the yard lattice into the bridge behind the separate hoist chains. Spotting or communication is plausible. The sensor type is unknown. |
 | L60 | 1180,344 | Rear boom | Module | Fainter lattice projects right behind the upright. | Likely auxiliary handling gear. Keep it low contrast to separate the two crane planes. |
 | L61 | 1197,475 | Secondary gun | Moving | Small stepped hood with a narrow barrel pointing right. | Cover the aft sector. Reserve an arc outside the crane stays and bridge. |
 | L62 | 1264,525 | Stern projection | Module | Narrow horizontal extension and a square pale opening in dark plating. | Possible firing port or service projection. The angle hides its attachment. |

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leviathan · Hull and battery study</title>
+<style>
+body{margin:2em auto;padding:0 4%;max-width:1344px;background:#101922;color:#eee8df;font:17px/1.55 system-ui}
+h1,h2{line-height:1.13;margin:.6em 0}small,h3,figcaption{color:#efbf7a;font-weight:600;letter-spacing:.04em}
+a{color:#9cdeec}figure{margin:1em 0}img,svg{display:block;width:100%}figcaption{margin-bottom:.4em}
+nav{display:flex;flex-wrap:wrap;gap:1em;align-items:center}section{padding-top:1em}p{max-width:79ch}
+select,button{color:#eee8df;background:#243847;font:inherit;padding:.45em;border:1px solid #648496;cursor:pointer}
+input{width:100%;accent-color:#f7bb73}output{display:block;color:#a8e1eb}canvas{display:block}
+#details{overflow:auto}.grid{display:grid;grid-template-columns:2fr 1fr;gap:1em;align-items:center}
+@media(max-width:740px){.grid{grid-template-columns:1fr}}
+</style>
+<small>PROJECT NEUTRON &nbsp; / &nbsp; LEVIATHAN</small>
+<h1>The gun, the loading bridge and the keel</h1>
+<figure><figcaption>01 &nbsp; Original concept</figcaption><a href="concept-super-cannon.jpg"><img src="concept-super-cannon.jpg" alt="Siege vessel firing a triple battery above a valley"></a></figure>
+<figure><figcaption>02 &nbsp; Structural study · 120 blocks</figcaption><a href="leviathan-120.png"><img src="leviathan-120.png" alt="Larger hollow gun jackets, chamfered honey chambers and a stepped lower hull"></a></figure>
+<details><summary>Compare the 96-block baseline</summary><img src="render-blender-super-cannon.png" alt="Earlier 96-block Leviathan"></details>
+<nav><a href="#shape">Inspect the keel</a><a href="#parts">Compare details</a><a href="../../../studio/studies/Leviathan-120.blend">Editable Blender scene</a><a href="../../design/ship-operations.md#leviathan">Operating cycle</a></nav>
+<section id="shape">
+<h2>Read the hull from bow to stern</h2>
+<p>The low camera makes the forward armor loom and compresses the stern. The crane and bridge still have to carry believable loads when viewed from above. This study rebuilds the hull in unit blocks and scales the machinery and camera distance together to preserve the composition. The absolute size remains an interpretation.</p>
+<div class="grid">
+<svg id="profile" viewBox="0 0 1200 180" role="img" aria-label="Hull profile, bow left, stern right"></svg>
+<svg id="cross" viewBox="0 0 360 286" role="img" aria-label="Selected transverse section"></svg>
+</div>
+<label for="station">Move the cross-section along the hull</label>
+<input type="range" id="station" min="1" max="120" value="30">
+<output id="readout"></output>
+<p>Each square represents a structural block. The cut excludes fittings and surface plates. The deep belly under the main mount steps down to a five-block keel. The stern rises below the battery. This is a section of the outer envelope. Interior rooms and buoyancy are unverified.</p>
+</section>
+<section id="parts">
+<h2>Compare the assemblies</h2>
+<p>At 10×, look through the chain links to the bridge. The lattice aligns behind the sling, but appears darker and slightly lower than in the painting. The amber panels still lack the bright edges between cells. At full size the hull plating reads more clearly beneath the mount, while the smoke over the deck is thinner and the shock rings are fainter.</p>
+<nav><select id="part" aria-label="Assembly"></select><select id="zoom" aria-label="Magnification"><option value="3">3× context</option><option value="6">6× close</option><option value="10">10× detail</option></select></nav>
+<p id="note"></p><div id="details"></div>
+</section>
+<section>
+<h2>Can the crane load all three barrels?</h2>
+<p>The saved firing pose shows two locked hoists and six upright rounds. The trolley runs across the ship at 23.75 blocks along the local X axis. The closest rack center is at 21.91. A vertical drop alone misses by 1.84 blocks. The suspended load measures 3.925 × 1.425 × 1.425 blocks before the sling. Its shape differs from a racked round. Treat it as a possible carrier until a release mechanism is shown.</p>
+<p>To test a reload, reserve one round, lift it clear of the restraints, shift it to a cradle under the rail, rotate it to the loading angle and transfer it forward to the correct receiver. The sling must release before ramming. The study has no working transfer carriage, opening breech or rammer. Clearance down the dry bore cannot prove any of those steps.</p>
+</section>
+<script>
+const rows=[[3],[3],[5,5],[5,5],[7,7,7],[7,7,7],[9,9,9,9],[9,9,9,9],[11,11,11,11,7],[11,11,11,11,7],[13,13,13,13,9,7],[13,13,13,13,9,9,7],[15,15,15,15,11,9,9],[15,15,15,15,11,11,9,9],[17,17,17,17,13,11,11,9],[17,17,17,17,13,13,11,11,9],[17,17,17,17,15,13,13,11,11],[17,17,17,17,15,15,13,13,11,11],[17,17,17,17,17,15,15,13,13,11],[17,17,17,17,17,17,15,15,13,13,11],[17,17,17,17,17,17,17,15,15,13,11],[17,17,17,17,17,17,17,15,15,13,11,9],[17,17,17,17,17,17,17,15,15,13,11,9],[17,17,17,17,17,17,17,15,15,13,11,9,5],[17,17,17,17,17,17,17,15,15,13,11,9,5],[17,17,17,17,17,17,17,15,15,13,11,9,5],[17,17,17,17,17,17,17,15,15,13,11,9,5],[17,17,17,17,17,17,17,15,15,13,11,9,5],[17,17,17,17,17,17,17,15,15,13,11,9,5],[17,17,17,17,17,17,17,15,15,13,11,9,5],[17,17,17,17,17,17,17,15,15,13,11,9,5],[17,17,17,17,17,17,17,15,15,13,11,9,5],[17,17,17,17,17,17,17,15,15,13,11,9,5],[17,17,17,17,17,17,17,15,15,13,11,9,5],[17,17,17,17,17,17,17,15,15,13,11,9,5],[17,17,17,17,17,17,17,15,15,13,11,9,5],[17,17,17,17,17,17,17,15,15,13,11,9,5],[17,17,17,17,17,17,17,15,15,13,11,9,5],[17,17,17,17,17,17,17,15,15,13,11,9,5],[17,17,17,17,17,17,17,15,15,13,11,9,5],[17,17,17,17,17,17,17,15,15,13,11,9,5],[17,17,17,17,17,17,17,15,15,13,11,9,5],[17,17,17,17,17,17,17,15,15,13,11,9,5],[17,17,17,17,17,17,17,15,15,13,11,9,5],[17,17,17,17,17,17,17,15,15,13,11,9,5],[17,17,17,17,17,17,17,15,15,13,11,9,5],[17,17,17,17,17,17,17,15,15,13,11,9],[17,17,17,17,17,17,17,15,15,13,11,9],[17,17,17,17,17,17,17,15,15,13,11,9],[17,17,17,17,17,17,17,15,15,13,11,9],[17,17,17,17,17,17,17,15,15,13,11,9],[17,17,17,17,17,17,17,15,15,13,11,9],[17,17,17,17,17,17,17,15,15,13,11,9],[17,17,17,17,17,17,17,15,15,13,11,9],[17,17,17,17,17,17,17,15,15,13,11,9],[17,17,17,17,17,17,17,15,15,13,11,9],[17,17,17,17,17,17,17,15,15,13,11,9],[17,17,17,17,17,17,17,15,15,13,11,9],[17,17,17,17,17,17,17,15,15,13,11,9],[17,17,17,17,17,17,17,15,15,13,11,9],[17,17,17,17,17,17,17,15,15,13,11],[17,17,17,17,17,17,17,15,15,13,11],[17,17,17,17,17,17,17,15,15,13,11],[17,17,17,17,17,17,17,15,15,13,11],[17,17,17,17,17,17,17,15,15,13,11],[17,17,17,17,17,17,17,15,15,13,11],[17,17,17,17,17,17,17,15,15,13,11],[17,17,17,17,17,17,17,15,15,13,11],[17,17,17,17,17,17,17,15,15,13,11],[17,17,17,17,17,17,17,15,15,13,11],[17,17,17,17,17,17,17,15,15,13,11],[17,17,17,17,17,17,17,15,15,13,11],[17,17,17,17,17,17,17,15,15,13,11],[17,17,17,17,17,17,17,15,15,13,11],[17,17,17,17,17,17,17,15,15,13],[17,17,17,17,17,17,17,15,15,13,11],[17,17,17,17,17,17,17,15,15,13],[17,17,17,17,17,17,17,15,15,13],[17,17,17,17,17,17,17,15,15,13],[17,17,17,17,17,17,17,15,15,13],[17,17,17,17,17,17,17,15,15],[17,17,17,17,17,17,17,15,15],[17,17,17,17,17,17,17,15,15],[17,17,17,17,17,17,17,15,15],[17,17,17,17,17,17,17,15,15],[17,17,17,17,17,17,17,15],[17,17,17,17,17,17,17,15],[17,17,17,17,17,17,17,15],[17,17,17,17,17,17,17,15],[17,17,17,17,17,17,17,15],[17,17,17,17,17,17,17],[17,17,17,17,17,17,17],[17,17,17,17,17,17,17],[17,17,17,17,17,17,17],[17,17,17,17,15,15,15],[17,17,17,17,15,15],[17,17,17,17,15,15],[17,17,17,17,15,15],[17,17,17,17,13,13],[17,17,17,17,13,13],[17,17,17,17,13],[17,17,17,17,13],[17,17,17,17,11],[17,17,17,17,11],[17,17,17,17,11],[17,17,17,17],[17,17,17,17],[15,15,15,15],[13,13,13,13],[13,13,13,13],[11,11,11],[11,11,11],[9,9,9],[9,9,9],[7,7,7],[7,7],[5,5],[5,5],[3,3],[3,3]]
+const $=id=>document.getElementById(id)
+const cell=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`
+const colors=['#eabb71','#899baa','#718694','#667785','#526874','#485c6d','#435565','#40566a','#476274','#506375','#756953','#98784c','#ce9454']
+function show(){
+ const i=Number($('station').value)-1, row=rows[i]
+ $('profile').innerHTML=rows.map((layers,x)=>layers.map((w,k)=>cell(x*10,k*10+21,9,9,colors[k])).join('')).join('')+cell(i*10+3,8,4,155,'#a5faff')
+ $('cross').innerHTML=row.map((w,k)=>Array.from({length:w},(_,j)=>cell(180-w*10+j*20,10+k*20,19,19,colors[k])).join('')).join('')
+ $('readout').textContent=`Station ${i+1} of 120 · ${row[0]} blocks across · ${row.length} deep · ${row.at(-1)} across the lowest course`
+}
+$('station').oninput=show
+show()
+const regions=[
+ ['Signal yard',1020,330,'Follow the thin lattice behind the chains. The yard belongs to the bridge. The hanging load stays on the crane.'],
+ ['Bridge decks',1057,399,'Compare the projecting steel lip, dark watch windows, recessed central bay and red signal hood beneath them.'],
+ ['Near muzzle',322,154,'The square rim measures 2.45 blocks outside. Its clear opening is 1.50 blocks. Compare the broad lower return and narrow vertical shoulder.'],
+ ['Honey damper',816,353,'A 2.575-block housing has an upright face, a broad corner bevel and a flat underside. A true diamond loses the upright face. The four rails sit on the long edges.'],
+ ['Crane and trolley',1033,273,'Look for a separate trolley, paired chain falls, sling and transit locks. The structure carries the load in the saved pose.'],
+ ['Ready rack',1080,491,'The visible upright rounds need a transverse handoff and a tilt cradle before loading.'],
+ ['Keel shoulder',827,665,'Look for the change in width under the main gear and the framed service recesses in the lowest course.'],
+ ['Stern taper',1231,557,'Follow the narrowing lower rows below the secondary mounts.']
+]
+for(const [name] of regions)$('part').add(new Option(name))
+function inspect(){
+ const [,x,y,note]=regions[$('part').selectedIndex], z=Number($('zoom').value)
+ const [w,h]=z===3?[338,216]:z===6?[182,118]:[110,78]
+ const left=Math.min(1344-w,Math.max(0,x-w/2)),top=Math.min(756-h,Math.max(0,y-h/2))
+ $('note').textContent=note
+ $('details').replaceChildren()
+ for(const img of document.querySelectorAll('body > figure img')){
+  const scale=img.naturalWidth/1344,c=document.createElement('canvas')
+  c.width=w*z;c.height=h*z
+  const ctx=c.getContext('2d')
+  ctx.imageSmoothingEnabled=false
+  ctx.drawImage(img,left*scale,top*scale,w*scale,h*scale,0,0,c.width,c.height)
+  const row=document.createElement('figure')
+  row.append(img.closest('figure').querySelector('figcaption').cloneNode(true),c)
+  $('details').append(row)
+ }
+}
+$('part').onchange=$('zoom').onchange=inspect
+window.addEventListener('load',inspect)
+</script></html>
