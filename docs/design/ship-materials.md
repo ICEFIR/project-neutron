@@ -33,8 +33,8 @@ Two tentative brass targets remain open. The small S14 rim uses darker cast bron
 | S02 | Iron grille and recessed charcoal backing | Tentative | The vertical black slots need depth and a separate top lip. Compare a vent with a painted stripe. |
 | S03 | Cut copper post and brass cleat | Likely | Red upright meets a honey-colored projecting cap. Check below the cap shadow. |
 | S04 | Dark oak planks | Likely | Long brown end courses change direction at the stair. Compare the grain with the crates. |
-| S05 | Wooden crate with oak battens | Likely | The center is dark wood. The model uses quarterdeck oak under lighter oak strips. Keep the corner grain visible. |
-| S06 | Neutron brass facing over timber | Tentative | Yellow edge and dark lid seam interrupt the brown boxes. A pale oak lid is possible. |
+| S05 | Wooden crate with oak battens | Likely | The center is dark wood. The model uses the oak rail finish under a fresh oak brace. Keep the corner grain visible. |
+| S06 | Neutron brass facing over timber | Tentative | Yellow edge and dark lid seam interrupt the brown boxes. The model uses gold trim around a dark inset with a separate bright knob. |
 | S07 | Cut copper case | Tentative | Red return and orange top could also be painted wood. Look for edge bands. |
 | S08 | Pale iron service doors on andesite | Likely | Grey slabs and dark panel joints enclose brass fittings. Compare with the warmer deck. |
 | S09 | Sooted iron with andesite caps | Tentative | Squared mouths and cool dark bands survive the exhaust. Look for a hollow throat. |
@@ -49,13 +49,13 @@ Two tentative brass targets remain open. The small S14 rim uses darker cast bron
 | S18 | Spruce blade with iron straps | Likely | Upright grain crosses dark horizontal braces. Avoid stretching a single board. |
 | S19 | Ribbed iron and andesite | Tentative | Alternating dark sleeves are clearer than the hidden attachment. Compare with a nozzle. |
 | S20 | Iron drum, brass strap and blue-grey enamel | Tentative | A pale return stays muted below a gold line. Compare passive enamel with tinted glass. The amber end may be a lens. A separate weakly emissive diffuser interprets the pale underside, which could also be reflected light. |
-| S21 | Oak catwalk and brass rails | Likely | Thin lit uprights and darker floor slats span a gap behind the gun. |
+| S21 | Oak catwalk with brass posts and iron rails | Likely | Thin lit uprights and darker floor slats span a gap behind the gun. |
 | S22 | Copper header with brass clips | Likely | Pink raised pipe catches one continuous highlight interrupted by unions. |
 | S23 | Brass-edged iron ports | Likely | Repeat the nearby S15 rim on the forward bank. Check that distance softens the contrast. |
 | S24 | Andesite armor with brass trim | Likely | The yellow belt turns up beneath smaller dark plates. Continue the seam through the taper. |
 | S25 | Iron foot with brass cap | Tentative | A short gold-brown end emerges from shadow. Its connection remains unclear. |
 | S26 | Iron tube with brass trunnion straps | Tentative | A dark hood rises from paired yellow edges. Compare the lit side with the bore. |
-| S27 | Andesite battery and copper plinths | Tentative | Repeated low grey blocks sit over warmer bases. Haze weakens the material evidence. |
+| S27 | Andesite battery and copper plinths | Tentative | Repeated low grey blocks sit over warmer bases. Haze weakens the material evidence. The model uses pewter on the forward tubes. |
 | S28 | Spruce rail, brass caps and iron horns | Tentative | Small warm uprights sit above the taper. Silhouette gives better evidence than hue. |
 
 ## Skybattle drive and weapon
@@ -64,7 +64,7 @@ Two tentative brass targets remain open. The small S14 rim uses darker cast bron
 |---|---|---|---|
 | S29 | Worn Create-style brass | Likely | Broad brown-gold teeth surround dark gaps. Compare tooth tips with S44 under the same key. |
 | S30 | Worn brass with iron axles | Likely | Smaller wheels share the large gear's edge color. Preserve the darker centers. |
-| S31 | Iron outrigger with andesite cap | Tentative | A grey straight member crosses a bronze housing. Check behind the propeller. |
+| S31 | Iron outrigger with andesite cap | Tentative | A grey straight member crosses a bronze housing. Three bearing steel ribs approximate the pale strips over the darker cap. |
 | S32 | Iron collars with andesite ridges | Likely | Pale narrow facets recur around the dark bearing. Separate the collars in shadow. |
 | S33 | Weathered copper plate | Likely | Red-brown hatches have dark corners and bright rivets. Compare their brown shade to the red header pipe. |
 | S34 | Minecraft gold facing | Tentative | Three yellow flats over copper look nearer the breech than the ochre gear. Compare the dark cut end, muted tread and striped risers separately. Bright brass under stronger light remains plausible. |

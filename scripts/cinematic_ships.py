@@ -452,15 +452,15 @@ def quarterdeck(ship):
                     gap = (.57, .67)[j]
                     ship.box("Cargo return", (x+.485, y+side*gap/2, z), (.15, gap, .115), "spruce")
     # A single framed crate sits behind the near rail.
-    ship.box("Cargo", (-17.01, .21, 4.03), (.9, .92, .86), "plank")
+    ship.box("Cargo", (-17.01, .21, 4.03), (.9, .92, .86), "oak cap")
     for y in (-.19, .61):
         ship.box("Crate stile", (-17.56, y, 4.03), (.06, .08, .85), "brass")
     for z in (3.66, 4.4):
-        ship.box("Crate batten", (-17.56, .21, z), (.06, .77, .08), "oak cap")
+        ship.box("Crate batten", (-17.56, .21, z), (.06, .77, .08), "heartwood")
     for side in (-1, 1):
-        ship.box("Cargo strap", (-17.01+side*.49, .21, 4.05), (.091, .98, .90), "oak cap")
-        ship.box("Cargo rim", (-17.01, -.266, 4.03+side*.38), (1.07, .074, .074), "spruce")
-    ship.spar("Cargo diagonal", (-17.44, -.273, 3.71), (-16.58, -.273, 4.35), .078, "spruce")
+        ship.box("Cargo strap", (-17.01+side*.49, .21, 4.05), (.091, .98, .90), "heartwood")
+        ship.box("Cargo rim", (-17.01, -.266, 4.03+side*.38), (1.07, .074, .074), "heartwood")
+    ship.spar("Cargo diagonal", (-17.44, -.273, 3.71), (-16.58, -.273, 4.35), .078, "heartwood")
     ship.box("Stowage", (-15.94, .37, 4.02), (.95, .91, .84), "plank")
     ship.box("Tool lid", (-15.94, .37, 4.48), (.985, .955, .08), "oak cap")
     ship.box("Tool handle", (-15.94, .37, 4.56), (.36, .18, .08), "drive gold")
@@ -468,14 +468,17 @@ def quarterdeck(ship):
         ship.box("Tool strap", (-15.94+dx, -.092, 4.02), (.072, .061, .84), "bronze")
     ship.box("Spare case", (-16.9, 1.22, 3.88), (.9, .83, .56), "red")
     # The raised brass locker clears the low red case in front of it.
-    ship.box("Locker", (-14.97, -.74, 4.105), (.94, 1.08, 1.01), "bronze")
-    ship.box("Locker lid", (-14.97, -.74, 4.7), (1.03, 1.14, .18), "gold")
+    ship.box("Locker", (-14.97, -.74, 4.105), (.94, 1.08, 1.01), "oak cap")
+    ship.box("Locker lid", (-14.97, -.74, 4.67), (1.03, 1.14, .12), "drive gold")
+    ship.box("Locker inset", (-14.97, -.74, 4.74), (.77, .88, .055), "gunmetal")
+    ship.box("Handle plate", (-14.97, -.74, 4.79), (.48, .32, .08), "brass")
+    ship.box("Locker knob", (-14.97, -.74, 4.89), (.235, .205, .147), "drive highlight")
     for dx in (-.35, .35):
-        ship.box("Locker strap", (-14.97+dx, -1.29, 4.13), (.075, .06, .98), "brass")
-    ship.box("Locker clasp", (-14.97, -1.347, 4.55), (.24, .12, .27), "drive gold")
-    ship.box("Locker stud", (-14.97, -1.42, 4.55), (.13, .053, .12), "drive highlight")
-    ship.box("Red case", (-15.02, -2.14, 3.93), (.92, .91, .66), "red")
-    ship.box("Case lip", (-15.02, -2.14, 4.297), (.95, .94, .074), "red")
+        ship.box("Locker strap", (-14.97+dx, -1.29, 4.13), (.107, .06, .98), "drive gold")
+    ship.box("Locker clasp", (-14.97, -1.347, 4.55), (.27, .12, .31), "gunmetal")
+    ship.box("Locker stud", (-14.97, -1.42, 4.55), (.115, .053, .105), "gold")
+    ship.box("Red case", (-15.02, -2.14, 3.93), (.84, .91, .66), "oxblood")
+    ship.box("Case lip", (-15.02, -2.14, 4.297), (.87, .94, .074), "copper")
     for dx in (-.39, .39):
         ship.box("Case seam", (-15.02+dx, -2.605, 3.93), (.068, .053, .63), "rim copper")
 
@@ -532,8 +535,16 @@ def build_chase_battery(ship):
         for side in (-1, 1):
             ship.box("Trunnion nut", (-.47, side*.96, .51), (.34, .19, .39), "brass", mount)
             ship.box("Breech catch", (-1.1, side*.38, .53), (.16, .28, .45), "bronze", mount)
-            ship.box("Chase gun", (1.85, side*.185, 0), (.235, .235, 3.82), "gunmetal", cradle,
+            ship.box("Chase gun", (1.85, side*.185, 0), (.235, .235, 3.82),
+                     "pewter" if station else "gunmetal", cradle,
                      Euler((0, math.pi/2, 0)))
+    # The exposed foredeck catches a narrow stripe of sunlight between the mounts.
+    for x in range(11, 24):
+        width = min(4, 1 + (27-x)//3)
+        for side in (-1, 1):
+            for lane in range(2):
+                y = .5 + side*(width-.43-lane*.52)
+                ship.box("Foredeck board", (x+.5, y, 3.024), (.992, .5, .064), "heartwood")
     for x in (10.15, 15.4, 20.25):
         ship.box("Magazine hatch", (x, .5, 3.09), (1.03, 1.31, .19), "plank")
 
@@ -651,6 +662,8 @@ def build_skyship(ship):
         ship.box("Outrigger", (-3, .5 + side*6.76, -.72), (1.22, 3.06, 1.69), "iron")
         ship.box("Drive coupling", (-3, .5 + side*6.5, .1), (.48, 3.45, .48), "iron")
         ship.box("Outrigger cap", (-3, .5+side*6.67, .25), (1.07, 2.76, .43), "gunmetal")
+        for dx in (-.36, 0, .36):
+            ship.box("Outrigger rib", (-3+dx, .5+side*6.69, .524), (.245, 2.72, .109), "bearing steel")
         ship.box("Drive flange", (-3, .5+side*5.44, -.38), (1.43, .29, 1.91), "rim iron")
         ship.box("Bevel gearbox", (-3, .5+side*7.84, -.69), (1.29, 1.29, 1.86), "gunmetal")
         for z in (.08, -1.32):
@@ -725,7 +738,7 @@ def build_skyship(ship):
                         pod.box("Blade", (x, distance * math.cos(a), distance * math.sin(a)),
                                 (depth, end-start, width), finish, rotor, Euler((a, 0, 0)))
     build_chase_battery(ship)
-    for x in range(-6, 4, 3):
+    for x in (0, 3):
         ship.box("Deck fascia", (x, -4.08, 3.04), (2.96, .3, .32), "plank")
         ship.box("Deck beading", (x, -4.18, 3.23), (2.96, .15, .11), "brass")
     # S22. The two feed necks pass above the gears before dropping outboard of the teeth.
@@ -749,11 +762,19 @@ def build_skyship(ship):
     ship.box("Header highlight", (-.96, -5.39, 3.02), (3.2, .075, .085), "copper")
     for x in (-2.19, .27):
         ship.box("Union band", (x, -5.2, 2.87), (.14, .5, .5), "gold")
+    # Return the rail around the aft corner and support it on a shaded tread.
+    ship.box("Catwalk", (-4.81, -3.85, 3.015), (6.62, .85, .27), "dark oak")
+    for i in range(6):
+        ship.box("Catwalk tread", (-7.62+i*.98, -3.84, 3.17), (.95, .81, .08), "gunmetal")
+    for z in (3.33, 3.8):
+        ship.box("Walkway return", (-7.93, -3.57, z), (.12, 1.04, .13), "gunmetal")
+    ship.box("Return post", (-7.93, -3.07, 3.57), (.15, .15, 1.08), "brass")
     for i in range(4):
         x = -7.02+i*1.98
         for z in (3.33, 3.8):
             ship.box("Walkway rail", (x, -4.09, z), (1.99, .13, .14), "gunmetal")
-        ship.box("Walkway brass", (x-.91, -4.09, 3.57), (.21, .29, 1.08), "bronze")
+        ship.box("Walkway brass", (x-.91, -4.09, 3.57), (.15, .22, .99), "brass")
+        ship.box("Walkway cap", (x-.91, -4.09, 4.07), (.21, .27, .074), "brass")
     build_cradle(ship)
     return build_accelerator(ship)
 
@@ -811,12 +832,12 @@ def build_cradle(ship):
         x = -7.36 + .96*i
         for j in range(7):
             block("Bed paving", (x, (j-3)*.94, 4.48), (.955, .935, .24), "gunmetal")
-        block("Bed skirt", (x, -3.23, 4.09), (.95, .32, .58), "red")
+        block("Bed skirt", (x, -3.23, 4.09), (.95, .32, .58), "oxblood")
         block("Plinth nosing", (-7.73, (i-3.5)*.82, 4.09), (.26, .81, .58),
-              "red" if i % 3 else "gunmetal")
+              "oxblood" if i % 3 else "gunmetal")
     for x in (-7.39, -6.43, -5.47):
         for y in (-2.74, 2.74):
-            block("Bed corner", (x, y, 4.82), (.94, .83, .46), "red")
+            block("Bed corner", (x, y, 4.82), (.94, .83, .46), "oxblood")
             block("Corner shoe", (x, y, 5.08), (.96, .86, .12), "gunmetal")
     for y in (-1.58, 1.58):
         block("Recoil runner", (-5.61, y, 4.86), (4.17, .54, .52), "gunmetal")
@@ -856,11 +877,12 @@ def build_cradle(ship):
         block("Instrument border", (-4+sign*.84, -3.39, 6.14), (.24, .3, 3.41), "bronze")
     for i in range(5):
         block("Bed tie", (-7.56+i*1.76, -3.429, 4.14), (.16, .09, .52), "bronze")
-    block("Bed flashing", (-4, -3.45, 4.42), (7.51, .28, .16), "pewter")
+    block("Bed shadow", (-4, -3.48, 3.79), (7.56, .21, .16), "iron")
+    block("Bed flashing", (-4, -3.45, 4.42), (7.62, .42, .16), "pewter")
     for x in (-6.7, -4, -1.3):
-        block("Bed foot", (x, -3.26, 3.48), (1.62, .57, .83), "red")
+        block("Bed foot", (x, -3.26, 3.48), (1.62, .57, .83), "oxblood")
         block("Foot key", (x, -3.58, 3.48), (1.32, .12, .49), "bronze")
-    block("Bed trim", (-4, -3.16, 3.62), (7.19, .42, .66), "red")
+    block("Bed trim", (-4, -3.16, 3.62), (7.19, .42, .66), "oxblood")
     block("Bearing block", (-4, -3.19, 8.45), (1.52, .38, 1.26), "iron")
     block("Bearing pin", (-4, -3.46, 8.45), (1.18, .25, 1.13), "bronze")
     block("Pin recess", (-4, -3.61, 8.45), (.88, .09, .87), "iron")
@@ -980,7 +1002,8 @@ def build_accelerator(ship):
     ship.axle("Rear pilot", -5.56, 0, 0, .197, .09, "rear lamp", receiver)
     spill = art.add_point_light("Pilot spill", Vector((-6.85, 0, 0)), 89, (.074, .73, 1), .55)
     spill.parent = gun
-    ship.axle("Terminal lip", span+.57, 0, 0, 1.812, .083, "gold", barrel, outline=CHAMFERED)
+    ship.axle("Terminal gasket", span-.15, 0, 0, 1.83, .22, "gauge", barrel, outline=CHAMFERED)
+    ship.axle("Terminal lip", span+.42, 0, 0, 1.884, .53, "drive highlight", barrel, outline=CHAMFERED)
     ship.axle("Terminal", span+.22, 0, 0, 1.8, 1.05, "iron", barrel, outline=CHAMFERED)
     ship.axle("Terminal seal", span+.79, 0, 0, 1.54, .09, "coolant", barrel, outline=CHAMFERED)
     return gun
@@ -1585,7 +1608,7 @@ def color_lower_wake(cluster, mats, flight, sample, age, band):
         slot.material = mats[finish]
 
 
-def salvo_round(position, tail, mats, incoming, ember):
+def salvo_round(position, tail, mats, incoming, ember, *, low_amber=False):
     """Anchor the exposed nose face at the path sample, with local +Z pointing aft."""
     root = group("Salvo round", location=position)
     root.rotation_euler = tail.to_track_quat("Z", "Y").to_euler()
@@ -1596,7 +1619,8 @@ def salvo_round(position, tail, mats, incoming, ember):
         art.add_beam_cylinder("Seeker", -axis*.036, axis*.02, .177, mats["seeker"], vertices=8).parent = root
     art.add_box("Missile", axis*.78, Vector((.46, .46, 1.04)),
                 mats["jacket"] if incoming else ember, parent=root)
-    art.add_beam_cylinder("Motor jet", axis*1.30, axis*1.93, .196, mats["core"],
+    jet, length = ("white jet", 2.24) if low_amber else ("core", 1.93)
+    art.add_beam_cylinder("Motor jet", axis*1.30, axis*length, .196, mats[jet],
                           vertices=8, taper_end=.088).parent = root
     art.add_box("Motor band", axis*.97, Vector((.51, .51, .13)), mats["brass"], parent=root)
     for k in range(4):
@@ -2074,6 +2098,9 @@ def sky_fire(gun, mats):
         dust = random.Random(300 + i)
         # Vary the luminous fraction and density independently of the path.
         tint = "pink" if i in (0, 4, 6, 7, 9, 11, 12, 15) else "flare"
+        low_amber = i == 13
+        spark_finish = "gold spark" if low_amber else "wick"
+        flash_tint = "gold spark" if low_amber else tint
         # The lowest strike approaches the camera. Keep its ash clear of the round above.
         wake_scale = 1.13 if i == 15 else (1.44 if i < 8 else 1.53)
         rng = random.Random(61 + i)
@@ -2105,7 +2132,10 @@ def sky_fire(gun, mats):
             finish = lower_ash(i, j) if cold and i >= 8 else None
             ash = finish or "wake"
             exhaust = tint
-            if i < 8 and last-j > burn*.54:
+            # The low amber pass resolves a white core followed by broken golden flecks.
+            if low_amber:
+                exhaust = "gold spark" if last-j > 2 else "flare"
+            elif i < 8 and last-j > burn*.54:
                 exhaust = "rose" if tint == "pink" else "apricot"
             density = min(1, .36 + age*.085) if i < 8 else min(1, .16 + age*.07)
             segment = pos - previous
@@ -2119,7 +2149,7 @@ def sky_fire(gun, mats):
                     offset = Vector([dust.uniform(-.11, .11) for _ in range(3)])
                     size = dust.uniform(.046, .136) if hot else dust.uniform(.15, .33)*density
                     if hot:
-                        size *= 1.55 if i < 8 else 1.4
+                        size *= 1.55 if i < 8 else (1.04 if low_amber else 1.4)
                     fleck = previous + segment*step + offset
                     if hot and (fleck - nose).length < 1.65:
                         continue
@@ -2127,7 +2157,7 @@ def sky_fire(gun, mats):
                                 Vector((size,)*3), mats[exhaust if hot else ash])
             previous = pos
             if j == last:
-                salvo_round(pos, tail.normalized(), mats, last < 106, ember)
+                salvo_round(pos, tail.normalized(), mats, last < 106, ember, low_amber=low_amber)
             elif j < last - burn:
                 spread = rng.uniform(.13, .55) * (.64 + .74*math.sin(t*math.pi))
                 jitter = Vector([dust.uniform(-.21, .21) for _ in range(3)])
@@ -2170,7 +2200,7 @@ def sky_fire(gun, mats):
                             size = spray.uniform(.12, .39)*spread
                             flash = finish in ("warm rose", "gold ash") and spray.random() < .21
                             art.add_box("Lit speck", pos+jitter+offset, Vector((size,)*3),
-                                        mats[tint if flash else glint])
+                                        mats[flash_tint if flash else glint])
                 if i < 8 and age < 6:
                     for _ in range(4):
                         offset = Vector([dust.uniform(-.27, .27) for _ in range(3)])
@@ -2183,7 +2213,8 @@ def sky_fire(gun, mats):
                                           mats[tint], vertices=5, taper_end=.112-.014*age)
                 # Cooling flecks persist in the first puffs behind the bright motor.
                 if i >= 8 and last - burn - j < 4:
-                    art.add_box("Cooling fleck", pos - jitter, Vector((spread*.53,)*3), mats[tint])
+                    art.add_box("Cooling fleck", pos - jitter, Vector((spread*.53,)*3),
+                                mats["honey ash" if low_amber else tint])
                 offset = Vector((rng.uniform(-.28, .28), 0, rng.uniform(-.23, .23)))
                 art.add_box("Cinder", pos + offset, Vector((spread * .65,) * 3), mats[ash])
             else:
@@ -2191,9 +2222,11 @@ def sky_fire(gun, mats):
                 spread *= 1.26 if i < 8 else 1.23
                 if (pos - nose).length < 1.74:
                     continue
+                if low_amber:
+                    spread *= .74 if j % 2 else .89
                 if j < last-2:
                     art.add_box("Incandescent fleck", pos+Vector((0, .14*math.sin(j), .19*math.cos(j))),
-                                Vector((.11,)*3), mats["wick"])
+                                Vector((.11,)*3), mats[spark_finish])
                 jitter = Vector([flecks.uniform(-.115, .115) for _ in range(3)])
                 art.add_box("Rocket exhaust", pos+jitter, Vector((spread*1.52, spread*1.22, spread*1.22)),
                             mats[exhaust])
@@ -2201,7 +2234,8 @@ def sky_fire(gun, mats):
                     art.add_box("Motor core", pos, Vector((spread*1.29,)*3), mats["core"])
                 for _ in range(2):
                     offset = Vector([flecks.uniform(-.26, .26) for _ in range(3)])
-                    art.add_box("Exhaust shard", pos+offset, Vector((spread*.54,)*3), mats["wick"])
+                    art.add_box("Exhaust shard", pos+offset, Vector((spread*.54,)*3),
+                                mats[spark_finish])
         if last < 106:
             continue
         # The lower pink contact is cooling. Keep the three fresh edge strikes bright.
@@ -2764,7 +2798,9 @@ def render_ship(shot, args, output_dir):
         # Lift the visible faces of the engine and accelerator, keeping the keel dark.
         art.add_point_light("Copper bounce", Vector((-6, -16, -1)), 1280, (1, .74, .48), 5)
         art.add_point_light("Cleat bounce", Vector((-21.93, 1.31, 6.1)), 870, (1, .64, .37), 1.2)
-        art.add_point_light("Locker bounce", Vector((-17.65, -3.6, 6.4)), 455, (1, .71, .45), 1.8)
+        art.add_point_light("Bow skylight", Vector((18, -.7, 5.1)), 3130, (.33, .84, 1), 1.9)
+        art.add_point_light("Deck reflection", Vector((14, -.8, 5.25)), 1730, (1, .73, .46), 2.2)
+        art.add_point_light("Locker bounce", Vector((-17.75, -2.8, 6.1)), 720, (1, .71, .45), 1.8)
         art.add_point_light("Vent bounce", Vector((-24, -3, 3)), 550, (.86, .78, .76), 3)
         art.add_point_light("Engine glint", Vector((-6, -17, 5)), 1750, (1, .78, .56), 5)
         art.add_point_light("Deck lantern fill", Vector((-11, -5, 6.6)), 1110, (1, .71, .48), 2.8)
@@ -2907,6 +2943,10 @@ def render_ship(shot, args, output_dir):
                                              emission=(.36, .29, .32), emission_strength=.47)
         mats["warm rose"] = art.solid_material("Incandescent rose", (.72, .24, .39, .54), roughness=.94,
                                                 emission=(1, .05, .36), emission_strength=1.02)
+        mats["white jet"] = art.solid_material("White jet", (1, .58, .56, 1),
+                                                emission=(1, .47, .54), emission_strength=17)
+        mats["gold spark"] = art.solid_material("Motor spark", (1, .61, .11, 1),
+                                                 emission=(1, .59, .104), emission_strength=3.2)
         mats["gold ash"] = art.solid_material("Gold ash", (.81, .55, .28, .51), roughness=.98,
                                                emission=(1, .42, .063), emission_strength=1.14)
         mats["pearl"] = art.solid_material("Pearl ash", (.83, .71, .58, .53), roughness=.98,
@@ -2983,6 +3023,9 @@ def render_ship(shot, args, output_dir):
             grain.append((.29*shade, .17*shade, .094*shade, 1))
         mats["plank"] = art.make_voxel_material("Quarterdeck oak", art.make_pixel_image("Quarterdeck grain", grain),
                                                 metallic=0, roughness=.84, bevel_radius=.012)
+        mats["dark oak"] = painted_plate("Shaded oak", (.213, .113, .068), trim=True)
+        mats["heartwood"] = painted_plate("Fresh oak", (.53, .35, .21), trim=True)
+        mats["oxblood"] = painted_plate("Darkened copper", (.316, .151, .112), trim=True)
         mats["oak cap"] = painted_plate("Oak rail cap", (.365, .237, .132), trim=True)
         mats["belt"] = painted_plate("Belt brass", (.575, .423, .155), trim=True, diagonal=True)
         gun = build_skyship(ship)

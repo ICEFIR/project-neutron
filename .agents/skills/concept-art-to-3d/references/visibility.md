@@ -83,3 +83,9 @@ Compare projected bounds at each crossing. Measure the gap from the neighboring 
 Check the struck object in the story camera and a second view along its side. A bow approaching the camera can hide most of a full hull. Measure the solid hull separately from the glow, then compare the deck steps, bridge and drive against the silhouette. Use the same model, beam endpoint and light rig in both views.
 
 At 10× trace the core to the first receiving face. Check the rim, the reflected light on adjacent plates and the pieces that break the outline. Distinguish a dark head with a luminous tail from an uninterrupted bright ray. A still can leave the direction ambiguous. Record whether you inferred incoming fire or escaping fragments. Check the projected reach of each spray and leave enough dark armor to identify the target at delivery size. Test the effects against the actual face bounds and outward normal before moving the camera.
+
+### Confirm the sampled surface before changing a material
+
+A small marker can fall on a latch instead of its recessed seat, or one collar behind the muzzle. At 10× locate both sides of the boundary in the painting. Trace the model camera ray at the marker and record the first object, face finish and nearby materials. Use separate rays on the raised feature, its shadow and the next repeated part. Compare the display colors only after those identities agree. A bright fleck or thin rim may occupy only a few pixels of a median patch.
+
+When a marker moves, record why and sample both renders again at the corrected location. Keep the reference point fixed. Report any gain from correcting the marker separately from a gain due to modeling or lighting. For a jet, inspect the fin, white core, cooling sparks and ash individually. A main-hull ray cannot identify transparent effects or a different craft.

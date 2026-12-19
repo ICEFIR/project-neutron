@@ -503,6 +503,20 @@ def surface_table(scene, parts, prefix):
             obj, material = sample(x, y)
             if material != finish:
                 raise ValueError(f"At {(x, y)} hit {obj} ({material}), expected {finish}")
+        # Check small neighbors independently. A ray on the last gold winding
+        # once stood in for the dark terminal while their crops overlapped.
+        for x, y, part, finish in (
+            (167, 491, "Cargo diagonal", "Fresh oak"),
+            (214, 468, "Locker knob", "Gilt seams"),
+            (389, 473, "Walkway return", "Cradle iron"),
+            (430, 464, "Walkway cap", "Gear brass"),
+            (648, 398, "Foredeck board", "Fresh oak"),
+            (703, 284, "Terminal lip", "Gilt seams"),
+            (703, 287, "Terminal gasket", "Sight markings"),
+        ):
+            obj, material = sample(x, y)
+            if (obj.split(".")[0], material) != (part, finish):
+                raise ValueError(f"Expected {part} in {finish} at {(x, y)}, got {obj} in {material}")
         # S45. A single marker cannot distinguish a clamp from its adjacent opening.
         crown = ((386, 335, "Oxidized clamp iron"), (397, 330, "Sea glass"),
                  (407, 330, "Oxidized clamp iron"), (416, 325, "Amber glass"),
@@ -533,9 +547,15 @@ def surface_table(scene, parts, prefix):
                 "S48": "Winding copper", "S49": "Cyan conductor",
                 "L13": "Amber sight glass", "L14": "Amber sight glass",
                 "L15": "Amber sight glass", "L16": "Recoil gold"}
+    faces = {"S05": ("Cargo", "Oak rail cap"), "S06": ("Locker clasp", "Cradle iron"),
+             "S21": ("Catwalk", "Shaded oak"), "S27": ("Chase gun", "Stove plates"),
+             "S31": ("Outrigger rib", "Bearing steel"), "S39": ("Bed corner", "Darkened copper"),
+             "S50": ("Terminal", "Blackened hull iron")}
     for key, (name, _, marker, *_) in report.items():
         x, y = point(marker)
         obj, material = sample(x, y)
+        if key in faces and (obj.split(".")[0], material) != faces[key]:
+            raise ValueError(f"Recheck {key} at {marker}: hit {obj} in {material}, expected {faces[key]}")
         if key == "S37" and obj != "Rotor boss.001":
             raise ValueError(f"Check the exposed forward hub at {marker}, hit {obj}")
         if key in expected and material != expected[key]:

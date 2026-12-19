@@ -54,6 +54,21 @@ Both scenes use original 16×16 textures on a culled valley mesh. A close camera
 
 **Aft deck.** The horizontal interval from the stern cleat S03 to rear pilot S43 measures 240 pixels in the painting and 239 in the new frame, up from 206. Refit the containment field to the entire ship after moving the stern. The tall near stack at 304,437 is a different outlet from the marked far stack.
 
+**Which surface is lit?** In `c3d1f65` the S06 marker hit a gold stud, S21 a post, S50 the preceding gold winding and S59 the white core. At 10× the painted samples fall on the latch surround, floor edge, terminal iron and fin against the jet. S39 now samples the aft end of the same return. Keep the painting fixed. The following graded RGB medians compare the painting, that earlier frame and the revision in eight-pixel squares on the 1344 grid. Both renders use the revised coordinates.
+
+| Part | Render point | Painting | Earlier | Revised |
+|---|---|---|---|---|
+| box (S05) | 159,493 | 137/87/52 | 90/55/39 | 137/83/51 |
+| clasp (S06) | 225,480 | 94/64/38 | 164/106/45 | 91/62/43 |
+| floor edge (S21) | 438,484 | 62/35/26 | 105/65/47 | 72/50/42 |
+| tube (S27) | 643,391 | 169/134/101 | 117/97/77 | 160/140/118 |
+| rib (S31) | 505,535 | 122/98/86 | 75/67/59 | 92/82/74 |
+| aft corner (S39) | 399,453 | 56/42/41 | 117/51/41 | 72/43/37 |
+| terminal (S50) | 700,293 | 137/165/167 | 130/157/162 | 128/156/159 |
+| fin edge (S59) | 1047,438 | 192/146/133 | 188/146/118 | 185/146/134 |
+
+The terminal color was already close. The wider lip and the thin blue gasket change the outline. The rib patch includes dark grooves. Two rows higher the steel reads 110/98/89 at (506,533). The motor core at (1053,435) moved from 255/220/206 to 255/244/242 against 254/252/252 at (1049,435). The first amber patch at (1066,431) is too dim at 239/172/129 against 251/223/163 at (1062,432). The painted fin and jet boundary is approximate. A ray through the main ship alone cannot identify a missile.
+
 **Stern at 10×.** Follow the copper post up to its elbow and across to the yellow cap. The crosspiece extends across the beam. In the previous pose it pointed nearly at the camera. The painting supports a short handling arm. The earlier winch was speculative and hid the fence. The revised deck has three courses of oak across five widening steps, two rails with short returns and a single framed crate beside a tool box. The locker stud lies above the red case. On the saved mesh, independent rays at (64,491), (80,514), (159,493), (223,480) and (231,504) reach brass, copper, oak, the gilt latch stud and red copper respectively. The transparent grid still passes over the elbow. The shorter exhaust carries the steam in each bank. The tall stacks have narrower rims and two dark bands. Their plume routing is an interpretation.
 
 **Skybattle at shot scale.** The aft deck has more room and the rudder sits closer to the painted station. Lowering the aft ports and pitching the hull by 0.042 radians around the trunnion improved the overlap with the belt. The post center is now two pixels right and five above its target. The foredeck carries a fifteen-block timber bulwark and four diminishing twin mounts. The ports sit closer together, leaving a continuous stretch of brass below the smaller bow socket. The near drive now fills the gap between the gears and the lower hull. The final step is still sharper than painted. The intake slots are visible between projecting stiles. The two rows of flues and the aisle between them are clear from above. In the shot the forward outlet nearly touches the breech silhouette. Each triangular support now has one inclined plane, a recessed panel and a square foot. At full frame the feet still read as blocks. The rear bell reads narrower and the new wear marks are more evenly distributed than the painted highlights. The shield now shows faint cells behind the brighter front lattice near the crown. The crown and limbs now follow the painting closely at shot scale. At 10× the individual cells, the exhaust and the shadows between crates still differ.
@@ -111,7 +126,7 @@ At two-pixel spacing on the same grid, the western, middle and eastern crowns sh
 |---|---|---|---|---|
 | Western spruce | 1198,462 to 1212,478 | 108/82/50 | 146/102/61 | 123/82/46 |
 | Middle spruce | 1266,461 to 1281,477 | 116/86/54 | 144/98/57 | 121/81/44 |
-| Snow shelf | 1172,483 to 1214,496 | 153/124/107 | 158/125/101 | 172/149/136 |
+| Snow shelf | 1172,483 to 1214,496 | 153/124/107 | 158/125/101 | 172/149/135 |
 | Rock wall | 1188,540 to 1260,588 | 104/73/56 | 114/85/62 | 107/78/59 |
 | Ravine | 1140,604 to 1270,661 | 98/70/52 | 74/58/33 | 111/80/63 |
 | Pine terrace | 1150,681 to 1290,747 | 58/47/31 | 24/18/10 | 58/45/27 |
@@ -171,7 +186,7 @@ Compare the graded RGB medians for the bright turn from (1150,544) to (1172,562)
 | S03 | Stern post | 80,514 | 80,514 | Close | The short red post supports an overhanging horizontal yellow head above the deck edge. | Keep the projecting head inside the measured shield envelope. |
 | S04 | Quarterdeck | 158,534 | 158,523 | Close | Three staggered timber courses turn behind the cargo. The two low rails now follow the steps. | Expose more of the second tread on a deck-level shot and check access behind the post. |
 | S05 | Crate stack | 159,493 | 159,493 | Close | An oak box carries a diagonal brace and light battens behind the low fence. The far case is partially hidden. | Keep the lift path clear of the neighboring stack and locker lid. |
-| S06 | Brass chest | 225,480 | 223,480 | Close | A separate gold lid and bright stud stand above the russet case. The body sits partly behind it, as painted. | A future lid hinge should open away from the red case. |
+| S06 | Brass chest | 225,480 | 225,480 | Close | A raised knob sits on a dark inset inside the gilt lid. A separate clasp and two gold straps face the low russet case. The body sits partly behind it, as painted. | A future lid hinge should open away from the red case. |
 | S07 | Red case | 231,504 | 231,504 | Close | The small warm red box has its own projecting lip and breaks the group of tan stores. | Preserve its separate footprint. Color provides no evidence of explosives. |
 | S08 | Machinery bank | 286,480 | 286,480 | Close | Two rows of five grey plates frame two recessed dark sockets with a gold fitting between them. The plates now have a mottled grey face. The seams are heavier than the painted joints. | Keep a service aisle in front of the two sockets when dressing the deck. |
 | S09 | Short funnels | 252,433 | 252,433 | Close | The foreground pair has a short open lip and a taller banded outlet. The second bank rises behind the cargo across the central aisle. Both banks have a low seat and a raised step under the tall stack. | Keep the plume origins aligned with the individual rims. |
@@ -196,13 +211,13 @@ Compare the graded RGB medians for the bright turn from (1150,544) to (1172,562)
 
 | ID | Part | Art | Render | Result | Comparison | Mechanical or visual follow-up |
 |---|---|---|---|---|---|---|
-| S21 | Service walkway | 438,484 | 432,478 | Close | Thin dark rails run above the gold gears with individual bronze posts. Most of the space behind them is in shadow. | Verify crew width against the bed feet before assigning a walkable route. |
+| S21 | Service walkway | 438,484 | 438,484 | Close | Thin iron rails return around the corner above shaded oak. Brass post caps pick up the light. The gap between the gun bed and the rail is narrow. | Verify crew width against the bed feet before assigning a walkable route. |
 | S22 | Copper header | 520,474 | 524,470 | Close | The copper return sits below the mount above the gear teeth. Brass collars join two raised valves to a finer bypass. The two valves are a modeling choice. The painted rear connection is indistinct. | Follow the hidden connections into the machinery before defining a fluid loop. |
 | S23 | Forward ports | 653,460 | 657,458 | Close | The four square port insets now sit in a compact group above paired red pipes. The small plug near the bow stands apart. | Preserve the paired spacing when shortening the foredeck. |
 | S24 | Bow taper | 695,436 | 696,436 | Close | The brass strip follows an unbroken iron course to the cutback. The rail terminates just behind the one-block stem. The painting softens this corner with glare. | Compare the tip in plan against the two forward pedestals before narrowing it again. |
 | S25 | Bow projection | 714,493 | 714,493 | Close | A shorter projecting shelf ends in a warm metal shoe. It sits lower than the painted end but closer to the correct station. | Keep both side brackets clear of the terminal rail and of the cooling echo in projection. |
 | S26 | Raised chase gun | 555,400 | 555,401 | Close | A raised oak base carries a single dark hood with two sloping gold straps. The paired tubes nearly overlap. The painting has a brighter platform edge. | Keep the raised station above its neighbor. Both forward rays clear. |
-| S27 | Forward battery | 648,398 | 643,391 | Close | The lower hood clears the raised mount in profile. Its visible tube crosses the railing. The two smaller stations have steel cheeks and read more distinctly than painted. | All eight centerlines clear in this pose. Test traverse and physical projectile width separately. |
+| S27 | Forward battery | 648,398 | 643,391 | Close | The lower hood clears the raised mount in profile. Its pewter tube crosses the railing above sunlit boards. The two smaller stations have steel cheeks and read more distinctly than painted. | All eight centerlines clear in this pose. Test traverse and physical projectile width separately. |
 | S28 | Foredeck rail | 732,385 | 732,383 | Close | Two thin spruce courses and small brass caps follow the stepped taper. Both horns remain visible on either side of the handling gap. Their silhouette is darker than painted. | Keep the working end open between the cleats. |
 
 ### Propulsion
@@ -211,7 +226,7 @@ Compare the graded RGB medians for the bright turn from (1150,544) to (1172,562)
 |---|---|---|---|---|---|---|
 | S29 | Main gear | 487,532 | 476,498 | Close | The large wheel sits behind the square outrigger flange. The brass rim still catches more light at the left edge. | Retain tooth pitch and check a full engagement cycle before driving the wheel. |
 | S30 | Intermediate gears | 564,514 | 555,519 | Close | The smaller wheels share the lowered shaft line. The old marker looked through to hull iron. Check the visible teeth at the mesh. | Preserve the 20, 16 and 10 tooth sequence and test phase over time. |
-| S31 | Outrigger | 509,542 | 505,535 | Close | The dark capped beam runs from the large hub into the gearbox behind the copper shell. Its face looks heavier than the painting. | The box locates a right-angle transfer. A cutaway would require internal gearing. |
+| S31 | Outrigger | 509,542 | 505,535 | Close | Three pale steel ribs run from the large hub over the dark beam. Its vertical face still looks heavier than the painting. | The box locates a right-angle transfer. A cutaway would require internal gearing. |
 | S32 | Bearing stack | 518,589 | 518,589 | Close | Dark and grey stepped collars narrow to the aft shaft. The dark blade roots interrupt the last rim. | Keep the shaft separate from the fixed outer rims. |
 | S33 | Copper casing | 552,577 | 555,577 | Close | Brown copper surrounds the raised hatch, dark lock and pale rivets. The inset panel on top is an inferred vent. | Preserve the visible gap between each lock and the rotating hub. |
 | S34 | Gold-faced saddle | 587,563 | 587,563 | Close | Three gold levels have narrow raised lips, fluted returns and a dark cut face. The square plate surrounds a recessed opening. Wear on the painted crown is more irregular. | Keep the straps on the casing and preserve access to the plug. |
@@ -224,7 +239,7 @@ Compare the graded RGB medians for the bright turn from (1150,544) to (1172,562)
 
 | ID | Part | Art | Render | Result | Comparison | Mechanical or visual follow-up |
 |---|---|---|---|---|---|---|
-| S39 | Foundation | 399,453 | 410,451 | Close | Dark paving rests on a tiled red skirt with a thin projecting lip. The skirt is brighter red than the painted plinth. | Anchor the three feet into the deck while preserving passage along the bed. |
+| S39 | Foundation | 399,453 | 399,453 | Close | Dark paving rests on a tiled red skirt with a thin projecting lip. The darker copper courses sit above a recessed line of iron. The aft corner is still warmer than painted. | Anchor the three feet into the deck while preserving passage along the bed. |
 | S40 | Cheek brace | 441,423 | 446,425 | Close | The upper edge of each thick plate runs straight down from the post. A narrow dark rim frames a lighter triangular inset. The red inserts have narrow gold seams. | Check cheek clearance through elevation before rotating the gun. |
 | S41 | Trunnion | 475,387 | 476,382 | Close | A dark inset surrounds a square gold head inside nested frames. Its center moved from 454,373 to 476,382. The cap projects farther than in the painting. | Keep the shafts centered at the common local mount height of 7.69. |
 | S42 | Vertical instrument | 472,418 | 472,418 | Close | A bronze divider separates two dark channels. Short cyan ticks replace the exposed ladder. Their spacing is more regular than painted. | Keep the scale marks separate after bloom. |
@@ -235,7 +250,7 @@ Compare the graded RGB medians for the bright turn from (1150,544) to (1172,562)
 | S47 | Field collars | 562,336 | 562,336 | Close | The lit gold top turns through a broad diagonal to a vertical panel and a dark lower bevel. These faces narrow in projection. | Maintain the 1.87-block pitch in model space. |
 | S48 | Copper windings | 521,344 | 523,344 | Close | Three red raised ribs follow the sloping shoulder and vertical face of each bay. The shaded ribs nearest the flash merge more than in the painting. | Preserve space for the conductor beds through each winding group. |
 | S49 | Luminous bus | 547,345 | 547,348 | Close | Two longitudinal cyan rows cross the upper bevels and side panels. Both disappear under successive bands along the barrel. | Check continuity at the final collar when changing run length. |
-| S50 | Terminal collar | 697,295 | 687,297 | Close | A dark terminal rim carries a narrow gold lip and a cyan edge immediately before the burst. | Keep the terminal seal concentric with the muzzle flash. |
+| S50 | Terminal collar | 697,295 | 700,293 | Close | A dark terminal rim carries a narrow gold lip and a cyan edge immediately before the burst. | Keep the terminal seal concentric with the muzzle flash. |
 
 ### Field and salvo
 
@@ -249,7 +264,7 @@ Compare the graded RGB medians for the bright turn from (1150,544) to (1172,562)
 | S56 | Impact rings | 721,630 | 721,631 | Close | A blue outer ring and brighter inner loop surround the amber strike. The pink wake curls below a separate ivory round. The painted center blends more softly into the trail. | Keep the four hot contacts on the sphere and avoid duplicating the incoming bodies. |
 | S57 | Residual ripple | 807,524 | 807,524 | Close | Two stepped loops surround pale flecks below the hot strike. The painted echo has more irregular gaps. | Use this as a cooling phase, with lower intensity and a separate lifetime. |
 | S58 | Incoming round | 899,345 | 899,345 | Close | An ivory jacket and dark octagonal nose now separate from the pale exhaust. A dark seeker sits inside the tapered iron rim. The copper fins and pale side are visible. A 16 × 16 tile breaks up the pale side. The painted wake is broader. | Keep the tail tangent to the curved path and the incoming head outside the shell. |
-| S59 | Exhaust and wake | 1042,438 | 1053,435 | Close | Amber and rose ash distinguish overlapping motors before fading to grey. The 17 main trajectories remain fixed. Three small trails curve beneath the beam. The faintest foreground trail fades in the ravine. The bright outer turn is smoother than painted. | Break up the exhaust spacing by age and vary smoke opacity in a moving shot. |
+| S59 | Exhaust and wake | 1042,438 | 1047,438 | Close | The low amber jet starts white and breaks into yellow sparks over shaded ash. The cooler section is still smoother than painted. The 17 main trajectories remain fixed. Three small trails curve beneath the beam. The faintest foreground trail fades in the ravine. The bright outer turn is smoother than painted. | Break up the exhaust spacing by age and vary smoke opacity in a moving shot. |
 | S60 | Target impact | 1084,179 | 1084,179 | Close | A white core hits the forward armor. One stepped ring surrounds the white center. The spray breaks through the upper arc in two tall fans. The armored bow overlaps the stepped bridge. The near drive separates from the next bow. Its stepped paddles remain slightly pale and the cap is foreshortened. | Check the target surface at every frame before tying the strike to a moving vessel. |
 
 ## Leviathan
@@ -385,6 +400,6 @@ The previous trial used the origins of `Muzzle frame` and `Glazing bar.025`. Mov
 The viewer checks these SHA-256 digests before pairing crops. Reinspect changed images before replacing their digests.
 
 - `banner-skybattle.jpg` `41f1af29d37059a67d5eafbfb3ea273475de42b22940e94683fca8963b25f69a`
-- `render-blender-skybattle.png` `ea06a7830161e91e043a51b4e39376269917980f62613c9a933538b60a545a12`
+- `render-blender-skybattle.png` `e6f240a00c754549677cb0d0fb7d7c0b087fa00004cd17a6d91ab963e48602b4`
 - `concept-super-cannon.jpg` `6aa930ca0fe680e1d2c9ba2c488a8da56ccddfe5f5a63370b4b775900f7c8e1e`
 - `render-blender-super-cannon.png` `ddf9f1aaf1bbe433ea3c4f84e983a6be57f61c374ba5375e5adb60f8df3046cc`
