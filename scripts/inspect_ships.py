@@ -545,6 +545,13 @@ def surface_table(scene, parts, prefix):
                 raise ValueError(f"S45 at {(x, y)} hit {obj} ({material}), expected {finish}")
         print("S45 four iron clamps and three sight insets visible")
 
+    else:
+        for x, y, label in ((1072, 353, "Chart glazing"), (1054, 397, "Pilot brow"),
+                            (929, 277, "Inspection hatch"), (1022, 252, "Inspection hatch")):
+            obj, _ = sample(x, y)
+            if obj.split(".")[0] != label:
+                raise ValueError(f"Expected {label} at {(x, y)}, found {obj}")
+
     still = ART / SHOTS[prefix][3]
     rgb = frame_sampler(still)
     yield '<h2>First ship face at each marker</h2>'
@@ -568,10 +575,21 @@ def surface_table(scene, parts, prefix):
              "S21": ("Catwalk", "Shaded oak"), "S27": ("Chase gun", "Stove plates"),
              "S28": ("Stem rail", "m_spruce"),
              "S31": ("Outrigger rib", "Bearing steel"), "S39": ("Bed corner", "Darkened copper"),
-             "S50": ("Terminal", "Blackened hull iron")}
-    for key, (name, _, marker, *_) in report.items():
+             "S50": ("Terminal", "Blackened hull iron"),
+             "L29": ("Chain post", "Gantry brass"), "L30": ("Crane leg", "Cast bronze"),
+             "L31": ("Truss", "Gantry brass"), "L32": ("Gantry end", "Cast bronze"),
+             "L33": ("Upper link", "Citadel iron"), "L34": ("Hoist cover", "Cast bronze"),
+             "L35": ("Load", "Gantry brass"), "L36": ("Hoist cover", "Cast bronze"),
+             "L37": ("Chain link", "Citadel iron"), "L38": ("Load", "Gantry brass"),
+             "L40": ("Post shoe", "Bilge andesite"), "L57": ("Bridge deck", "Citadel iron"),
+             "L58": ("Pilot window", "Bridge glass")}
+    for key, (name, _, marker, verdict, *_) in report.items():
         x, y = point(marker)
         obj, material = sample(x, y)
+        # S58 is a separate flight rig. Only the main ship is in this tree.
+        if (obj == "Outside ship" and verdict in {"Close", "Partial"}
+                and targets[key][1] != "Effect" and key != "S58"):
+            raise ValueError(f"Recheck {key} at {marker}: hardware marker missed the ship")
         if key in faces and (obj.split(".")[0], material) != faces[key]:
             raise ValueError(f"Recheck {key} at {marker}: hit {obj} in {material}, expected {faces[key]}")
         if key == "S37" and obj != "Rotor boss.001":

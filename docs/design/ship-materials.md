@@ -23,7 +23,7 @@ Two tentative brass targets remain open. The small S14 rim uses darker cast bron
 
 **Leviathan glass and gold.** A solid raw gold block could explain the warm mottling in L13–L15. The narrower straight rims and the change from dark seal to bright pool favor a separate Neutron sight glass with a gold frame. The current model uses one procedural surface for both liquid and glass. A cutaway or second angle showing opaque plates would change the choice. After widening the joints the old far marker at (675,399) hit gold. At (680,399) the center and 71 of 81 local rays hit glass. For L46 the center hits the recessed pane while 46 of 81 rays hit iron. Compare its uncovered orange center to L48 before proposing a different lamp block.
 
-**Leviathan fittings.** L16 at (842,381) hit the new bronze shoe. Moving three pixels up and one right locates the gold retaining rail at (843,378). L35 and L38 are tentative brass interpretations. The model uses the brighter Recoil gold tile on both bodies, iron slings and bronze caps. Compare those bodies with the more muted Gantry brass cases on the L39 rack before deriving any inventory or recipe.
+**Leviathan fittings.** L16 at (842,381) hit the new bronze shoe. Moving three pixels up and one right locates the gold retaining rail at (843,378). L35 and L38 are tentative brass interpretations. Both bodies use Gantry brass with iron slings and bronze caps. Compare the muted yellow against the L39 brass cases and brighter gold tips before inferring common ammunition.
 
 ## Skybattle stern and deck
 

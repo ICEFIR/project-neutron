@@ -90,9 +90,4 @@ A small marker can fall on a latch instead of its recessed seat, or one collar b
 
 When a marker moves, record why and sample both renders again at the corrected location. Keep the reference point fixed. Report any gain from correcting the marker separately from a gain due to modeling or lighting. For a jet, inspect the fin, white core, cooling sparks and ash individually. A main-hull ray cannot identify transparent effects or a different craft.
 
-### Check relief and direction at 10×
-
-- For a raised ring, trace the exposed strip against its neighbor, the shadow on the smaller cylinder and the offset of the next rim. Compare these widths locally. A correct repeat count and outer diameter can still leave the winding almost flush. Check stair corners separately from continuous bevels.
-- Check a pointed bow in plan and in the shot. Mark where the lower hull ends, where the rails converge and which cheek hides the tip. A long overhang can project as a square wall. Recheck clearance after changing the taper.
-- Separate surface grain from seams. Compare a plain patch inside each material, then the boundary and any deliberate diagonal stripe. Reduce random contrast independently of rim shading.
-- For every moving object mark its leading end, motor, recent trail and destination. Trace both directions through a crossing before assigning sides. Verify the actual nose orientation and contact count independently of projected center. Record unseen launch points as inference.
+See [Recheck after every change](regression.md) for sampling the revised shot, measuring relief, and following motion through crossings.

@@ -194,19 +194,47 @@ class Ship:
             if pending:
                 raise ValueError(f"Detached crane part: {next(iter(pending)).name}")
 
-        girders = [o for o in parts if o.name.startswith("Girder")]
-        posts = [o for o in parts if o.name.startswith("Chain post")]
-        hoists = [o for o in parts if o.name.split(".")[0] == "Hoist"]
-        if len(girders) != 2 or len(posts) != 2 or len(hoists) != 2:
-            raise ValueError("Check both gantry chords, chain posts and hoists")
-        upper, lower = sorted(girders, key=lambda obj: obj.location.z, reverse=True)
-        for post in posts:
+        def members(label):
+            return [o for o in parts if o.name.split(".")[0] == label and not o.hide_render]
+
+        def ordered(label, axis):
+            pair = members(label)
+            if len(pair) != 2:
+                raise ValueError(f"Expected two visible {label} members")
+            return sorted(pair, key=lambda o: o.location[axis])
+
+        lower, upper = ordered("Girder", 2)
+        back_low, back_high = ordered("Rear chord", 2)
+        # A solid slab can pass a connectivity test while filling every opening.
+        for front, rear in ((lower, back_low), (upper, back_high)):
+            if bounds(rear)[0][0] - bounds(front)[0][1] < .8:
+                raise ValueError("Keep the front and rear chords separated")
+        if len(members("Truss")) != 80 or len(members("Cross web")) != 80:
+            raise ValueError("Keep crossed braces across all twenty gantry bays")
+        for end in ordered("Gantry end", 1):
+            for rail in (lower, upper, back_low, back_high):
+                connected([rail, end], rail)
+        for post in ordered("Chain post", 1):
             connected([upper, post], upper)
-        for hoist in hoists:
-            children = list(hoist.children)
-            for name, count in (("Spreader", 1), ("Sling eye", 2), ("Sling", 2), ("Transit lock", 2), ("Load", 1)):
+        for sill, shoe in zip(ordered("Crane sill", 1), ordered("Post shoe", 1)):
+            connected([sill, shoe], sill)
+            legs = [o for o in members("Crane leg") if abs(o.location.y-shoe.location.y) < .6]
+            if len(legs) != 2:
+                raise ValueError("Each crane shoe needs two upright legs")
+            for leg in legs:
+                connected([leg, sill], sill)
+            connected([*legs, lower, back_low, shoe], shoe)
+        for hoist, intervals in zip(ordered("Hoist", 1), (24, 3)):
+            children = [o for o in hoist.children if not o.hide_render]
+            # Each interval has two sides and two ends in each of the two falls.
+            for name, count in (("Trolley", 1), ("Spreader", 1), ("Sling eye", 2), ("Sling", 2),
+                                ("Transit lock", 2), ("Load", 1), ("Chain link", 4*intervals),
+                                ("Chain end", 4*intervals)):
                 if sum(obj.name.split(".")[0] == name for obj in children) != count:
                     raise ValueError(f"Check {name} on {hoist.name}")
+            carriage, = [o for o in children if o.name.split(".")[0] == "Trolley"]
+            for rail in (lower, back_low):
+                connected([rail, carriage], rail)
             connected([lower, *children], lower)
 
     def hull(self, siege):
@@ -354,8 +382,8 @@ class Ship:
 
     def bridge(self):
         # Each upper storey steps aft. The forward pilot windows face the crane.
-        for level, (front, back, half) in enumerate(((30, 56, 5), (32, 50, 4), (34, 47, 4),
-                                                     (35, 45, 3), (36, 44, 3), (37, 43, 2))):
+        for level, (front, back, half) in enumerate(((27, 56, 5), (29, 50, 4), (31, 47, 4),
+                                                     (33, 45, 3), (35, 44, 3), (36, 43, 2))):
             z = 3 + level*2.18
             for x in range(front, back):
                 for side in (-1, 1):
@@ -1143,16 +1171,20 @@ def battery_axes(turret):
 
 def hoist(ship, y, half_length, links):
     """Two fall chains support a spreader. The sling bands sit directly below its ends."""
-    trolley = group("Hoist", ship.root, (GANTRY_X, y, 5.72))
+    trolley = group("Hoist", ship.root, (GANTRY_X, y, 5.03))
     ship.box("Trolley", (0, 0, 15.55), (1.6, 1.65, .72), "iron", trolley)
-    ship.box("Hoist cover", (-.84, 0, 15.55), (.16, 1.22, .59), "bronze", trolley)
+    ship.box("Hoist skirt", (0, 0, 15.19), (1.68, 1.72, .18), "bronze", trolley)
+    ship.box("Hoist cover", (-.84, 0, 15.55), (.16, 1.36, .68), "bronze", trolley)
     ship.box("Inspection hatch", (-.95, 0, 15.55), (.08, .84, .34), "iron", trolley)
+    ship.box("Hatch pull", (-1.011, 0, 15.56), (.07, .41, .062), "brass", trolley)
+    for sign in (-1, 1):
+        ship.box("Hatch stile", (-.947, sign*.514, 15.55), (.13, .087, .57), "brass", trolley)
     # The inner weight travels higher to clear the wheel in the firing view.
     # First link rises from the spreader. The final link meets the trolley floor.
     lift = 4.14 - links * .23
     band = half_length - .28
     ship.box("Spreader", (0, 0, 11.16+lift), (2*band+.32, .28, .19), "bronze", trolley)
-    ship.axle("Load", 0, 0, 10.32+lift, .57, 2*half_length, "gold", trolley)
+    ship.axle("Load", 0, 0, 10.32+lift, .57, 2*half_length, "brass", trolley)
     for side in (-1, 1):
         # Rigid anti-sway links for the locked firing pose.
         ship.spar("Transit lock", (side*.69, 0, 15.24), (side*band, 0, 11.16+lift), .104, "andesite", trolley)
@@ -1293,7 +1325,7 @@ def build_siege(ship):
     ship.spar("Stern knee", (70, -4.5, 2.72), (73, -4.5, 4.94), .19, "iron")
     # A continuous lower gallery and signal yard connect the two bridge wings.
     for side in (-1, 1):
-        for x in range(31, 56):
+        for x in range(28, 56):
             ship.box("Bridge skirting", (x, .5+side*5.62, 3.66), (.97, .45, 1.32), "gunmetal")
     # Carry the mast through the forward corner of the pilothouse roof.
     mast = (37.5, 2, 22)
@@ -1306,6 +1338,22 @@ def build_siege(ship):
         for x in (36.68, 38.32):
             ship.box("Lookout post", (x, 2+side, 21.99), (.1, .12, .85), "iron")
         ship.box("Lookout rail", (37.5, 2+side, 22.4), (1.74, .12, .1), "bronze")
+    for level, front in ((2, 31), (4, 35), (5, 36)):
+        x = front-.72
+        z = 5.14+level*2.18
+        width = 11-level
+        ship.box("Pilot brow", (x, .5, z), (.51, width, .31), "bronze")
+        for y in (-.35*width, .35*width):
+            ship.spar("Pilot knee", (x+.71, .5+y, z-.86), (x, .5+y, z), .162, "iron")
+    # A stepped pilot shelter fills the gap between the top gallery and signal yard.
+    ship.box("Chart house", (37.45, 1.14, 16.7), (3.98, 3.46, 1.31), "andesite")
+    ship.box("Chart sill", (37.45, 1.14, 17.28), (4.23, 3.72, .18), "bronze")
+    ship.box("Chart glazing", (37.45, 1.14, 17.69), (3.81, 3.31, .68), "glass")
+    for i in range(5):
+        ship.box("Chart mullion", (35.52, -.46+i*.8, 17.69), (.14, .13, .71), "iron")
+        ship.box("Chart mullion", (35.6+i*.93, -.54, 17.69), (.13, .14, .71), "iron")
+    ship.box("Chart eave", (37.45, 1.14, 18.12), (4.71, 4.26, .23), "iron")
+    ship.box("Signal pedestal", (37.38, 1.68, 18.94), (2.66, 2.72, 1.43), "andesite")
     ship.box("Lookout cabin", (37.5, 2, 20.19), (2.84, 3.12, 1.13), "iron")
     for y in (1, 1.66, 2.32, 2.98):
         ship.box("Lookout light", (36.06, y, 20.29), (.1, .44, .36), "lantern")
@@ -1354,51 +1402,67 @@ def build_siege(ship):
                 ship.box("Ogive", (x, y, 5.18 + .2 * i), (.81 - i * .138, .81 - i * .138, .21), "gold")
     station = GANTRY_X
     # Leave room for the rotating gear teeth and both rows of shells.
-    for y in (-8.5, 8.5):
+    for y in (-8.5, 11.5):
         side = math.copysign(1, y)
-        ship.box("Crane sill", (station, side * 7.31, 2.75), (3.7, 3.5, .53), "iron")
+        outer = y + side*.64
+        inner = side*5.56
+        ship.box("Crane sill", (station, (inner+outer)/2, 2.75), (3.7, abs(outer-inner), .53), "iron")
+        # Cross the forward face and leave alternating diagonals on the outside.
+        edge = y + side*.51
         for x in (station-.5, station+.5):
-            ship.spar("Crane knee", (x, side * 6, .36), (x, y, 2.58), .36, "andesite")
-            ship.box("Crane leg", (x, y, 12.86), (.3, .35, 19.72), "brass")
-        for i in range(20):
-            ship.spar("Brace", (station-.5 + i % 2, y, 3 + i), (station+.5 - i % 2, y, 4 + i), .19, "brass")
-            ship.box("Brace tie", (station, y, 3 + i), (1.23, .28, .12), "iron")
-        for dy in (-.55, .55):
-            ship.box("Lattice chord", (station-.58, y+dy, 12.78), (.17, .17, 19.64), "bronze")
-        for i in range(19):
-            dy = .53 if i%2 else -.53
-            ship.spar("Lattice web", (station-.58, y-dy, 3+i), (station-.58, y+dy, 4+i), .14, "brass")
-            ship.box("Lattice tie", (station-.58, y, 3+i), (.14, 1.23, .11), "bronze")
-        ship.spar("Stay", (station+.5, y, 21.72), mast, .055, "iron")
-        ship.spar("Gantry foot", (station-.5, y, 7), (station+1.5, y, 3), .38, "copper")
-    for z in (21.72, 22.72):
-        ship.box("Girder", (station, 0, z), (1.35, 20, .3), "brass")
+            ship.spar("Crane knee", (x, side*6, .36), (x, edge, 2.58), .36, "andesite")
+            ship.box("Crane leg", (x, edge, 12.86), (.23, .23, 19.72), "bronze")
+        ship.box("Lattice chord", (station-.5, y-side*.51, 12.86), (.21, .21, 19.72), "bronze")
+        for i in range(18):
+            z = 3+i
+            ship.spar("Brace", (station-.5+i%2, edge, z), (station+.5-i%2, edge, z+1), .14, "brass")
+            ship.box("Brace tie", (station, edge, z), (1.19, .18, .12), "iron")
+            for dy in (-.51, .51):
+                ship.spar("Lattice web", (station-.5, y-dy, z), (station-.5, y+dy, z+1), .11, "bronze")
+            ship.box("Lattice tie", (station-.5, y, z), (.14, 1.19, .12), "bronze")
+        if side < 0:
+            ship.spar("Stay", (station+.5, edge, 21.72), mast, .055, "iron")
+        else:
+            for dx in (-.5, .5):
+                ship.spar("Far davit stay", (station+dx, edge, 22.72), (station-.54, 13, 24.54), .11, "bronze")
+        ship.spar("Gantry foot", (station-.5, edge, 7), (station+1.5, y, 3), .38, "copper")
+        ship.box("Post shoe", (station, y, 3.55), (1.68, 1.36, 1.16), "andesite")
+        ship.box("Travel stop", (station, y-side*.4, 20.83), (1.34, .26, .42), "iron")
+    # The far fork sits on the overhang. Both trolleys still straddle the same wheel.
+    low, high = 21.03, 22.72
+    for z in (low, high):
+        ship.box("Girder", (station-.61, 1.5, z), (.32, 25, .28), "brass")
+        ship.box("Rear chord", (station+.61, 1.5, z), (.32, 25, .28), "bronze")
     for i in range(20):
-        ship.spar("Truss", (station-.55, -10 + i, 21.72 + i % 2), (station-.55, -9 + i, 22.72 - i % 2), .2, "brass")
-    for i in range(40):
-        y = -8.5 + i * 17 / 39
-        z = 23.82 - .54 * math.sin(math.pi * i / 39)
+        y = -11 + i*1.25
+        for dx in (-.65, .65):
+            x = station+dx
+            ship.box("Truss upright", (x, y, 21.88), (.18, .14, 1.65), "bronze")
+            for z, end in ((low, high), (high, low)):
+                ship.spar("Truss", (x, y, z), (x, y+1.25, end), .137, "brass")
+        for z in (low, high):
+            ship.spar("Cross web", (station-.61, y, z), (station+.61, y+1.25, z), .115, "bronze")
+            ship.spar("Cross web", (station+.61, y, z), (station-.61, y+1.25, z), .115, "bronze")
+    # A chain stays above the open truss. The two end posts have different heights.
+    for i in range(50):
+        y = -8.5 + i * 21.5 / 49
+        z = 22.98 + 1.53*i/49 - .19 * math.sin(math.pi * i / 49)
         if i % 2:
             ship.box("Upper chain", (station-.54, y, z), (.13, .54, .09), "iron")
         else:
             for sign in (-1, 1):
                 ship.box("Upper link", (station-.54, y, z+sign*.09), (.09, .47, .066), "iron")
                 ship.box("Upper end", (station-.54, y+sign*.21, z), (.09, .07, .24), "iron")
-    for y in (-8.5, 8.5):
+    for y, tip in ((-8.5, 23.07), (13, 24.61)):
         for sign in (-1, 1):
             ship.spar("Post fork", (station-.54, y+sign*.68, 22.82),
-                      (station-.54, y+sign*.16, 23.99), .17, "bronze")
-        ship.box("Post crown", (station-.54, y, 23.96), (.35, .62, .18), "brass")
-        ship.box("Chain post", (station-.54, y, 23.27), (.23, .25, 1.32), "brass")
-    hoist(ship, -4.35, 1.57, 27)
-    hoist(ship, 3.06, .74, 6)
-    for side in (-1, 1):
-        ship.box("Gantry end", (station, side * 9.92, 22.22), (1.36, .18, 1.3), "bronze")
-        ship.box("Travel stop", (station, side * 8.1, 21.52), (1.34, .26, .42), "iron")
-        ship.box("Post shoe", (station, side * 8.5, 3.55), (1.68, .88, 1.16), "andesite")
-    for i in range(20):
-        ship.spar("Lower lattice", (station-.55, i-10, 21.62), (station+.55, i-9, 21.62), .12, "bronze")
-        ship.spar("Far lattice", (station+.55, i-10, 22.72-i%2), (station+.55, i-9, 21.72+i%2), .16, "bronze")
+                      (station-.54, y+sign*.16, tip), .17, "bronze")
+        ship.box("Post crown", (station-.54, y, tip), (.35, .62, .18), "brass")
+        ship.box("Chain post", (station-.54, y, (tip+22.72)/2), (.23, .25, tip-22.72), "brass")
+    hoist(ship, -4.35, 1.57, 24)
+    hoist(ship, 3.06, .74, 3)
+    for y in (-10.92, 13.92):
+        ship.box("Gantry end", (station, y, 21.88), (1.54, .18, 2), "bronze")
     for side in (-1, 1):
         ship.box("Axle stub", (2, side * 9.01, 8.3), (1.06, 1.24, 1.06), "andesite")
         ship.box("Axle collar", (2, side * 9.55, 8.3), (1.19, .19, 1.19), "iron")
@@ -3190,8 +3254,7 @@ def render_ship(shot, args, output_dir):
     else:
         # Staggered warm haze behind the gantry separates the tower and the distant ridge.
         haze = art.make_volumetric_smoke_material("Sunlit haze", (.73, .64, .59), .18, 3.8)
-        for x, y, z in ((13, -5, 6), (26, -7, 8), (37, -6, 9), (33, 4, -3),
-                        (24, -10, 10), (44, -6, -3)):
+        for x, y, z in ((13, -5, 6), (33, 4, -3), (44, -6, -3)):
             puff("Drift", (x, y, z), (7, 4, 4), haze)
         art.add_point_light("Horizon amber", Vector((3, 73, 8)), 65000, (1, .31, .065), 14)
         art.add_point_light("Cloud break", Vector((26, 39, 24)), 447000, (1, .39, .12), 12)
@@ -3203,6 +3266,15 @@ def render_ship(shot, args, output_dir):
         art.add_point_light("Breech edge", Vector((-1, -8, 12)), 890, (1, .74, .49), 2)
         art.add_point_light("Receiver rake", Vector((-7, -7, 6)), 740, (1, .62, .31), 3)
         art.add_point_light("Bow rake", Vector((-14, -11, 6)), 1900, (1, .71, .46), 4)
+        mist = art.make_volumetric_smoke_material("Crane mist", (.55, .47, .41), .075, 4.6)
+        for pos in ((26, -7, 7), (37, -6, 8), (24, -10, 6)):
+            puff("Low bridge mist", pos, (7, 4, 4), mist)
+        puff("Far fork smoke", (13.6, 10.2, 19.12), (5.6, 3.7, 3.81), mist)
+        puff("Bridge veil", (24, -3.1, 11.8), (6.8, 6.7, 8.7), mist)
+        puff("Top gallery mist", (30, -1.4, 17.4), (4, 4.8, 5.1), mist)
+        art.add_point_light("Pilot fill", Vector((32, -3, 15)), 4900, (1, .76, .57), 5.1)
+        art.add_point_light("Crosshead rake", Vector((12, -4, 21)), 1580, (1, .85, .67), 5)
+        art.add_point_light("Far post rim", Vector((16, 12, 23)), 1250, (1, .73, .55), 4)
         art.add_point_light("Gantry glint", Vector((15, -15, 10)), 2430, (1, .73, .44), 4)
         art.add_point_light("Valley sun", Vector((71, 54, -5)), 370000, (1, .56, .24), 24)
     mountains(mats, sky)
